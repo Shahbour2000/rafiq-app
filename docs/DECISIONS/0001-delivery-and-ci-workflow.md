@@ -17,12 +17,12 @@
 7. **Backend:** Supabase Edge Functions وحده؛ لا Go ولا مضيف ثانٍ؛ لا شيء منه قبل Phase 6 (قرار قائم في الخطة 21.1).
 
 ## الحقائق المعتمدة
-Application ID: `com.rafiq.app` · المستودع: `rafiq-app` (Private) · جهاز الاختبار: Honor X7b (CLK-LX2)، 6 GB + 6 GB Turbo، Android 14، MagicOS 8.0 · جهاز التطوير: Huawei MateBook 14 (2021)، Windows 11، 8 GB RAM.
+Application ID: `com.rafiq.app` · المستودع: `rafiq-app` (**عام Public** منذ 2026-12-13 بقرار 0004؛ كان النص الأصلي «Private») · جهاز الاختبار: Honor X7b (CLK-LX2)، 6 GB + 6 GB Turbo، Android 14، MagicOS 8.0 · جهاز التطوير: Huawei MateBook 14 (2021)، Windows 11، 8 GB RAM.
 
 ## ما كان معلّقًا وحُسم لاحقًا
 - حساب GitHub (`Shahbour2000`) والجهاز/المحاكي لـAndroid 8: حُسما في `0003-closure-decisions.md` (2026-12-13).
 - وصول Claude للمستودع: غير مطلوب مع ZIP (0002). فحصٌ في 2026-12-13 أثبت أن الحساب متصل وأن `rafiq-app` غير ظاهر.
-- مستودع عام صغير للإصدارات (المحدّث الداخلي/Obtainium): يبقى ضمن B7 في Phase 4 (كان النص السابق يذكر B9 خطأً وهو في الخطة تشفير Room)؛ استنتاج من سلوك GitHub المعروف يُتحقق منه حينها.
+- مستودع عام صغير للإصدارات: لم يعد لازمًا لأن المستودع نفسه عام (0004). تبقى تفاصيل Obtainium وقراءة الإصدارات دون رمز للتحقق في Phase 4.
 
 ## ما لم يُتحقَّق منه
 تفاصيل Obtainium، وسلوك التثبيت على MagicOS، وكتابة Claude إلى المستودع، وأي أمر Git أو Gradle مذكور في الأدلة.

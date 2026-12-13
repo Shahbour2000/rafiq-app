@@ -1,14 +1,14 @@
 # QUICK_START — استلام تسليم Claude وفتح Rafiq وبناؤه وتثبيته
 
 > ملخص للاستخدام بعد إنجاز `docs/EXECUTION_GUIDE.md` (هو المرجع، وفيه التفاصيل والتحذيرات). **[معلّق]** = يُملأ من `docs/PROJECT_FACTS.md` عند التسليم. **لم يُنفَّذ أي أمر PowerShell/Gradle/ADB هنا بعد.**
-> المشروع: `rafiq-app` (Private) على الحساب `Shahbour2000` · المعرّف `com.rafiq.app` · هاتف الاختبار Honor X7b (CLK-LX2، Android 14، MagicOS 8.0) · **التسليم الأساسي: ZIP**.
+> المشروع: `rafiq-app` (**عام Public**، ويبقى عامًا، قرار 0004) على الحساب `Shahbour2000` · المعرّف `com.rafiq.app` · هاتف الاختبار Honor X7b (CLK-LX2، Android 14، MagicOS 8.0) · **التسليم الأساسي: ZIP**.
 
 ## 0. أول مرة فقط (قبل وجود مستودع محلي)
-أنشئ المستودع الفارغ `rafiq-app` (Private، بلا README) على حسابك (الدليل 4-ب)، ثم اربط المجلد (الدليل 9-أ، بعد فحص الأسرار 9-هـ):
+المستودع **موجود فعلًا** على GitHub وفيه حزمة التوثيق (commit `e7bd6a6`)، فلا تُنشئه من جديد. انسخه إلى جهازك (الدليل 4-ب و9-أ) **[لم يُجرَّب على Windows]**:
 ```powershell
-git remote add origin https://github.com/Shahbour2000/rafiq-app.git
-git push -u origin main
+git clone https://github.com/Shahbour2000/rafiq-app.git C:\Dev\rafiq-app
 ```
+⚠ المستودع **عام**: كل ما يُدفع إليه وتاريخه كله يراه الجميع. نفّذ فحص الأسرار (الدليل 9-هـ) قبل أي `git add`، وأول commit للكود يحوي `.gitignore` قبل أي ملف آخر.
 
 ## أ. تطبيق تسليم ZIP (الدليل 5-أ)
 ```powershell
