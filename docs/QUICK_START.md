@@ -22,7 +22,7 @@ git switch -c apply/<تاريخ-موضوع>          # فرع التطبيق (AS
 3. **احذف الملفات المذكورة في قسم «محذوفة» في `CHANGES.md`** بـ`git rm "<المسار الكامل>"` (ZIP لا يحذف شيئًا). لا تحذف غير المذكور.
 4. تحقق: `git status --short` ← `??` جديد، ` M` معدّل، `D` محذوف؛ الأعداد = `CHANGES.md` ولا مسار غريب.
 5. **فحص الأسرار (الدليل 9-هـ) قبل `git add -A`**، ثم `git diff --cached --name-only` ثم `git commit`.
-6. ادفع الفرع ليعمل CI: `git push -u origin apply/<...>`، ثم ابنِ وجرّب. إن نجح CI وتجربتك: `git switch main` ← `git merge --ff-only apply/<...>` ← `git branch -d apply/<...>` ← `git push`.
+6. افحص محليًا (`git status` نظيف، مطابقة `CHANGES.md`، خطّاف الأسرار) ثم `git push -u origin apply/<...>` وجرّب. (لا CI قبل Phase 0؛ لا تنتظره.) إن نجح فحصك وتجربتك: `git switch main` ← `git merge --ff-only apply/<...>` ← `git branch -d apply/<...>` ← `git push`.
 7. إن فشل: لا تدمج؛ `git switch main` يعيدك لحالة سليمة، وأرسل لي الخطأ.
 
 ## ب. وصّل الهاتف
@@ -51,3 +51,6 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"   # [مثال] ت�
 - ⚠ ابدأ بـ`git status` و`git fetch` **قبل** أي `git pull`. لا `reset --hard` ولا `clean -fd` ولا `restore .` قبل نسخ المجلد احتياطيًا وقراءة ما سيضيع (الدليل 9-د).
 - لا ترسل لي ZIP لمجلد المشروع كله (قد يحوي ملفات محلية مستثناة).
 - كل ما سبق من أوامر PowerShell لم يُجرَّب بعد على جهازك.
+
+## إجراء مالك واحد لإنتاج دليل السلسلة (اختياري قبل Phase 0، ويحسم E2 جزئيًا)
+بعد تطبيق حزمة 2026-12-15 ودمجها: `git push origin HEAD:refs/heads/probe/toolchain`، ثم افتح Actions ← `toolchain-probe` وأرسل لي حالة المهمتين `build` و`emulator-api26` (✅/❌) ونص الخطأ إن وُجد. لا أسرار ولا مفاتيح. بعدها: `git push origin --delete probe/toolchain`. هذا لا يبدأ Phase 0 ولا يكتب كود تطبيق (0005 R17).

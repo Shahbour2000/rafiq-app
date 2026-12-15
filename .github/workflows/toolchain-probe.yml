@@ -1,0 +1,108 @@
+# Throwaway probe: proves the toolchain chosen in docs/DECISIONS/0005 (R3). Contains no Rafiq app code.
+# Runs on push to a branch named probe/** (works before merging to main) or manually once the file is on main. Not the Phase 0 CI (ci.yml).
+name: toolchain-probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['probe/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolchain-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/toolchain-probe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Record versions
+        run: |
+          {
+            echo '## Toolchain probe: build job'
+            echo '```'
+            java -version 2>&1
+            gradle --version
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Assemble debug and run unit tests
+        run: gradle --no-daemon --stacktrace :app:assembleDebug :app:testDebugUnitTest
+
+      - name: Resolved Kotlin and AGP versions
+        run: |
+          {
+            echo '## Resolved versions'
+            echo '```'
+            gradle --no-daemon -q :app:dependencies --configuration debugRuntimeClasspath | grep -E 'kotlin-stdlib|compose-bom|appcompat|material3' | sort -u | head -20
+            echo '```'
+            echo 'APK:'
+            ls -l app/build/outputs/apk/debug/*.apk
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probe-debug-apk
+          path: tools/toolchain-probe/app/build/outputs/apk/debug/*.apk
+          retention-days: 3
+
+  emulator-api26:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build APK
+        working-directory: tools/toolchain-probe
+        run: gradle --no-daemon :app:assembleDebug
+
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 26
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb shell getprop ro.build.version.sdk | tee sdk.txt
+            grep -q '^26' sdk.txt
+            adb install -r tools/toolchain-probe/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n probe.toolchain/.ProbeActivity
+            sleep 8
+            adb shell pidof probe.toolchain
+            echo '## API 26 emulator: install and launch OK' >> "$GITHUB_STEP_SUMMARY"

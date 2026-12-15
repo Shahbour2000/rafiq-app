@@ -26,12 +26,12 @@
 | AGP | **9.4.1** | يدعم API 37 كحد أقصى؛ Build-Tools 36.0.0 | غير مُجرَّب |
 | Build-Tools | **36.0.0** | AGP 9.4 | غير مُجرَّب |
 | Kotlin | **2.5.0** | مدى AGP الموثَّق لـKotlin 2.5.0 يصل إلى 9.4.1 (قراءة سابقة 2026-12-13)؛ AGP 9.5.x خارجه، فلا نستعمله | غير مُجرَّب |
-| Compose | BOM **2026.12.00** (أحدث معروض وقت القراءة) + مكوّن Compose compiler plugin `org.jetbrains.kotlin.plugin.compose` | صفحة BOM | **افتراض:** هل يُعرَّف Kotlin مدمجًا في AGP 9 وكيف يُهيَّأ مكوّن Compose: صفحة AGP 9.4 لا تذكرهما؛ يُحسم عند أول Sync ويُسجَّل في PROJECT_FACTS |
-| Android Studio | آخر **Stable** يعرضه موقع Android وقت التثبيت (عُرض: Rabbit 3 · 2026.2.3) | لم أجد أدنى إصدار Studio لـAGP 9.4 في مصدر رسمي | **[لم يُتحقق]** |
+| Compose | BOM **2026.12.00** (أحدث معروض وقت القراءة) + مكوّن Compose compiler plugin `org.jetbrains.kotlin.plugin.compose` | صفحة BOM | **[تم التحقق من الصفحة الرسمية «migrate to built-in Kotlin»، retrieved 2026-12-14]** AGP 9 يدمج Kotlin: **لا يُطبَّق** `org.jetbrains.kotlin.android` (يفشل البناء)، ويُحذف من ملفات البناء والـcatalog؛ يبقى `org.jetbrains.kotlin.plugin.compose` ويحدد إصداره (≥2.2.10) إصدار KGP. التجربة الفعلية: `toolchain-probe` (R17) |
+| Android Studio | آخر **Stable** يعرضه موقع Android وقت التثبيت (عُرض: Rabbit 3 · 2026.2.3) | **[تم التحقق: صفحة AGP الرسمية، retrieved 2026-12-14]** Rabbit 3 (2026.2.3) وRabbit 2 يدعمان AGP 7.1–9.5؛ Rabbit 1 وQuail 4 يدعمان حتى 9.4 | AGP 9.4.1 مدعوم؛ تثبيت Studio نفسه لم يُجرَّب |
 | `minSdk` | **26** | الخطة | مؤكَّد في الخطة |
 | `compileSdk` / `targetSdk` | يُقرَّر في MN-11 (R4) | الخطة 28 | مؤجَّل لـPhase 0 |
 | Emulator / WHPX | عند الحاجة فقط (R2) | وثائق Android: WHPX + VT-x/EPT/Unrestricted Guest؛ HAXM مهجور | غير مُجرَّب |
-| CI | `ubuntu-latest` (JDK 17 عبر `actions/setup-java` مثبَّت بـhash) | الخطة 15 | غير مُجرَّب |
+| CI | `ubuntu-24.04` (JDK 17 عبر `actions/setup-java` مثبَّت بـhash) | الخطة 15 | غير مُجرَّب |
 **قاعدة:** لا ترقية AGP/Kotlin/Gradle دون أن يظهر ذلك في CHANGES وقرار. **إن فشل Sync بهذه التركيبة:** أضبط الإصدارات بحسب رسالة الخطأ في تسليم لاحق، لا أخمّن. **لم أستطع** تجربة Sync لأن بيئتي بلا Android SDK؛ هذا هو الإجراء المتبقي E2.
 
 ## R4 — MN-11 (`targetSdk` و`compileSdk`) · قرار مؤجَّل لـPhase 0 (إجراؤه محسوم)
@@ -47,7 +47,7 @@ Workflow واحد: المشغّلات `push` (كل الفروع) و`pull_request
 PKCS12، RSA 2048، صلاحية 10000 يوم، alias `rafiq`، `CN=Rafiq`، كلمة مرور واحدة، لا `-storepass` في الأمر، لا `-v` عند أخذ البصمة، صلاحيات `icacls`، بصمة الملف (`Get-FileHash`) وبصمة الشهادة مسجَّلتان، نسختان مستقلتان بنفس بصمة الملف، **إجراء T-0.3 لكل نسخة:** مطابقة بصمة الملف ثم الشهادة ثم `apksigner sign` على نسخة APK تجريبية ثم `apksigner verify --print-certs` وتطبيع صيغة البصمة (`AA:BB` مقابل hex صغير) ثم مطابقة، ثم حذف مجلد الاختبار. **الأدوات من معرفتي ولم تُنفَّذ.** Actions لا يرى المفتاح ولا يوقّع أبدًا؛ debug من CI مفتاحه غير مفتاحك. **Release:** يُبنى ويُوقَّع محليًا فقط؛ إجراؤه الدقيق في Phase 0 بسكربت `tools/`.
 
 ## R8 — الأسرار والنظافة · قرار هندسي (المستودع عام، 0004)
-`.gitignore` موسَّع و`.gitattributes` (محتواهما في الدليل 9-هـ و9-أ)؛ أنماط محتوى أوسع ومُختبَرة على لينكس؛ **فحص توقيع الملف الداخلي** (JKS/PEM بأي اسم)؛ **خطّاف pre-commit** مُختبَر على لينكس يطبع أسماء الملفات فقط؛ تكرار الفحص في CI؛ **GitHub push protection** يُفعَّل من إعدادات المستودع (Settings ← Code security) — الصفحة الرسمية لا تؤكد أنه مجاني للمستودعات العامة ولا أنه يلتقط keystore، فهو **طبقة إضافية لا يُعتمد عليها وحدها**. **إجراء حادثة سر:** أبطل ← أنشئ بديلًا ← `git rm --cached` ← `.gitignore` ← لا تعدّل التاريخ إلا بقرار. التحقق الفعلي من المستودع الحالي في `docs/VERIFICATION_REPORT.md`.
+`.gitignore` موسَّع و`.gitattributes` (محتواهما في الدليل 9-هـ و9-أ)؛ أنماط محتوى أوسع ومُختبَرة على لينكس؛ **فحص توقيع الملف الداخلي** (JKS/PEM بأي اسم)؛ **خطّاف pre-commit** مُختبَر على لينكس يطبع أسماء الملفات فقط؛ تكرار الفحص في CI؛ **GitHub push protection** يُفعَّل من إعدادات المستودع (Settings ← Code security) — الصفحة الرسمية لا تؤكد أنه مجاني للمستودعات العامة ولا أنه يلتقط keystore، فهو **طبقة إضافية لا يُعتمد عليها وحدها**. **إجراء حادثة سر:** أبطل ← أنشئ بديلًا ← `git rm --cached` ← `.gitignore` ← لا تعدّل التاريخ إلا بقرار. التحقق الفعلي من المستودع الحالي في `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md`.
 
 ## R9 — الوحدات وقاعدة التبعية · قرار هندسي + قرار مؤجَّل
 **وحدات Gradle في Phase 0 (الخطة 30.4-2):** `:app`، `:core:domain`، `:core:data`، `:core:designsystem`، `:shared:contracts`. **`tools/`** مجلد سكربتات عادي لا وحدة Gradle (لا يحمل كود Android). **غموض الخطة** (تسمّي `shared/contracts` و`tools` ضمن modules) لا مخالفة: `shared/contracts` وحدة Gradle **تحوي الوثائق والمخططات فقط الآن** (لا كود)؛ و`tools` مجلد. **قاعدة الاعتماد:** `app` ← الكل؛ `core:data` ← `core:domain`؛ `core:designsystem` مستقلة؛ `core:domain` بلا اعتماد على Android؛ `shared:contracts` بلا اعتماد على أي وحدة. **ملكية الإصدارات:** `gradle/libs.versions.toml` وحده. تفاصيل أخرى (مثل مكان `:feature:*`) تُحسم عند Phase 1 حين تظهر الميزات.
@@ -74,6 +74,11 @@ PKCS12، RSA 2048، صلاحية 10000 يوم، alias `rafiq`، `CN=Rafiq`، ك�
 «تم التحقق» لا يُكتب إلا لما قُرئ في صفحة رسمية **بتاريخ ومصدر** أو ما نُفِّذ وظهر ناتجه. أُنزلت وسوم MagicOS وAndroid Studio وadb غير المسنودة إلى «افتراض». ما نُفِّذ في بيئتي (Git لينكس) موسوم «اختُبر في بيئتي».
 
 ---
+
+## R17 — إضافة 2026-12-15: CI وفحص السلسلة · قرار هندسي
+**الحالة الفعلية المفحوصة (GitHub، `b3d9994`):** لا `.github/` في `main` ولا workflow؛ فلا CI يعمل عند الدفع الآن، وR6 يصف CI **المستقبلي** (يُكتب مع المشروع في Phase 0). **قاعدة الدمج:** تسليمات الوثائق تُدمج بفحص محلي فقط (`git status`، مطابقة CHANGES، `.MANIFEST.sha256`، خطّاف الأسرار)؛ شرط «✅ في Actions» يبدأ فقط حين يوجد `ci.yml` في `main`.
+**فحص السلسلة:** `.github/workflows/toolchain-probe.yml` + `tools/toolchain-probe/` (مشروع Gradle صغير بلا كود Rafiq، AGP 9.4.1 وKotlin 2.5.0 وGradle 9.6.0 وJDK 17 وBOM 2026.12.00 وminSdk 26 و`generateLocaleConfig` وخدمة appcompat للغة)؛ يُشغَّل بدفع فرع `probe/**` (`git push origin HEAD:refs/heads/probe/toolchain`، يعمل قبل الدمج) أو يدويًا بعد وجود الملف في `main`؛ مهمة `emulator-api26` (تعمل بعد نجاح `build`) تثبّت APK على محاكي API 26 وتتحقق من تشغيله. الـactions مثبّتة بـhash مُتحقَّق منه من وسوم GitHub. **لم يُشغَّل بعد**؛ نتيجته الوحيدة المقبولة هي ✅/❌ في صفحة Actions. يُحذف المجلدان بعد النجاح (تسليم لاحق).
+**R3/R6 تُعدَّلان بما سبق:** لا `kotlin-android`؛ في R6 يُستعمل `ubuntu-24.04` لا `ubuntu-latest`.
 
 ## ما يتطلب موافقة المالك (لا شيء يمنع البدء)
 1. **فقط** إن اخترتَ المسار البديل لـR2 (اختبار على محاكي داخل GitHub Actions بدل هاتف أو محاكٍ محلي).

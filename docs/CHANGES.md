@@ -17,7 +17,7 @@ git rm "المسار\الكامل\من\الجذر\الملف"
    ⚠ لا تحذف أي ملف غير مذكور. إن قال `did not match any files` فهو غير متتبَّع: `Remove-Item -LiteralPath "المسار"`.
 6. **تحقق:** `git status --short` ← `??` جديد، ` M` معدّل، `D` محذوف؛ **الأعداد = الأعداد في القسم ب ولا مسار غريب.** وإلا فتوقف وأرسل الناتج.
 7. **فحص الأسرار (9-هـ)** ثم `git add -A` ثم `git diff --cached --name-only` ثم `git commit -m "Apply delivery <تاريخ> <موضوع>"`.
-8. **ادفع الفرع ليعمل CI:** `git push -u origin apply/<...>`، **ثم ابنِ وجرّب.** إن نجح: `git switch main` ثم `git merge --ff-only apply/<...>` ثم `git branch -d apply/<...>` ثم `git push`.
+8. **ادفع الفرع:** `git push -u origin apply/<...>` (لا CI بعد؛ لا workflow في `main` قبل Phase 0، فالشرط فحصك المحلي)، **ثم جرّب.** إن نجح: `git switch main` ثم `git merge --ff-only apply/<...>` ثم `git branch -d apply/<...>` ثم `git push`.
 9. إن فشل: لا تدمج. `git switch main` يعيدك لحالة سليمة.
 
 > **المستودع موجود (استنسخه بـ`git clone`، دليل 9-أ).** لا تُنشئ مجلدًا يدويًا ولا `git init`.
@@ -25,6 +25,29 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 ---
 
 ## ب. سجل التسليمات
+
+### التسليم 2026-12-15: الإغلاق النهائي قبل التنفيذ (`DECISIONS/0005` R17)
+
+- **النوع:** توثيق + مشروع فحص سلسلة مؤقت (`tools/toolchain-probe/`، ليس كود تطبيق) + workflow لفحص السلسلة. **الخطة لم تُعدَّل. Phase 0 لم يبدأ.**
+- **الأساس:** `main` عند `b3d9994a952d05521845e581ec2b89097309e5b3`.
+- **الطريقة:** ZIP (كتابة GitHub مرفوضة 403 من بيئتي). **لا CI** على الدفع قبل Phase 0؛ شرط الدمج فحصك المحلي.
+- **الملخص:** `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md`.
+
+#### الملفات الجديدة (NEW) — 13
+- `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md`
+- `.github/workflows/toolchain-probe.yml`
+- `tools/toolchain-probe/` (11 ملفًا، مذكورة في الملخص القسم 9)
+
+#### الملفات المعدّلة (MODIFIED) — 6
+- `docs/CHANGES.md`، `docs/EXECUTION_GUIDE.md`، `docs/QUICK_START.md`، `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md`، `docs/FINAL_AUDIT_REPORT.md`، `docs/FINAL_CLOSURE_REPORT.md` (استبدال مرجع التقرير المحذوف فقط)
+
+#### الملفات المحذوفة (DELETED) — 1
+- `docs/VERIFICATION_REPORT.md` (دُمج في الملخص)
+  ```powershell
+  git rm docs/VERIFICATION_REPORT.md
+  ```
+
+---
 
 ### التسليم 2026-12-14: الإغلاق الهندسي قبل Phase 0 (`DECISIONS/0005`)
 

@@ -8,7 +8,7 @@
 > - **2026-12-11:** قرارات مراجعة الـBackend وسير العمل، Honor X7b، `com.rafiq.app`، `rafiq-app`.
 > - **2026-12-12 (المراجعة الهندسية النهائية):** أصبح **ZIP هو طريقة التسليم الأساسية** (Pull Request خيار مستقبلي غير مفعّل)؛ سير Git آمن يفحص الحالة قبل أي سحب؛ فحص أسرار يغطي الملفات المتتبَّعة وغير المتتبَّعة والمرحَّلة والتاريخ؛ تحصين مفتاح التوقيع؛ فصل أنواع الاختبارات وبطاقة لكل اختبار؛ تصحيح أرقام GitHub Actions من المصدر الرسمي؛ تصحيح مراجع وأخطاء أخرى (القائمة الكاملة في `docs/FINAL_AUDIT_REPORT.md`). لم تتغير خطة v0.3.10.
 > - **2026-12-12 (مراجعة تكميلية محدودة):** فصل «ما يمنع البدء» عن «ما يُنجَز أثناء Phase 0» عن «معايير القبول» (2، 11-و، وقائمة ما قبل Phase 0)؛ إضافة قواعد المخطط والهيكل الأمني ومهمة Supabase الوثائقية إلى 11-د؛ تنبيه النسخ الاحتياطي والهوية في القسم 8؛ بندا المرحلتين 4 و10 في القسم 13. التفاصيل في ملحق `docs/FINAL_AUDIT_REPORT.md`.
-> - **2026-12-14 (الإغلاق الهندسي قبل Phase 0، `DECISIONS/0005`):** سير Git لمستودع موجود (استنساخ لا `git init`)، إدخال فرع `apply/` إلى CI قبل الدمج، نسخ آمن بـ`-LiteralPath`، فحص أسرار موسَّع وخطّاف pre-commit، معاملات مفتاح التوقيع وإجراء T-0.3 كاملًا، مسار محاكي Android 8 واختبار A-0.2 بمعيار نجاح/فشل، إصدارات الأدوات المختارة (غير مجرَّبة بعد)، تخفيض وسوم «تم التحقق» غير المسنودة إلى «افتراض». لم تتغير الخطة. التفاصيل في `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` و`docs/VERIFICATION_REPORT.md`.
+> - **2026-12-14 (الإغلاق الهندسي قبل Phase 0، `DECISIONS/0005`):** سير Git لمستودع موجود (استنساخ لا `git init`)، إدخال فرع `apply/` إلى CI قبل الدمج، نسخ آمن بـ`-LiteralPath`، فحص أسرار موسَّع وخطّاف pre-commit، معاملات مفتاح التوقيع وإجراء T-0.3 كاملًا، مسار محاكي Android 8 واختبار A-0.2 بمعيار نجاح/فشل، إصدارات الأدوات المختارة (غير مجرَّبة بعد)، تخفيض وسوم «تم التحقق» غير المسنودة إلى «افتراض». لم تتغير الخطة. التفاصيل في `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` و`docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md`.
 > - **2026-12-13 (إغلاق التوثيق، حزمة v1.0):** اعتماد الخطة وحساب `Shahbour2000` مسجّلان؛ حسم C-1 إلى C-5 وF-09 وF-14 في `DECISIONS/0003`؛ القسم 2 والقسم 4 و11-و و15 حُدّثت؛ لا شرط يمنع البدء سوى أمر البدء. التفاصيل في `docs/FINAL_CLOSURE_REPORT.md`.
 
 ## مفاتيح القراءة
@@ -131,7 +131,7 @@ git config --global core.longpaths true      # مسارات Windows الطويل
 ### 4-ج. تثبيت Android Studio، وفحص القرص قبل البدء
 1. الصفحة الرسمية: **https://developer.android.com/studio**
 2. نزّل نسخة **Stable** (وليست Canary أو Beta أو Dev).
-3. ⚠ **أي إصدار بالضبط؟ [معلّق].** المشروع المُنشأ يحدد إصدار Android Gradle Plugin (AGP)، وكل AGP يتطلب حدًا أدنى من Android Studio. الإصدارات المختارة للمشروع في `DECISIONS/0005` (R3): AGP 9.4.1 (يشترط Gradle 9.6.0 وJDK 17 وBuild-Tools 36.0.0 حسب ملاحظات AGP الرسمية، retrieved 2026-12-14). أما الحد الأدنى لإصدار Android Studio المطابق لـAGP 9.4 فلم أجده في مصدر رسمي قرأته **[لم يُتحقق]**: ثبّت أحدث Stable ثم يُقبل الإصدار فعليًا عند أول Sync (E2). إن عرض Studio رسالة «AGP requires newer Studio» فأرسلها لي ولا تُرقِّ AGP.
+3. **أي إصدار بالضبط؟** الإصدارات المختارة في `DECISIONS/0005` (R3): AGP 9.4.1 (Gradle 9.6.0، JDK 17، Build-Tools 36.0.0). **[تم التحقق: صفحة AGP الرسمية، retrieved 2026-12-14]** Android Studio Rabbit 3 (2026.2.3) وRabbit 2 يدعمان AGP حتى 9.5، وRabbit 1 وQuail 4 حتى 9.4؛ فثبّت أحدث Stable. تثبيته فعليًا ومزامنة Sync لم تُجرَّب (E2). إن عرض Studio «AGP requires newer Studio» فأرسل الرسالة ولا تُرقِّ AGP.
 4. **متطلبات النظام الرسمية (الذاكرة والقرص) [لم يُتحقق]:** حاولت قراءتها من صفحة التثبيت في 2026-12-12 فكانت الصفحة تُقتطع قبلها. جهازك 8 GB RAM وهي حد ضيق عمليًا **[افتراض]**، لذلك الدليل مبني على: بدون محاكي، وإغلاق البرامج الثقيلة أثناء البناء، وتقليل ذاكرة Gradle (6-هـ). تحقق بنفسك من الصفحة الرسمية قبل التثبيت.
 5. **فحص المساحة الحرة قبل البدء وبعد أول Sync** (المساحة كانت حوالي 40 GB وقت إعداد الخطة، وقد تغيّرت):
 ```powershell
@@ -248,7 +248,7 @@ git rm "المسار\الكامل\من\الجذر\الملف.kt"
 ```
 - `git rm` يحذف الملف ويسجّل الحذف. ⚠ يرفض إن كان الملف معدّلًا محليًا؛ حينها لا تستخدم `-f`، توقف وأخبرني.
 - إن قال `did not match any files` فالملف غير متتبَّع (لم يُحفظ من قبل): احذفه بـ`Remove-Item -LiteralPath "المسار"` **بعد** أن تتأكد أنه مذكور في القائمة.
-- ⚠ لا تحذف أي ملف **غير مذكور** في القائمة. (قائمة الحذف النهائية لتسليم 2026-12-14 في `CHANGES.md`: ملف واحد، `FINAL_CLOSURE_REPORT.md` في **جذر** المستودع. هو نسخة مكررة طابقت `docs/FINAL_CLOSURE_REPORT.md` بالبصمة؛ تحذفه أنت، وهو الاستثناء الوحيد لقاعدة «ZIP لا يحذف».)
+- ⚠ لا تحذف أي ملف **غير مذكور** في القائمة. (الاستثناء الوحيد لقاعدة «ZIP لا يحذف»: ما يُدرج في قسم «DELETED» من `CHANGES.md` للتسليم الحالي؛ تحذفه أنت بـ`git rm`.)
 
 **الخطوة 7: تحقق أن ما حدث يطابق `CHANGES.md`.**
 ```powershell
@@ -264,18 +264,18 @@ git diff --cached --name-only        # يجب أن تساوي القائمة م�
 git commit -m "Apply delivery 2026-12-12 <موضوع>"
 ```
 
-**الخطوة 9: ادفع فرع التطبيق ليراه CI، ثم ابنِ وجرّب (القسم 8).**
+**الخطوة 9: تحقق محليًا، وادفع الفرع، ثم ابنِ وجرّب (القسم 8).**
 ```powershell
 git push -u origin apply/2026-12-12-<موضوع>
 ```
-لأن CI يعمل على `push` إلى أي فرع (0005 R6)، فيظهر ✅/❌ لهذا الفرع في تبويب Actions **قبل** أن يصل `main`. لا تدمج قبل أن تعرف نتيجة CI ونتيجة تجربتك. (هذا الدفع لا يلمس `main`.)
+**حالة CI الفعلية (فُحصت على GitHub في 2026-12-15):** لا يوجد في `main` مجلد `.github` ولا أي workflow، فالدفع **لا يشغّل أي فحص** الآن. لذلك لا تنتظر نتيجة CI في تسليمات الوثائق، والشرط قبل الدمج هو فحصك المحلي فقط: `git status` نظيف، `git diff --cached --name-only` يطابق `CHANGES.md`، التحقق من `.MANIFEST.sha256`، وخطّاف الأسرار (9-هـ). **يصبح CI فعّالًا** عندما يصل `.github/workflows/ci.yml` مع مشروع Gradle في Phase 0 (خطوة 3)؛ عندها فقط (وحين يوجد الملف في `main`) يُضاف شرط «✅ في Actions للفرع قبل الدمج»، ويثبّته القرار 0005 R6. الـworkflow الوحيد الموجود قبل ذلك هو `toolchain-probe` (يدوي، 0005 R3؛ لا علاقة له بدمج الوثائق).
 
 **الخطوة 10: إن نجح، ادمج في `main`.**
 ```powershell
 git switch main
 git merge --ff-only apply/2026-12-12-<موضوع>
 git branch -d apply/2026-12-12-<موضوع>       # حذف آمن: يرفض إن لم يكن مدموجًا
-git push                                      # يدفع main؛ CI يعمل عليه أيضًا
+git push                                      # يدفع main (CI يعمل عليه فقط بعد وجود ci.yml، انظر الخطوة 9)
 git push origin --delete apply/2026-12-12-<موضوع>   # اختياري: حذف الفرع البعيد بعد الدمج
 ```
 **[اختُبر في بيئتي: `--ff-only` وحذف الفرع الآمن]**. إن رفض `--ff-only` فهذا يعني أن `main` تحرّك؛ توقف وأرسل لي `git status` و`git log --oneline -n 10`.
@@ -499,7 +499,7 @@ git remote -v                # ✅ origin = https://github.com/Shahbour2000/rafi
 ```
 ✅ عند أول `git push` قد يفتح متصفحًا لتسجيل الدخول (Git Credential Manager) **[افتراض؛ لم يُجرَّب]**. **لا ينزل الاستنساخ ملفات غير موجودة في المستودع**، فإن وُجد عندك مجلد قديم باسم المشروع فلا تدمجه: انقله جانبًا بعد نسخه احتياطيًا.
 
-**قبل أي commit في المستودع المستنسخ:** نفّذ فحص الأسرار (9-هـ) وثبّت خطّاف pre-commit (9-هـ). التاريخ الموجود (commit `e7bd6a6` و`9bb8701` وما بعدهما) فُحص نصيًا ولم تظهر فيه أسرار (`docs/VERIFICATION_REPORT.md`).
+**قبل أي commit في المستودع المستنسخ:** نفّذ فحص الأسرار (9-هـ) وثبّت خطّاف pre-commit (9-هـ). التاريخ الموجود (commit `e7bd6a6` و`9bb8701` وما بعدهما) فُحص نصيًا ولم تظهر فيه أسرار (`docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md`).
 
 **بعد أول commit يحوي `gradlew`: صلاحية تنفيذه لـCI.** ملفات يُنشئها Windows قد تُحفظ في Git بلا صلاحية تنفيذ، وCI يعمل على لينكس فيفشل بـ`Permission denied` **[مشكلة معروفة؛ لم تُختبر على مشروعنا]**:
 ```powershell
@@ -644,17 +644,18 @@ Get-ChildItem -Path C:\Dev\rafiq-app -Recurse -Force -File -ErrorAction Silently
 ```
 (يعرض مسارات فقط؛ `local.properties` سيظهر طبيعيًا لأنه محلي ومستثنى، وأي ملف آخر يجب أن يُفسَّر.)
 
-**فحص التوقيع الداخلي للملفات (يلتقط مفتاحًا أُعيدت تسميته):** `.jks` يبدأ بالبايتات `FE ED FE ED`، وأي ملف PEM فيه `-----BEGIN` في أوله:
+**فحص التوقيع الداخلي للملفات (يلتقط مفتاحًا أُعيدت تسميته):** `.jks` يبدأ بالبايتات `FE ED FE ED`، وأي ملف PEM فيه `-----BEGIN` في أوله، وملف PKCS12 يحوي في أول 512 بايت المعرّف `2a864886f70d010c` (OID 1.2.840.113549.1.12؛ ثبت بتجربة `keytool` أنه يظهر في أول 256 بايت):
 ```powershell
 Get-ChildItem -LiteralPath C:\Dev\rafiq-app -Recurse -Force -File -ErrorAction SilentlyContinue |
   Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.Length -lt 5MB } | ForEach-Object {
     $b = [System.IO.File]::ReadAllBytes($_.FullName)[0..63]
     $hex = ($b[0..3] | ForEach-Object { $_.ToString('x2') }) -join ''
     $txt = [System.Text.Encoding]::ASCII.GetString($b)
-    if ($hex -eq 'feedfeed' -or $txt -match '-----BEGIN') { $_.FullName }
+    $hex512 = ([System.IO.File]::ReadAllBytes($_.FullName)[0..([Math]::Min(511,$_.Length-1))] | ForEach-Object { $_.ToString('x2') }) -join ''
+    if ($hex -eq 'feedfeed' -or $txt -match '-----BEGIN' -or $hex512 -match '2a864886f70d010c') { $_.FullName }
   }
 ```
-✅ لا مخرجات. **[لم يُنفَّذ على PowerShell؛ ملف PKCS12 (`.p12`) لا يملك توقيعًا نصيًا ثابتًا فيُلتقط بالامتداد فقط، وهذا حدّ معروف]**.
+✅ لا مخرجات. **[منطق التوقيعات الثلاثة اختُبر في لينكس (الخطّاف)؛ سطور PowerShell نفسها لم تُنفَّذ على Windows. حدّ معروف: ملف مفتاح بصيغة أخرى غير هذه الثلاث لا يُلتقط بالتوقيع]**.
 
 **خطّاف pre-commit (يُثبَّت مرة واحدة بعد الاستنساخ، ويمنع الخطأ قبل وقوعه).** احفظ المحتوى التالي في `C:\Dev\rafiq-app\.git\hooks\pre-commit` (ملف بلا امتداد، نهايات أسطر LF). Git for Windows يشغّله بـ`sh` المرفق به **[افتراض؛ لم يُجرَّب على جهازك]**:
 ```sh
@@ -665,18 +666,20 @@ content='BEGIN [A-Z ]*PRIVATE KEY|gsk_[A-Za-z0-9]{20,}|sb_secret_|sbp_[a-f0-9]{2
 fail=0
 bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E -i "$names" | grep -v -E '(^|/)\.env\.example$')
 if [ -n "$bad" ]; then echo "BLOCKED (file names):"; echo "$bad"; fail=1; fi
-# magic bytes: JKS (FEEDFEED) or PEM header in any staged file, regardless of name
+# signatures: JKS (FEEDFEED), PEM header, or PKCS#12 OID 1.2.840.113549.1.12 in the first 512 bytes, any file name
 for f in $(git diff --cached --name-only --diff-filter=ACMR); do
   [ -f "$f" ] || continue
-  if [ "$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')" = "feedfeed" ] || head -c 64 "$f" | grep -q -- '-----BEGIN'; then
-    echo "BLOCKED (key-store/PEM signature): $f"; fail=1
+  if [ "$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')" = "feedfeed" ] \
+     || head -c 64 "$f" | grep -q -- '-----BEGIN' \
+     || head -c 512 "$f" | od -An -tx1 | tr -d ' \n' | grep -q '2a864886f70d010c'; then
+    echo "BLOCKED (key-store/PEM/PKCS12 signature): $f"; fail=1
   fi
 done
-hits=$(git grep --cached -I -l -i -E "$content" -- . ':!docs/EXECUTION_GUIDE.md' ':!docs/DECISIONS/0005-pre-phase0-closure-resolutions.md' ':!docs/VERIFICATION_REPORT.md' 2>/dev/null)
+hits=$(git grep --cached -I -l -i -E "$content" -- . ':!docs/EXECUTION_GUIDE.md' ':!docs/DECISIONS/0005-pre-phase0-closure-resolutions.md' ':!docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md' 2>/dev/null)
 if [ -n "$hits" ]; then echo "BLOCKED (content patterns; review these files):"; echo "$hits"; fail=1; fi
 [ $fail -eq 0 ] || { echo "Commit aborted. Do not use --no-verify. See guide 9-e."; exit 1; }
 ```
-**[اختُبر في بيئتي (Git لينكس) على 5 حالات: commit نظيف يمر، `storePassword=` يُحجب، توقيع JKS بامتحان إعادة التسمية يُحجب، نمط `gsk_` يُحجب، `.env.example` يمر، و`my.jks` يُحجب بالاسم.]** ⚠ لا تستعمل `git commit --no-verify`. الخطّاف جزء من `.git` ولا يُدفع إلى GitHub، لذلك يُكرَّر الفحص في CI (9-ز) وفي GitHub push protection (4-ب). التثبيت يُعاد على كل نسخة جديدة من المستودع.
+**[اختُبر في بيئتي (Git 2.43 على لينكس) بمفاتيح اختبار وهمية أنشأها `keytool` (JDK 21، كلمة مرور وهمية، لا علاقة بمفتاحك): يُحجب ملف PKCS12 وملف JKS بعد إعادة تسميتهما (`.bin` و`.dat` و`.txt`)، ويُحجب `storePassword=` ونمط `gsk_` واسم `my.jks`؛ ويمر commit نظيف وملف `.env.example` وصورة PNG وملف ZIP ونص عادي.]** ⚠ لا تستعمل `git commit --no-verify`. الخطّاف جزء من `.git` ولا يُدفع إلى GitHub، لذلك يُكرَّر الفحص في CI (9-ز) وفي GitHub push protection (4-ب). التثبيت يُعاد على كل نسخة جديدة من المستودع.
 
 **فحص التاريخ (مرة عند أول ربط ثم قبل أي دمج مهم):**
 ```powershell
@@ -717,7 +720,7 @@ New-Item -ItemType Directory -Path C:\RafiqSecrets -Force
 $keytool = "<المسار الذي ظهر في الخطوة ب>"
 & $keytool -genkeypair -v -storetype PKCS12 -keystore C:\RafiqSecrets\rafiq-release.jks -alias rafiq -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Rafiq"
 ```
-- **المعاملات المعتمدة (0005 R7):** نوع المخزن **PKCS12** (الافتراضي في JDK الحديث ويُحدَّد صراحةً لأنه يمنع كلمتي مرور مختلفتين: كلمة المخزن وكلمة المفتاح تتطابقان)، RSA 2048، صلاحية 10000 يوم (حوالي 27 سنة، ويتجاوز 25 سنة التي يشترطها Google Play لو نُشر يومًا)، alias `rafiq`، الاسم `CN=Rafiq` فقط (لا اسمك ولا بريدك، لأن الشهادة تظهر في الـAPK العام). **[معاملات keytool من معرفتي بالأداة؛ لم تُنفَّذ؛ يُؤكَّد بأول تنفيذ]**
+- **المعاملات المعتمدة (0005 R7):** نوع المخزن **PKCS12** (الافتراضي في JDK الحديث ويُحدَّد صراحةً لأنه يمنع كلمتي مرور مختلفتين: كلمة المخزن وكلمة المفتاح تتطابقان)، RSA 2048، صلاحية 10000 يوم (حوالي 27 سنة، ويتجاوز 25 سنة التي يشترطها Google Play لو نُشر يومًا)، alias `rafiq`، الاسم `CN=Rafiq` فقط (لا اسمك ولا بريدك، لأن الشهادة تظهر في الـAPK العام). **[اختُبر في بيئتي (JDK 21، مفتاح وهمي): `-genkeypair -storetype PKCS12 ... -dname "CN=..."` ينتج ملف PKCS12 صالحًا يقرؤه `keytool -list`. JBR 17 على جهازك وكلمات المرور التفاعلية لم تُجرَّب]**
 - سيطلب منك كلمة مرور (لا تظهر أحرفها أثناء الكتابة) مرتين للتأكيد. كلمة واحدة للمخزن والمفتاح. **لا تضع كلمة المرور في الأمر** (`-storepass`) لأنها تبقى في سجل PowerShell.
 - إن سأل عن كلمة مرور منفصلة للمفتاح فاضغط Enter لاستعمال كلمة المخزن نفسها، وسجّل الكلمة في مدير كلمات المرور **[سلوك keytool؛ لم أجرّبه]**.
 - **صلاحيات الملف:** اجعل الأصل مقروءًا لحسابك وحده: `icacls C:\RafiqSecrets /inheritance:r /grant:r "$env:USERNAME:(OI)(CI)F"` **[لم يُجرَّب]**.
@@ -727,7 +730,7 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 ```powershell
 & $keytool -list -keystore C:\RafiqSecrets\rafiq-release.jks -alias rafiq
 ```
-سيطلب كلمة المرور. ⚠ **لا تستعمل `-v`** (يطيل الناتج بلا حاجة). انسخ **سطر بصمة SHA-256 فقط** إلى مكان آمن (بصيغة `AA:BB:...`)؛ هي **معلومة عامة** يمكنك مشاركتها معي ووضعها في الوثائق (خطة 22.6). **لا تشارك ناتج الأمر كاملًا.** **[JDK 9+ يطبع SHA-256 افتراضيًا لـ`-list` على ما أعلم؛ يُؤكَّد بالتنفيذ. إن لم يظهر السطر فأضِف `-v` وانسخ سطر `SHA256:` وحده]**
+سيطلب كلمة المرور. ⚠ **لا تستعمل `-v`** (يطيل الناتج بلا حاجة). انسخ **سطر بصمة SHA-256 فقط** إلى مكان آمن (بصيغة `AA:BB:...`)؛ هي **معلومة عامة** يمكنك مشاركتها معي ووضعها في الوثائق (خطة 22.6). **لا تشارك ناتج الأمر كاملًا.** **[اختُبر في بيئتي (keytool من JDK 21، مفتاح وهمي): `keytool -list` بلا `-v` يطبع سطر `Certificate fingerprint (SHA-256): E1:65:...` بالصيغة ذات النقطتين. JBR 17 عندك لم يُجرَّب؛ إن لم يظهر السطر فأضِف `-v` وانسخ سطر `SHA256:` وحده]**
 
 **ه. سجّل أيضًا بصمة الملف نفسه** لمقارنة النسخ بايتًا ببايت: `(Get-FileHash C:\RafiqSecrets\rafiq-release.jks -Algorithm SHA256).Hash`. هذه بصمة الملف (تختلف عن بصمة الشهادة) وهي أيضًا غير سرية.
 
