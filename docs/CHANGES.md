@@ -26,6 +26,23 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-15 (ب): إصلاح فشل `toolchain-probe` (run 49517688711)
+
+- **النوع:** إصلاح مشروع الفحص المؤقت فقط. لا كود تطبيق. الخطة لم تُعدَّل. Phase 0 لم يبدأ.
+- **الأساس:** `main` عند `32eb4d76e03d8244e34749a6688a58e55a3d730f`.
+- **الطريقة:** ZIP (كتابة GitHub مرفوضة 403). **الحالة: أُصلح ولم يُتحقق**؛ يحتاج تشغيلًا جديدًا (انظر `QUICK_START`).
+
+#### الملفات المعدّلة (MODIFIED) — 5
+- `tools/toolchain-probe/app/build.gradle.kts` (compileSdk 37.1)
+- `.github/workflows/toolchain-probe.yml` (خطوة تحقق/تثبيت منصة SDK، رفع تقارير الفشل)
+- `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md` (القسم 11 والتحديث في الأعلى)
+- `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` (تصحيح compileSdk)
+- `docs/CHANGES.md`
+
+لا ملفات جديدة ولا محذوفة.
+
+---
+
 ### التسليم 2026-12-15: الإغلاق النهائي قبل التنفيذ (`DECISIONS/0005` R17)
 
 - **النوع:** توثيق + مشروع فحص سلسلة مؤقت (`tools/toolchain-probe/`، ليس كود تطبيق) + workflow لفحص السلسلة. **الخطة لم تُعدَّل. Phase 0 لم يبدأ.**

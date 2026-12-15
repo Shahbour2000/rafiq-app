@@ -5,7 +5,14 @@ plugins {
 
 android {
     namespace = "probe.toolchain"
-    compileSdk = 36
+    // Compose BOM 2026.12.00 (Compose UI 1.13.1, Material3 1.5.0) and AndroidX Core 1.19.0 require
+    // compileSdk 37 / 37.1 (AAR metadata check, run 49517688711). AGP 9.4/9.5 max API level = 37;
+    // 37.1 is a minor level of API 37 (syntax: developer.android.com/about/versions/16/qpr2/setup-sdk).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "probe.toolchain"
