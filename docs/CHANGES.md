@@ -9,7 +9,7 @@
 1. **افحص الحالة:** `git status` ثم `git branch --show-current` (يجب أن تكون نظيفة وعلى `main`). إن كان المستودع مرتبطًا: `git fetch` ثم `git status -sb` ثم `git pull --ff-only`.
 2. **فرع التطبيق:** `git switch -c apply/<تاريخ-موضوع>`. إن كانت عندك تعديلات خاصة: فحص الأسرار (دليل 9-هـ) ثم `git add -A` و`git commit -m "snapshot before delivery"`.
 3. **فُكّ الـZIP** في مجلد جديد فارغ خارج المشروع، وقارن قائمة ملفاته بقسمَي «جديدة» و«معدّلة» أدناه.
-4. **انسخ** فوق جذر المشروع: `Copy-Item -Path "$src\*" -Destination "C:\Dev\rafiq-app" -Recurse -Force`
+4. **تحقق من `*.MANIFEST.sha256` (يُسلَّم بجانب الـZIP) ثم انسخ** فوق جذر المشروع: `Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination "C:\Dev\rafiq-app" -Recurse -Force` (التفاصيل: دليل 5-أ خطوة 5).
 5. **احذف الملفات المذكورة في «محذوفة»** بنفسك (ZIP لا يحذف):
 ```powershell
 git rm "المسار\الكامل\من\الجذر\الملف"
@@ -17,14 +17,47 @@ git rm "المسار\الكامل\من\الجذر\الملف"
    ⚠ لا تحذف أي ملف غير مذكور. إن قال `did not match any files` فهو غير متتبَّع: `Remove-Item -LiteralPath "المسار"`.
 6. **تحقق:** `git status --short` ← `??` جديد، ` M` معدّل، `D` محذوف؛ **الأعداد = الأعداد في القسم ب ولا مسار غريب.** وإلا فتوقف وأرسل الناتج.
 7. **فحص الأسرار (9-هـ)** ثم `git add -A` ثم `git diff --cached --name-only` ثم `git commit -m "Apply delivery <تاريخ> <موضوع>"`.
-8. **ابنِ وجرّب.** إن نجح: `git switch main` ثم `git merge --ff-only apply/<...>` ثم `git branch -d apply/<...>` ثم `git push` (إن كان مرتبطًا).
+8. **ادفع الفرع ليعمل CI:** `git push -u origin apply/<...>`، **ثم ابنِ وجرّب.** إن نجح: `git switch main` ثم `git merge --ff-only apply/<...>` ثم `git branch -d apply/<...>` ثم `git push`.
 9. إن فشل: لا تدمج. `git switch main` يعيدك لحالة سليمة.
 
-> **إن لم يوجد مستودع بعد:** انسخ الملفات إلى `C:\Dev\rafiq-app\` بمساراتها (مثلًا `docs\EXECUTION_GUIDE.md`)، ولا حاجة لـ`git rm` (لا محذوفات).
+> **المستودع موجود (استنسخه بـ`git clone`، دليل 9-أ).** لا تُنشئ مجلدًا يدويًا ولا `git init`.
 
 ---
 
 ## ب. سجل التسليمات
+
+### التسليم 2026-12-14: الإغلاق الهندسي قبل Phase 0 (`DECISIONS/0005`)
+
+- **النوع:** توثيق فقط. لا كود Android ولا مشروع Gradle ولا APK. **خطة v0.3.10 لم تُعدَّل.** لا مفاتيح ولا أسرار.
+- **الأساس:** `main` عند commit `9bb87014fff7bf68adf62e38c7ed267d8baccf5e` (فُحص على GitHub في 2026-12-14؛ لا commit أحدث).
+- **الطريقة:** ZIP (كتابة GitHub المباشرة لم تُختبر ولم تُنشأ commits تجريبية، 0004).
+- **السبب:** حسم نتائج تقرير التحقق السابق (26 بندًا) وإصلاح الوثائق: سير Git، بيئة Android 8، إصدارات الأدوات، التوقيع، الأسرار، CI، الوحدات، تصحيح A-0.3.
+
+#### الملفات الجديدة (NEW) — 2
+- `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md`
+- `docs/VERIFICATION_REPORT.md`
+
+#### الملفات المعدّلة (MODIFIED) — 8
+- `docs/EXECUTION_GUIDE.md` (سجل التحديثات، 1-ب، 2، 4-أ/ب/ج/د/هـ، 5-أ/ج، 7 وسوم، 9-أ، 9-هـ، 9-و، 9-ز، 11-ج T-0.2/T-0.3، 11-د، 11-و، تذييل)
+- `docs/QUICK_START.md` (سياسة التسليم، الاستنساخ، فرع apply وCI)
+- `docs/PRE_PHASE0_CHECKLIST.md` (شرط الدخول، Android 8، A-0.3)
+- `docs/CHANGES.md` (هذا السجل وخطوات التطبيق)
+- `docs/DECISIONS/0001-delivery-and-ci-workflow.md`، `docs/DECISIONS/0003-closure-decisions.md` (رأسا «محدَّث»)
+- `docs/FINAL_CLOSURE_REPORT.md`، `docs/FINAL_AUDIT_REPORT.md` (رأسا «محدَّث» وتصحيح الأعداد)
+
+#### الملفات المحذوفة (DELETED) — 1
+- `FINAL_CLOSURE_REPORT.md` (في **جذر** المستودع؛ نسخة مكررة طابقت `docs/FINAL_CLOSURE_REPORT.md` بالبصمة وقت الفحص. تحذفه أنت.)
+  ```powershell
+  git rm "FINAL_CLOSURE_REPORT.md"
+  ```
+
+#### ما تُرك دون تغيير عمدًا
+`Rafiq - Project Plan v0.3.10.md` (مجمّدة، تصحيحاتها النصية مسجّلة في 0005 R14)، `0002` و`0004`، وكل الخطط القديمة.
+
+#### الاختبارات
+نُفِّذ في بيئتي (لينكس): فحوص نصية وروابط المسارات، فحص أسرار بأنماط الدليل على الملفات، واختبار خطّاف pre-commit على مستودع تجريبي (6 حالات)، وسلامة الـZIP. **لم يُنفَّذ:** كل شيء على Windows/PowerShell/Android Studio/Gradle/ADB/المحاكي/CI/keytool/apksigner. التفصيل في `docs/VERIFICATION_REPORT.md`.
+
+---
 
 ### التسليم 2026-12-13 (ب): المستودع عام، وتنظيف التكرار، وتجهيز تسليم محادثة البرمجة
 

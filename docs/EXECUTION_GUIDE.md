@@ -8,6 +8,7 @@
 > - **2026-12-11:** قرارات مراجعة الـBackend وسير العمل، Honor X7b، `com.rafiq.app`، `rafiq-app`.
 > - **2026-12-12 (المراجعة الهندسية النهائية):** أصبح **ZIP هو طريقة التسليم الأساسية** (Pull Request خيار مستقبلي غير مفعّل)؛ سير Git آمن يفحص الحالة قبل أي سحب؛ فحص أسرار يغطي الملفات المتتبَّعة وغير المتتبَّعة والمرحَّلة والتاريخ؛ تحصين مفتاح التوقيع؛ فصل أنواع الاختبارات وبطاقة لكل اختبار؛ تصحيح أرقام GitHub Actions من المصدر الرسمي؛ تصحيح مراجع وأخطاء أخرى (القائمة الكاملة في `docs/FINAL_AUDIT_REPORT.md`). لم تتغير خطة v0.3.10.
 > - **2026-12-12 (مراجعة تكميلية محدودة):** فصل «ما يمنع البدء» عن «ما يُنجَز أثناء Phase 0» عن «معايير القبول» (2، 11-و، وقائمة ما قبل Phase 0)؛ إضافة قواعد المخطط والهيكل الأمني ومهمة Supabase الوثائقية إلى 11-د؛ تنبيه النسخ الاحتياطي والهوية في القسم 8؛ بندا المرحلتين 4 و10 في القسم 13. التفاصيل في ملحق `docs/FINAL_AUDIT_REPORT.md`.
+> - **2026-12-14 (الإغلاق الهندسي قبل Phase 0، `DECISIONS/0005`):** سير Git لمستودع موجود (استنساخ لا `git init`)، إدخال فرع `apply/` إلى CI قبل الدمج، نسخ آمن بـ`-LiteralPath`، فحص أسرار موسَّع وخطّاف pre-commit، معاملات مفتاح التوقيع وإجراء T-0.3 كاملًا، مسار محاكي Android 8 واختبار A-0.2 بمعيار نجاح/فشل، إصدارات الأدوات المختارة (غير مجرَّبة بعد)، تخفيض وسوم «تم التحقق» غير المسنودة إلى «افتراض». لم تتغير الخطة. التفاصيل في `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` و`docs/VERIFICATION_REPORT.md`.
 > - **2026-12-13 (إغلاق التوثيق، حزمة v1.0):** اعتماد الخطة وحساب `Shahbour2000` مسجّلان؛ حسم C-1 إلى C-5 وF-09 وF-14 في `DECISIONS/0003`؛ القسم 2 والقسم 4 و11-و و15 حُدّثت؛ لا شرط يمنع البدء سوى أمر البدء. التفاصيل في `docs/FINAL_CLOSURE_REPORT.md`.
 
 ## مفاتيح القراءة
@@ -42,12 +43,12 @@
 | العنصر | القيمة | الحالة |
 | --- | --- | --- |
 | اسم التطبيق | Rafiq / رفيق | معتمد |
-| **Application ID** | `com.rafiq.app` | قرار منك (2026-12-11). نص الخطة 22.1 و30.2 ما زال يصفه **[Open]**؛ يُسجَّل في `docs/DECISIONS/` أول Phase 0 ولا تُعدَّل الخطة. لا يتغير بعد أول تثبيت (22.1). نسخة debug تحمل **suffix** (22.1) والقيمة الدقيقة **[معلّق]** |
-| المستودع | `rafiq-app`، **عام (Public) ويبقى عامًا** (قرار المالك 2026-12-13، `DECISIONS/0004`؛ يحسم B7) | معتمد؛ **الحساب `Shahbour2000`** (قرار 0003)، الرابط `https://github.com/Shahbour2000/rafiq-app`. أُنشئ في 2026-12-13 ويحوي حزمة التوثيق (commit `e7bd6a6`)؛ لا يلزم إنشاؤه من جديد (4-ب). الخطة 7 تسمّي الجذر `rafiq/` توضيحيًا؛ الاسم المعتمد هو `rafiq-app` |
+| **Application ID** | `com.rafiq.app` | قرار منك (2026-12-11)، مسجَّل في `0003` ق-5 و`0005` (R14). نص الخطة 22.1 و30.2 ما زال يصفه **[Open]**؛ يُقرأ متجاوَزًا بهذا القرار ولا تُعدَّل الخطة. لا يتغير بعد أول تثبيت (22.1). نسخة debug تحمل **suffix** (22.1) والقيمة الدقيقة **[معلّق]** |
+| المستودع | `rafiq-app`، **عام (Public) ويبقى عامًا** (قرار المالك 2026-12-13، `DECISIONS/0004`؛ يحسم B7) | معتمد؛ **الحساب `Shahbour2000`** (قرار 0003)، الرابط `https://github.com/Shahbour2000/rafiq-app`. أُنشئ في 2026-12-13 ويحوي حزمة التوثيق (آخر commit عند كتابة هذا السطر `9bb8701`، والمرجع الحي `git log`)؛ لا يلزم إنشاؤه من جديد (4-ب). الخطة 7 تسمّي الجذر `rafiq/` توضيحيًا؛ الاسم المعتمد هو `rafiq-app` |
 | جهاز التطوير | Huawei MateBook 14 (2021)، Windows 11، Intel Core i5-1135G7، RAM 8 GB، مساحة C: حوالي 40 GB وقت إعداد الخطة، Git مثبّت | معروف (أعدّها بنفسك قبل البدء، القسم 4-ج) |
 | جهاز الاختبار | **Honor X7b**، Model **CLK-LX2**، RAM **6 GB** (فعلية) **+ 6 GB «Turbo»**، **Android 14**، **MagicOS 8.0** | معروف. ⚠ لا نعامل «Turbo» كذاكرة فعلية: هي حسب فهمي العام ميزة تستعير مساحة من التخزين **[افتراض؛ لم أتحقق منه لهذا الموديل]**. لذلك تُسجَّل حالتها (مفعّلة/معطّلة) مع كل قياس (11-ج) |
 | Backend | **Supabase free plan: Edge Functions (TypeScript على Deno) وPostgres وCron.** لا Go ولا Render **كمكوّن حالي** | **مطابق لـ21.1 و21.4 و21.10 و3**. تفاصيل الدقة أدناه |
-| الإصدار الحاكم | خطة v0.3.10 | **معتمدة صراحةً من المالك (رسالة 2026-12-13)**، ويُسجَّل ذلك في `docs/DECISIONS/0003-closure-decisions.md`. الخطة مجمّدة (30.1) |
+| الإصدار الحاكم | خطة v0.3.10 | **معتمدة صراحةً من المالك (رسالة 2026-12-13)**، ويُسجَّل ذلك في `docs/DECISIONS/0003-closure-decisions.md`. الخطة مجمّدة (30.1). **أولوية الوثائق:** 0005 ← 0004 ← 0003 ← 0002 ← 0001 (3 إلى 7) ← الخطة ← هذا الدليل |
 
 **دقة وصف الـBackend (من الخطة، لا من ذاكرتي):**
 - المعتمد: Supabase free plan فقط (21.1). Go وRender **أُزيلا** (تعارض C1، 21.10-7) وبقيا **«بديلًا موثَّقًا فقط»** (21.3) غير مستخدم الآن.
@@ -80,7 +81,7 @@
 | 5 | هاتف الاختبار وهل يمكن استخدام USB debugging (30.2-4) | | ✅ Honor X7b، وقرارك المسجّل استخدام USB debugging على الهاتف الحقيقي؛ **التجربة الفعلية** (القسم 7) تُنجَز أثناء Phase 0 قبل أول تثبيت |
 | 6 | من يحتفظ بمفتاح التوقيع ونسختان محميتان (30.2-5) | شرط 22.1 | ✅ مقبول باعتماد الخطة (0003 ق-2)؛ **يتحقق منه اختبار T-0.3** لا وعد مسبق: تنشئه أنت وتحتفظ بنسختين في مكانين مختلفين ومدير كلمات مرور |
 | 7 | إصدار Android الثاني لتبديل اللغة (معيار Phase 0: Android 8 و13 فأحدث) | هاتفك Android 14 فيغطي «13 أو أحدث»، **ويبقى Android 8** | **محسوم في 0003 ق-3** (11-و). **لا يمنع البدء**؛ اختبار A-0.2 شرط **اعتماد** المرحلة |
-| 8 | إنشاء/ربط المستودع (4-ب) | يلزم قبل أول دفع، لا قبل بدء Phase 0. وصولي إليه اختياري ولا يُطلب مع ZIP | مهمة أثناء Phase 0 |
+| 8 | استنساخ المستودع الموجود (4-ب و9-أ) | يلزم قبل أول commit، لا قبل بدء Phase 0. وصولي إليه اختياري ولا يُطلب مع ZIP | مهمة أثناء Phase 0 |
 | 9 | Git مثبّت ومساحة القرص | | ✅ Git مثبّت؛ المساحة تُعاد قياسها (4-ج) |
 
 ---
@@ -114,20 +115,23 @@ git config --global --get user.name
 git config --global --get user.email
 # إن لم يظهر شيء، عرّفهما:
 git config --global user.name "اسمك"
-git config --global user.email "بريدك@example.com"
+git config --global user.email "126677615+Shahbour2000@users.noreply.github.com"   # صيغة noreply الرقمية: هي التي ظهرت في commits المستودع الحالية
+git config --global core.quotepath false     # يعرض الأسماء العربية/غير ASCII كما هي في git status
+git config --global core.longpaths true      # مسارات Windows الطويلة
 ```
-> ⚠ البريد الذي تضعه يظهر في سجل الـcommits. المستودع **عام**، فاستخدم عنوان GitHub الخاص «noreply» من إعدادات حسابك (Settings ← Emails) **[افتراض: الميزة موجودة؛ تحقق منها في حسابك]**. ملاحظة: هذا لا يغيّر ما سبق إرساله في commits قديمة.
+> ⚠ البريد الذي تضعه يظهر في سجل الـcommits. المستودع **عام**، فاستخدم عنوان GitHub الخاص «noreply» من إعدادات حسابك (Settings ← Emails) **[تحقق الصيغة من commits المستودع نفسه: `126677615+Shahbour2000@users.noreply.github.com`؛ بقاء الخيار مفعّلًا في حسابك افتراض]**. ملاحظة: هذا لا يغيّر ما سبق إرساله في commits قديمة.
 
 ### 4-ب. مستودع GitHub
 - الاسم المعتمد: **`rafiq-app`**، **عام (Public)** بقرار المالك (0004). **أُنشئ فعلًا في 2026-12-13** وفيه حزمة التوثيق؛ فلا تُنشئه من جديد، بل انسخه: `git clone https://github.com/Shahbour2000/rafiq-app.git` **[لم يُجرَّب على Windows]**. ⚠ لأنه عام: كل ما يُدفع إليه (والتاريخ كله) يراه الجميع.
-- (للتاريخ فقط: أُنشئ بلا README أو .gitignore أو license، ونتركها للمشروع. أول commit بعد التوثيق يجب أن يحوي `.gitignore` **قبل** أي كود، وقرار الترخيص (license) للمالك ولا يمنع البدء.)
+- مسار الاستنساخ **قصير بلا مسافات ولا عربي وخارج OneDrive**: `C:\Dev\rafiq-app`. **لا `git init` ولا `git remote add`** لمستودع موجود (انظر 9-أ).
+- (للتاريخ فقط: أُنشئ بلا README أو .gitignore أو license. أول commit للكود يحوي `.gitignore` و`.gitattributes` **قبل** أي كود، وقرار الترخيص للمالك ولا يمنع البدء.)
 - ⚠ لا تضف أي سر إلى المستودع (القسم 9-هـ).
 - **لا تجعل ماسح الأسرار في GitHub خط دفاعك الوحيد:** الصفحة الرسمية (retrieved 2026-11-28) تقول إن Secret scanning يعمل مجانًا للمستودعات **العامة**، ومستودعك عام، فهو طبقة إضافية متاحة **[تم التحقق من الصفحة؛ تفعيله في إعدادات المستودع وتفاصيل push protection لم أفحصهما]**. لكنه يكشف بعد الدفع، وفي مستودع عام يكون السر قد صار مكشوفًا. لذلك فحصك المحلي (9-هـ) **قبل** أي `git add` وفحص CI (9-ز) هما خط الدفاع الأول.
 
 ### 4-ج. تثبيت Android Studio، وفحص القرص قبل البدء
 1. الصفحة الرسمية: **https://developer.android.com/studio**
 2. نزّل نسخة **Stable** (وليست Canary أو Beta أو Dev).
-3. ⚠ **أي إصدار بالضبط؟ [معلّق].** المشروع المُنشأ يحدد إصدار Android Gradle Plugin (AGP)، وكل AGP يتطلب حدًا أدنى من Android Studio. لن أخمّن: عند التسليم أكتب لك في `docs/PROJECT_FACTS.md` الحد الأدنى المطلوب بعد قراءة ملفات Gradle.
+3. ⚠ **أي إصدار بالضبط؟ [معلّق].** المشروع المُنشأ يحدد إصدار Android Gradle Plugin (AGP)، وكل AGP يتطلب حدًا أدنى من Android Studio. الإصدارات المختارة للمشروع في `DECISIONS/0005` (R3): AGP 9.4.1 (يشترط Gradle 9.6.0 وJDK 17 وBuild-Tools 36.0.0 حسب ملاحظات AGP الرسمية، retrieved 2026-12-14). أما الحد الأدنى لإصدار Android Studio المطابق لـAGP 9.4 فلم أجده في مصدر رسمي قرأته **[لم يُتحقق]**: ثبّت أحدث Stable ثم يُقبل الإصدار فعليًا عند أول Sync (E2). إن عرض Studio رسالة «AGP requires newer Studio» فأرسلها لي ولا تُرقِّ AGP.
 4. **متطلبات النظام الرسمية (الذاكرة والقرص) [لم يُتحقق]:** حاولت قراءتها من صفحة التثبيت في 2026-12-12 فكانت الصفحة تُقتطع قبلها. جهازك 8 GB RAM وهي حد ضيق عمليًا **[افتراض]**، لذلك الدليل مبني على: بدون محاكي، وإغلاق البرامج الثقيلة أثناء البناء، وتقليل ذاكرة Gradle (6-هـ). تحقق بنفسك من الصفحة الرسمية قبل التثبيت.
 5. **فحص المساحة الحرة قبل البدء وبعد أول Sync** (المساحة كانت حوالي 40 GB وقت إعداد الخطة، وقد تغيّرت):
 ```powershell
@@ -143,14 +147,21 @@ Get-PSDrive C | Select-Object Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)
 ### 4-د. JDK
 - **لا تثبّت JDK يدويًا افتراضيًا.** Android Studio يأتي بـJDK مدمج (JetBrains Runtime) ويستخدمه Gradle داخل البيئة **[افتراض شائع؛ يؤكده المشروع المُسلَّم]**.
 - ⚠ **إصدار JDK المطلوب [معلّق]**: يحدده المشروع (غالبًا في `app\build.gradle.kts` أو `gradle\libs.versions.toml` أو إعداد `jvmToolchain`). إن طلب المشروع إصدارًا مختلفًا عن المدمج فسأكتب لك الخطوة الدقيقة عند التسليم.
-- لا تضبط `JAVA_HOME` ولا تثبّت عدة نسخ JDK إلا إذا طلبتُ منك ذلك؛ تعدد النسخ هو أشيع سبب لأخطاء «version mismatch».
+- **JAVA_HOME (محسوم، 0005 R3):** Android Studio يستعمل JDK المدمج ولا يحتاج `JAVA_HOME`. أما `gradlew.bat` من PowerShell فصفحة Android الرسمية تقول إنه يستعمل `JAVA_HOME` ثم PATH **[تم التحقق: developer.android.com/build/jdks]**. لذلك **لا تضبط `JAVA_HOME` بشكل دائم** (لا في System Properties) كي لا يتعارض مع مشاريع أخرى؛ اضبطه **لجلسة PowerShell الحالية فقط** قبل أي أمر `gradlew`:
+```powershell
+$jbr = (Get-ChildItem -Directory -Recurse -Filter jbr -ErrorAction SilentlyContinue "C:\Program Files\Android\Android Studio","$env:LOCALAPPDATA\Programs\Android Studio" | Select-Object -First 1).FullName
+& "$jbr\bin\java.exe" -version      # ✅ المتوقع: إصدار 17 أو أحدث
+$env:JAVA_HOME = $jbr; $env:Path = "$jbr\bin;$env:Path"   # يزول بإغلاق النافذة
+```
+  **[لم يُنفَّذ على جهازك؛ مسار `jbr` وإصداره افتراض]**. إن لم يُوجد المجلد فلا تثبّت JDK بنفسك: أخبرني.
+- لا تثبّت عدة نسخ JDK؛ تعدد النسخ هو أشيع سبب لأخطاء «version mismatch».
 - في بيئتي (التي لا تبني Android) JDK وGradle مختلفان عن بيئتك؛ **لا تقارن إصداراتهما** ولا تعتمد عليهما.
 
 ### 4-هـ. مكوّنات SDK المطلوبة
 افتح Android Studio ← **More Actions** (أو القائمة **Tools**) ← **SDK Manager**:
 - تبويب **SDK Platforms**: حدد المنصة التي رقمها = `compileSdk` في المشروع **[معلّق: يُحدَّد في Phase 0 (قرار MN-11)]**. وبحسب الخطة `minSdk` = 26 (Android 8.0) **[مؤكَّد في الخطة]**.
 - تبويب **SDK Tools** تأكد من تحديد: **Android SDK Build-Tools**، **Android SDK Platform-Tools** (فيها `adb`)، و**Android SDK Command-line Tools (latest)** (اختياري لكنه مفيد).
-- **لا تثبّت**: Android Emulator ولا System Images (ثقيلة على 8 GB). انظر 11-و عن التعارض مع الخطة.
+- **لا تثبّت الآن**: Android Emulator ولا System Images. لا حاجة إليهما حتى اختبار A-0.2 على Android 8؛ عندها اتبع **11-و** (مسار محسوم، وتُحذف الصورة بعد الاختبار).
 - اضغط **Apply** ثم **OK**.
 - ✅ جدول SDK يُظهر «Installed» للعناصر.
 - لاحظ **Android SDK Location** أعلى النافذة؛ الافتراضي في Windows غالبًا `C:\Users\<اسمك>\AppData\Local\Android\Sdk` **[مثال/افتراض: تحقق مما يظهر عندك]**.
@@ -169,7 +180,8 @@ dir
 ```
 ✅ ترى `settings.gradle.kts` و`gradlew.bat`. ❌ إن لم تجدهما فأنت في مجلد خاطئ (غالبًا مجلد أعلى أو أسفل بواحد).
 
-### 5-أ. الطريقة الأساسية: ZIP + `docs/CHANGES.md`
+### 5-أ. تطبيق تسليم: ZIP (البديل المعتمد) + `docs/CHANGES.md`
+> **سياسة التسليم (0004، تعلو على 0002):** أحاول أولًا الكتابة المباشرة إلى GitHub إن دعمها التكامل، وإلا ZIP. حتى تُثبَّت كتابة مباشرة يبقى ZIP هو المسار المتوقع. المستودع عام؛ لا ZIP يحوي أسرارًا، ولا commits تجريبية لاختبار الصلاحية.
 
 **ما أسلّمه في كل تسليم (التزام مني):**
 1. ملف ZIP يحوي **الملفات الجديدة والمعدّلة فقط**، بمساراتها من جذر المشروع، **والجذر داخل الـZIP هو جذر المشروع نفسه** (لا مجلد علوي إضافي).
@@ -187,7 +199,7 @@ git branch --show-current
 ```
 ✅ المتوقع: `nothing to commit, working tree clean` وأنت على `main`. إن ظهرت تعديلات فاعرف مصدرها قبل المتابعة (الخطوة 3).
 
-**الخطوة 2: تأكد أن نسختك محدّثة (فقط إن كان المستودع مرتبطًا بـGitHub).**
+**الخطوة 2: تأكد أن نسختك محدّثة.**
 ```powershell
 git fetch
 git status -sb
@@ -205,6 +217,7 @@ git diff --cached --name-only        # راجع الأسماء
 git commit -m "snapshot before delivery"
 ```
 وإن كانت الشجرة نظيفة فلا commit الآن (لا شيء لحفظه، والأمر سيفشل برسالة «nothing to commit»).
+**أسماء الفروع ASCII فقط** (`apply/2026-12-14-docs-closure`): لا عربي ولا مسافات.
 
 **الخطوة 4: فك الضغط في مجلد جديد فارغ خارج المشروع.**
 انقر على ZIP بالزر الأيمن ← **Extract All…** إلى `C:\Dev\_incoming\<اسم>`. ثم تأكد أن الجذر صحيح (ترى مباشرةً مجلدات مثل `docs\` لا مجلدًا إضافيًا قبلها):
@@ -214,11 +227,20 @@ Get-ChildItem -Path $src -Recurse -File | ForEach-Object { $_.FullName.Substring
 ```
 قارن العدد والأسماء بقائمتي «جديدة» و«معدّلة» في `CHANGES.md`. إن اختلفت فتوقف.
 
-**الخطوة 5: انسخ فوق جذر المشروع.**
+**الخطوة 5: تحقق من سلامة الـZIP ثم انسخ فوق جذر المشروع.**
+يُسلَّم بجانب كل ZIP (لا داخله، كي لا يدخل المستودع) ملف `<اسم-الZIP>.MANIFEST.sha256` فيه بصمة SHA-256 لكل ملف بمساره النسبي. قبل النسخ:
 ```powershell
-Copy-Item -Path "$src\*" -Destination "C:\Dev\rafiq-app" -Recurse -Force
+cd $src
+Get-Content "C:\Dev\_incoming\<اسم-الZIP>.MANIFEST.sha256" | ForEach-Object {
+  $h,$f = $_ -split '  ',2
+  if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower() -ne $h) { "MISMATCH: $f" }
+}
 ```
-يدمج المجلدات ويستبدل الملفات الموجودة **[سلوك معروف؛ لم يُختبر على جهازك، والتحقق في الخطوة 7]**. لا يحذف شيئًا.
+✅ لا مخرجات = سليم. ثم انسخ (`-LiteralPath` لأن `-Path` يفسّر الأقواس `[ ]` كأحرف بدل):
+```powershell
+Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination "C:\Dev\rafiq-app" -Recurse -Force
+```
+يدمج المجلدات ويستبدل الموجود ولا يحذف شيئًا **[لم يُجرَّب على Windows؛ التحقق في الخطوة 7]**. ⚠ تغيير حالة الأحرف فقط في اسم ملف (مثل `Readme.md` إلى `README.md`) لا يظهر كتغيير على Windows (نظام ملفات غير حسّاس للحالة): يُوثَّق في `CHANGES.md` كحذف ثم إضافة، وتُنفَّذ بخطوتين و`git mv` إن لزم. ولا يحمل الـZIP علامة «Mark of the Web» إلى الملفات المفكوكة بـExtract All في العادة؛ إن ظهرت تحذيرات أمان فلا تتجاهلها وأخبرني.
 
 **الخطوة 6: احذف الملفات المحذوفة بنفسك حسب `CHANGES.md`** (لأن ZIP لا يحذف). لكل مسار في قائمة «محذوفة»:
 ```powershell
@@ -226,7 +248,7 @@ git rm "المسار\الكامل\من\الجذر\الملف.kt"
 ```
 - `git rm` يحذف الملف ويسجّل الحذف. ⚠ يرفض إن كان الملف معدّلًا محليًا؛ حينها لا تستخدم `-f`، توقف وأخبرني.
 - إن قال `did not match any files` فالملف غير متتبَّع (لم يُحفظ من قبل): احذفه بـ`Remove-Item -LiteralPath "المسار"` **بعد** أن تتأكد أنه مذكور في القائمة.
-- ⚠ لا تحذف أي ملف **غير مذكور** في القائمة.
+- ⚠ لا تحذف أي ملف **غير مذكور** في القائمة. (قائمة الحذف النهائية لتسليم 2026-12-14 في `CHANGES.md`: ملف واحد، `FINAL_CLOSURE_REPORT.md` في **جذر** المستودع. هو نسخة مكررة طابقت `docs/FINAL_CLOSURE_REPORT.md` بالبصمة؛ تحذفه أنت، وهو الاستثناء الوحيد لقاعدة «ZIP لا يحذف».)
 
 **الخطوة 7: تحقق أن ما حدث يطابق `CHANGES.md`.**
 ```powershell
@@ -242,14 +264,19 @@ git diff --cached --name-only        # يجب أن تساوي القائمة م�
 git commit -m "Apply delivery 2026-12-12 <موضوع>"
 ```
 
-**الخطوة 9: ابنِ وجرّب (القسم 8).** لا تدمج قبل أن تعرف النتيجة.
+**الخطوة 9: ادفع فرع التطبيق ليراه CI، ثم ابنِ وجرّب (القسم 8).**
+```powershell
+git push -u origin apply/2026-12-12-<موضوع>
+```
+لأن CI يعمل على `push` إلى أي فرع (0005 R6)، فيظهر ✅/❌ لهذا الفرع في تبويب Actions **قبل** أن يصل `main`. لا تدمج قبل أن تعرف نتيجة CI ونتيجة تجربتك. (هذا الدفع لا يلمس `main`.)
 
 **الخطوة 10: إن نجح، ادمج في `main`.**
 ```powershell
 git switch main
 git merge --ff-only apply/2026-12-12-<موضوع>
 git branch -d apply/2026-12-12-<موضوع>       # حذف آمن: يرفض إن لم يكن مدموجًا
-git push                                      # فقط إن كان المستودع مرتبطًا
+git push                                      # يدفع main؛ CI يعمل عليه أيضًا
+git push origin --delete apply/2026-12-12-<موضوع>   # اختياري: حذف الفرع البعيد بعد الدمج
 ```
 **[اختُبر في بيئتي: `--ff-only` وحذف الفرع الآمن]**. إن رفض `--ff-only` فهذا يعني أن `main` تحرّك؛ توقف وأرسل لي `git status` و`git log --oneline -n 10`.
 
@@ -260,8 +287,8 @@ git push                                      # فقط إن كان المستو�
 ### 5-ب. إن وصلت الملفات منفصلة (دون ZIP)
 نفس الخطوات 1 و3 و5 إلى 10، لكن كل ملف يُنسخ **بمساره الدقيق** من قائمة `CHANGES.md`، ولا يُنسخ ملف خارجها. لا تغيّر أسماء الملفات.
 
-### 5-ج. أول مرة (قبل وجود مستودع): ربط المجلد بـ`rafiq-app`
-الأوامر في 9-أ. التسليم الأول يكون ZIP كاملًا (كل الملفات «جديدة») ويمرّ بفحص الأسرار قبل أول commit.
+### 5-ج. أول مرة: الاستنساخ
+المستودع موجود، فتبدأ **باستنساخه** (9-أ)، ثم تُطبّق التسليمات فوقه بـ5-أ. لا تسليم «كامل جديد» يُنشئ مستودعًا.
 
 ### 5-د. خيار مستقبلي (غير مفعّل): فرع وPull Request
 **ليس الطريقة الافتراضية ولا يُطلب منك في أي مرحلة.** يُفعَّل فقط إن قلتَ ذلك صراحة ومنحتني وصولًا للمستودع (لم أجرّب الكتابة إلى مستودعك **[معلّق]**). عندها أدفع فرعًا باسم `claude/<موضوع>` وأفتح Pull Request فيه نفس محتوى `CHANGES.md`؛ تراجع **Files changed** وتتحقق من نتيجة CI ثم تدمج بنفسك، فيصل الحذف تلقائيًا بعد `git switch main` ثم `git fetch` ثم `git pull --ff-only`. حتى ذلك الحين تجاهل هذا القسم.
@@ -333,11 +360,11 @@ git push                                      # فقط إن كان المستو�
 > **جهاز الاختبار [معروف]:** Honor X7b، Model **CLK-LX2**، RAM 6 GB (فعلية) + 6 GB «Turbo» (لا أعاملها كذاكرة فعلية، 1-ب)، **Android 14**، **MagicOS 8.0**. الخطوات التالية عامة؛ ما يخص MagicOS وُسم **[معلّق، لم أتحقق منه]**: أسماء بعض القوائم قد تختلف، وقد يظهر على هواتف Honor/Huawei خيار إضافي مثل HDB أو شاشات أمان عند تثبيت APK. إن اختلف شيء عندك فأرسل لي لقطة الشاشة بدل أن تخمّن.
 
 1. **تفعيل خيارات المطور (Developer options):** من الإعدادات ← **About phone / حول الهاتف** ← اضغط على **Build number / رقم الإصدار** سبع مرات متتالية، وأدخل قفل الشاشة إن طُلب. ✅ تظهر رسالة «You are now a developer». (مكان «Build number» يختلف بحسب الهاتف **[معلّق]**.)
-2. **تفعيل USB debugging:** الإعدادات ← **Developer options** (غالبًا داخل «System») ← فعّل **USB debugging** **[تم التحقق: مسار Settings ← Developer options ← USB debugging]**.
+2. **تفعيل USB debugging:** الإعدادات ← **Developer options** (غالبًا داخل «System») ← فعّل **USB debugging** **[المسار العام من وثائق Android؛ اسم القوائم على MagicOS 8.0 افتراض لم يُجرَّب]**.
 3. **التوصيل:** استخدم **كابل بيانات** (بعض الكابلات للشحن فقط). وصّله بالحاسوب. على الهاتف، إن سأل عن وضع USB اختر **File transfer / نقل الملفات**.
-4. **ترخيص التصحيح:** تظهر على الهاتف نافذة «Allow USB debugging?» مع بصمة RSA. اختر **Allow**، ويُفضَّل تحديد «Always allow from this computer» **[تم التحقق: النظام يطلب قبول مفتاح RSA ولا تعمل أوامر adb دونه]**.
+4. **ترخيص التصحيح:** تظهر على الهاتف نافذة «Allow USB debugging?» مع بصمة RSA. اختر **Allow**، ويُفضَّل تحديد «Always allow from this computer» **[سلوك Android العام؛ لم يُجرَّب على Honor X7b]**.
 5. **التحقق من Android Studio:** في الشريط العلوي قائمة الأجهزة بجانب زر ▶ (Run). ✅ يظهر اسم هاتفك.
-6. **التحقق بـADB:** ‏`adb.exe` داخل `platform-tools` في مجلد SDK **[تم التحقق]**. في PowerShell:
+6. **التحقق بـADB:** ‏`adb.exe` داخل `platform-tools` في مجلد SDK **[افتراض معروف؛ يُؤكَّد بأول تنفيذ]**. في PowerShell:
 ```powershell
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"   # [مثال/افتراض] تحقق من SDK Location (4-هـ)
 & $adb devices -l
@@ -355,7 +382,7 @@ XXXXXXXX    device usb:... product:... model:...
 7. **إن لم يُكتشف الهاتف أو نقص تعريف USB:**
    - جرّب كابلًا ومنفذًا آخرين، وتأكد أن وضع USB «نقل الملفات».
    - افتح **Device Manager** في Windows (بزر الفأرة الأيمن على زر Start) وابحث عن جهاز بعلامة صفراء أو عن «Android/ADB Interface» **[افتراض]**.
-   - التعريفات الرسمية للشركات: **https://developer.android.com/studio/run/oem-usb** **[تم التحقق: الصفحة الرسمية تحيل لتعريفات OEM]**. تعريف Google مخصص لأجهزة Google فقط.
+   - التعريفات الرسمية للشركات: **https://developer.android.com/studio/run/oem-usb** **[الصفحة الرسمية تحيل لتعريفات OEM؛ ما يلزم لـHonor غير محسوم]**. تعريف Google مخصص لأجهزة Google فقط.
    - إن كان هاتفك من Huawei فقد توجد خطوات إضافية (مثل خيار HDB وبرنامج HiSuite) **[معلّق حتى أعرف الموديل ولم أتحقق منها]**.
    - اختياري: **Wireless debugging** في Android 11 فأحدث كبديل للكابل **[لم أتحقق من تفاصيله؛ لا تستخدمه الآن]**.
 
@@ -461,32 +488,26 @@ New-Item -ItemType Directory -Path C:\Dev\_logs -Force
 
 > **ما اختُبر:** أوامر Git في 9-أ و9-ب و9-هـ اختُبرت على مستودع تجريبي في بيئتي بنسخة Git لينكس 2.43 (بملفات أسرار مزيّفة)، ولم تُختبر على Windows ولا في PowerShell. أسطر PowerShell نفسها (`Select-String`, `Get-ChildItem`) **لم تُنفَّذ**.
 
-### 9-أ. ربط مجلد محلي بمستودع `rafiq-app` (أول مرة فقط)
-**شروط مسبقة:** المستودع الفارغ موجود (4-ب)، وجذر المشروع صحيح (5)، وملف `.gitignore` موجود (9-هـ).
+### 9-أ. استنساخ المستودع الموجود (أول مرة فقط)
+**شروط مسبقة:** Git مثبّت وهوية الـcommit مضبوطة (4-أ). **المستودع موجود على GitHub فلا `git init` ولا `git remote add`.**
 ```powershell
+git clone https://github.com/Shahbour2000/rafiq-app.git C:\Dev\rafiq-app
 cd C:\Dev\rafiq-app
-git status               # إن قال "not a git repository" فهذا متوقع قبل git init
-git init
-git branch -M main
+git status -sb               # ✅ المتوقع: ## main...origin/main  (نظيف)
+git log --oneline -n 3
+git remote -v                # ✅ origin = https://github.com/Shahbour2000/rafiq-app.git
 ```
-ثم **نفّذ فحص الأسرار كاملًا (9-هـ) قبل `git add`**، ثم:
-```powershell
-git add -A
-git diff --cached --name-only        # اقرأ القائمة سطرًا سطرًا
-git diff --cached --name-only | Select-String -Pattern $names   # يجب ألا يظهر شيء ($names معرَّف في 9-هـ)
-git commit -m "Initial project from Claude delivery"
-git remote add origin https://github.com/Shahbour2000/rafiq-app.git
-git push -u origin main
-```
-✅ عند أول `push` قد يفتح متصفحًا لتسجيل الدخول (Git Credential Manager) **[افتراض]**.
+✅ عند أول `git push` قد يفتح متصفحًا لتسجيل الدخول (Git Credential Manager) **[افتراض؛ لم يُجرَّب]**. **لا ينزل الاستنساخ ملفات غير موجودة في المستودع**، فإن وُجد عندك مجلد قديم باسم المشروع فلا تدمجه: انقله جانبًا بعد نسخه احتياطيًا.
 
-**بعد أول commit: صلاحية تنفيذ `gradlew` لـCI.** ملفات يُنشئها Windows قد تُحفظ في Git بلا صلاحية تنفيذ، وCI يعمل على لينكس فيفشل بـ`Permission denied` **[مشكلة معروفة؛ لم تُختبر على مشروعنا]**:
+**قبل أي commit في المستودع المستنسخ:** نفّذ فحص الأسرار (9-هـ) وثبّت خطّاف pre-commit (9-هـ). التاريخ الموجود (commit `e7bd6a6` و`9bb8701` وما بعدهما) فُحص نصيًا ولم تظهر فيه أسرار (`docs/VERIFICATION_REPORT.md`).
+
+**بعد أول commit يحوي `gradlew`: صلاحية تنفيذه لـCI.** ملفات يُنشئها Windows قد تُحفظ في Git بلا صلاحية تنفيذ، وCI يعمل على لينكس فيفشل بـ`Permission denied` **[مشكلة معروفة؛ لم تُختبر على مشروعنا]**:
 ```powershell
 git ls-files --stage gradlew          # الرقم الأول: 100755 تنفيذي، 100644 غير تنفيذي
 git update-index --chmod=+x gradlew   # إن كان 100644
 git commit -m "Make gradlew executable"
 ```
-**[اختُبر في بيئتي: الأمر يغيّر الرقم من 100644 إلى 100755]**. كما أن تحويل نهايات الأسطر على Windows (CRLF) قد يكسر `gradlew` على لينكس؛ الحل ملف `.gitattributes` يُسلَّم مع المشروع **[معلّق: يُتحقق منه عند التسليم]**.
+**[اختُبر في بيئتي: الأمر يغيّر الرقم من 100644 إلى 100755]**. كما أن تحويل نهايات الأسطر على Windows (CRLF) قد يكسر `gradlew` على لينكس؛ الحل ملف `.gitattributes` يُسلَّم مع أول commit للمشروع بمحتوى محسوم في `0005` (R8): `* text=auto` و`gradlew text eol=lf` و`*.bat text eol=crlf` و`*.jar binary` **[لم يُختبر على Windows]**.
 
 ### 9-ب. العمل اليومي: فحص ثم سحب ثم حفظ ثم رفع
 ⚠ **لا تبدأ بـ`git pull`.** الترتيب الآمن:
@@ -517,7 +538,7 @@ git pull --ff-only                  # 6) فقط إن كانت الشجرة نظ�
 - **تسمية الفروع:** `apply/<تاريخ-موضوع>` لتطبيق تسليم ZIP (5-أ)، و`me/<موضوع>` لما تعدّله أنت، و`claude/<موضوع>` محجوز للخيار المستقبلي (5-د).
 - كل مهمة لها فرع قصير العمر ثم تُدمج بعد التجربة.
 - **قاعدة عدم التصادم:** لا نعدّل نفس الملفات في وقت واحد. قبل أن تعدّل أنت: خطوات 9-ب كاملة. وقبل أن أبدأ أنا مهمة: تخبرني بآخر تسليم طبّقته وأي فرع أنت عليه وبناتج `git status`.
-- وسم (tag) عند اعتماد كل مرحلة: `git tag phase-0-approved` ثم `git push --tags`.
+- وسم (tag) عند اعتماد كل مرحلة: `git tag phase-0-approved` ثم `git push origin phase-0-approved` (يدفع الوسم المسمّى فقط لا كل الوسوم). اسم الوسم ASCII.
 
 ### 9-د. التراجع عند فشل تعديل
 **المستوى 1: آمن (يمكنك استخدامه دون نسخ احتياطي)**
@@ -547,19 +568,44 @@ git pull --ff-only                  # 6) فقط إن كانت الشجرة نظ�
 
 **المحظورات:** `.jks` · `.keystore` · `.p12` · `.pfx` · `keystore.properties` · `local.properties` · `.env` وأي ملف `.env.*` (عدا `.env.example` الذي فيه أسماء فقط) · كلمات المرور · مفاتيح API · أسرار Supabase · مفتاح Groq · أي ملف إعداد محلي فيه سر. لا تحتفظ بأي منها داخل مجلد المشروع إن أمكن، والمفتاح خارجه دائمًا (9-و).
 
-**الحد الأدنى المطلوب في `.gitignore` للأسرار** (يُسلَّم الملف كاملًا مع الكود **[معلّق: يُتحقق منه عند التسليم]**؛ أبقِ `!.env.example` بعد `.env.*`):
+**محتوى `.gitignore` المعتمد (0005 R8)، يُسلَّم في أول commit للمشروع قبل أي كود:**
 ```
+# أسرار
 *.jks
 *.keystore
 *.p12
 *.pfx
 keystore.properties
+signing.properties
 local.properties
 .env
 .env.*
 !.env.example
+secrets/
+RafiqSecrets/
+# بناء وIDE
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+.kotlin/
+.cxx/
+captures/
+.externalNativeBuild/
+*.apk
+*.aab
+*.ap_
+*.hprof
+*.log
+# نظام
+.DS_Store
+Thumbs.db
+# مساحات التسليم
+_incoming/
+_logs/
 ```
-لا أُدرج `*.pem` و`*.key` لأن المفتاح **العام** لتوقيع الحزم (خطة 22.12) قد يكون بهذا الامتداد ويجب أن يُحفظ؛ فحص الأسماء أدناه يلتقطها للمراجعة اليدوية.
+أبقِ `!.env.example` بعد `.env.*`. لا أُدرج `*.pem` و`*.key` لأن المفتاح **العام** لتوقيع الحزم (خطة 22.12) قد يكون بهذا الامتداد ويجب أن يُحفظ؛ فحص الأسماء وفحص البصمة (أدناه) يلتقطانها للمراجعة اليدوية. **[القائمة لم تُختبر على مشروع Android فعلي؛ تُراجَع عند أول Sync]**
 
 **الفرق بين ثلاث حالات (كل منها يحتاج معالجة مختلفة):**
 | الحالة | معناها | هل تحميك؟ |
@@ -570,10 +616,10 @@ local.properties
 
 **فحص ما قبل كل `git add`/commit وقبل أي ZIP يخرج من جهازك.** الأوامر تطبع **أسماء الملفات فقط ولا تطبع محتوى أي سر** (`-l` يعرض الأسماء، و`Select-String` على قوائم أسماء). عرّف الأنماط مرة في الجلسة:
 ```powershell
-$names   = '\.(jks|keystore|p12|pfx|pem|key)$|keystore\.properties$|local\.properties$|(^|[\\/])\.env($|\.)|secret|credential|password'
-$content = 'BEGIN [A-Z ]*PRIVATE KEY|gsk_[A-Za-z0-9]{20,}|sb_secret_|(storePassword|keyPassword|password|api[_-]?key|secret|token)[[:space:]]*[=:][[:space:]]*[^[:space:]]+'
+$names   = '\.(jks|keystore|p12|pfx|pem|key)$|(^|[\\/])(keystore|signing|local)\.properties$|(^|[\\/])\.env($|\.)|(^|[\\/])(secrets|RafiqSecrets)[\\/]'
+$content = 'BEGIN [A-Z ]*PRIVATE KEY|gsk_[A-Za-z0-9]{20,}|sb_secret_|sbp_[a-f0-9]{20,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_|AKIA[0-9A-Z]{16}|(storePassword|keyPassword|password|passwd|api[_-]?key|secret|token)["'']?[[:space:]]*[=:][[:space:]]*["'']?[^[:space:]"'']{4,}'
 ```
-> `gsk_` و`sb_secret_` بادئتان **أظنها** لمفاتيح Groq وSupabase **[افتراض؛ لم أتحقق من صيغتهما الحالية]**؛ النمط العام `password|api_key|secret|token` هو الأوسع. الإيجابيات الكاذبة متوقعة (مثل هذا الدليل نفسه)، والمطلوب مراجعة كل ملف تظهر أسماؤه.
+> **ما اختُبر:** نمط `$content` (بصيغة POSIX ERE عبر `git grep -E`) واختبار pre-commit أدناه نُفِّذا على مستودع تجريبي في بيئتي (Git لينكس 2.43): يلتقط `storePassword=...` ومفتاحًا يشبه `gsk_` وملفًا بتوقيع JKS باسم غير معتاد، ويسمح بـ`.env.example`. **لم يُنفَّذ على PowerShell/Windows**؛ تفاصيل الاقتباس في PowerShell (`''` داخل النص المفرد) **[لم تُجرَّب]**. بادئات `gsk_` و`sb_secret_` و`sbp_` **افتراض** عن صيغ Groq وSupabase (لا مفاتيح حقيقية قبل Phase 6)؛ النمط العام هو الأوسع، والإيجابيات الكاذبة متوقعة (مثل هذا الدليل نفسه: يُستثنى من الخطّاف بالمسار). **الماسح نمطي لا يكشف كل سر**: هو طبقة من عدة طبقات (الخطّاف، فحص CI، GitHub push protection، مراجعتك لقائمة الملفات).
 
 | # | يغطي | الأمر |
 | --- | --- | --- |
@@ -581,8 +627,8 @@ $content = 'BEGIN [A-Z ]*PRIVATE KEY|gsk_[A-Za-z0-9]{20,}|sb_secret_|(storePassw
 | 2 | ملفات **غير متتبَّعة وغير مستثناة** (ستدخل عند `git add -A`) | `git ls-files --others --exclude-standard \| Select-String -Pattern $names` |
 | 3 | ما **سيدخل الـcommit** (بعد `git add`) | `git diff --cached --name-only \| Select-String -Pattern $names` |
 | 4 | ملفات حساسة **موجودة عندك ومستثناة** (للعلم، لتعرف أين مفاتيحك) | `git ls-files --others --ignored --exclude-standard \| Select-String -Pattern $names` |
-| 5 | **محتوى** المتتبَّع وغير المتتبَّع (أسماء الملفات فقط) | `git grep -I -l --untracked -E $content` |
-| 6 | **محتوى** ما هو مرحَّل في الـindex (أسماء فقط) | `git grep --cached -I -l -E $content` |
+| 5 | **محتوى** المتتبَّع وغير المتتبَّع (أسماء الملفات فقط) | `git grep -I -l -i --untracked -E $content` |
+| 6 | **محتوى** ما هو مرحَّل في الـindex (أسماء فقط) | `git grep --cached -I -l -i -E $content` |
 
 ✅ المتوقع: **لا مخرجات في 1 و2 و3 و5 و6** (ما عدا `.env.example` المسموح). مخرجات الأمر 4 مقبولة إن كانت ملفات محلية مقصودة، **بشرط** أن تتأكد أن كلًا منها مستثنى:
 ```powershell
@@ -593,15 +639,49 @@ git check-ignore -v keystore.properties local.properties .env my.jks
 **فحص لا يعتمد على Git** (يلتقط ما قد لا يعرفه Git، مثل مفتاح وُضع في مجلد المشروع):
 ```powershell
 Get-ChildItem -Path C:\Dev\rafiq-app -Recurse -Force -File -ErrorAction SilentlyContinue |
-  Where-Object { $_.FullName -notmatch '\\(\.git|build|\.gradle)\\' -and $_.Name -match '\.(jks|keystore|p12|pfx)$|^keystore\.properties$|^local\.properties$|^\.env(\..*)?$' } |
+  Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.Name -match '\.(jks|keystore|p12|pfx)$|^keystore\.properties$|^local\.properties$|^\.env(\..*)?$' } |
   Select-Object -ExpandProperty FullName
 ```
 (يعرض مسارات فقط؛ `local.properties` سيظهر طبيعيًا لأنه محلي ومستثنى، وأي ملف آخر يجب أن يُفسَّر.)
 
+**فحص التوقيع الداخلي للملفات (يلتقط مفتاحًا أُعيدت تسميته):** `.jks` يبدأ بالبايتات `FE ED FE ED`، وأي ملف PEM فيه `-----BEGIN` في أوله:
+```powershell
+Get-ChildItem -LiteralPath C:\Dev\rafiq-app -Recurse -Force -File -ErrorAction SilentlyContinue |
+  Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.Length -lt 5MB } | ForEach-Object {
+    $b = [System.IO.File]::ReadAllBytes($_.FullName)[0..63]
+    $hex = ($b[0..3] | ForEach-Object { $_.ToString('x2') }) -join ''
+    $txt = [System.Text.Encoding]::ASCII.GetString($b)
+    if ($hex -eq 'feedfeed' -or $txt -match '-----BEGIN') { $_.FullName }
+  }
+```
+✅ لا مخرجات. **[لم يُنفَّذ على PowerShell؛ ملف PKCS12 (`.p12`) لا يملك توقيعًا نصيًا ثابتًا فيُلتقط بالامتداد فقط، وهذا حدّ معروف]**.
+
+**خطّاف pre-commit (يُثبَّت مرة واحدة بعد الاستنساخ، ويمنع الخطأ قبل وقوعه).** احفظ المحتوى التالي في `C:\Dev\rafiq-app\.git\hooks\pre-commit` (ملف بلا امتداد، نهايات أسطر LF). Git for Windows يشغّله بـ`sh` المرفق به **[افتراض؛ لم يُجرَّب على جهازك]**:
+```sh
+#!/bin/sh
+# Rafiq pre-commit: blocks secret-like file names and contents. Prints file names only, never values.
+names='\.(jks|keystore|p12|pfx)$|(^|/)keystore\.properties$|(^|/)signing\.properties$|(^|/)local\.properties$|(^|/)\.env($|\.)|(^|/)(secrets|RafiqSecrets)/'
+content='BEGIN [A-Z ]*PRIVATE KEY|gsk_[A-Za-z0-9]{20,}|sb_secret_|sbp_[a-f0-9]{20,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_|AKIA[0-9A-Z]{16}|(storePassword|keyPassword|password|passwd|api[_-]?key|secret|token)["'"'"']?[[:space:]]*[=:][[:space:]]*["'"'"']?[^[:space:]"'"'"']{4,}'
+fail=0
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E -i "$names" | grep -v -E '(^|/)\.env\.example$')
+if [ -n "$bad" ]; then echo "BLOCKED (file names):"; echo "$bad"; fail=1; fi
+# magic bytes: JKS (FEEDFEED) or PEM header in any staged file, regardless of name
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+  [ -f "$f" ] || continue
+  if [ "$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')" = "feedfeed" ] || head -c 64 "$f" | grep -q -- '-----BEGIN'; then
+    echo "BLOCKED (key-store/PEM signature): $f"; fail=1
+  fi
+done
+hits=$(git grep --cached -I -l -i -E "$content" -- . ':!docs/EXECUTION_GUIDE.md' ':!docs/DECISIONS/0005-pre-phase0-closure-resolutions.md' ':!docs/VERIFICATION_REPORT.md' 2>/dev/null)
+if [ -n "$hits" ]; then echo "BLOCKED (content patterns; review these files):"; echo "$hits"; fail=1; fi
+[ $fail -eq 0 ] || { echo "Commit aborted. Do not use --no-verify. See guide 9-e."; exit 1; }
+```
+**[اختُبر في بيئتي (Git لينكس) على 5 حالات: commit نظيف يمر، `storePassword=` يُحجب، توقيع JKS بامتحان إعادة التسمية يُحجب، نمط `gsk_` يُحجب، `.env.example` يمر، و`my.jks` يُحجب بالاسم.]** ⚠ لا تستعمل `git commit --no-verify`. الخطّاف جزء من `.git` ولا يُدفع إلى GitHub، لذلك يُكرَّر الفحص في CI (9-ز) وفي GitHub push protection (4-ب). التثبيت يُعاد على كل نسخة جديدة من المستودع.
+
 **فحص التاريخ (مرة عند أول ربط ثم قبل أي دمج مهم):**
 ```powershell
 git log --all --name-only --pretty=format: | Sort-Object -Unique | Select-String -Pattern $names
-git log --all -G "BEGIN [A-Z ]*PRIVATE KEY|gsk_|sb_secret_" --oneline
+git log --all -G "BEGIN [A-Z ]*PRIVATE KEY|gsk_|sb_secret_|sbp_|github_pat_|AKIA" --oneline
 ```
 الأول يعرض **أسماء** ملفات مرّت في أي commit؛ الثاني يعرض **رموز commits فقط** **[اختُبر في بيئتي: لا يطبع محتوى]**.
 
@@ -635,26 +715,38 @@ Get-ChildItem "C:\Program Files\Android\Android Studio" -Recurse -Filter keytool
 ```powershell
 New-Item -ItemType Directory -Path C:\RafiqSecrets -Force
 $keytool = "<المسار الذي ظهر في الخطوة ب>"
-& $keytool -genkeypair -v -keystore C:\RafiqSecrets\rafiq-release.jks -alias rafiq -keyalg RSA -keysize 2048 -validity 10000
+& $keytool -genkeypair -v -storetype PKCS12 -keystore C:\RafiqSecrets\rafiq-release.jks -alias rafiq -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Rafiq"
 ```
-- سيطلب منك كلمة مرور (لا تظهر أحرفها أثناء الكتابة) ثم بياناتك. **لا تضع كلمة المرور في الأمر** (`-storepass`) لأنها تبقى في سجل PowerShell.
-- قد يسأل عن كلمة مرور للمفتاح (alias) منفصلة؛ سجّل ما تختاره في مدير كلمات المرور **[سلوك keytool حسب JDK؛ لم أجرّبه]**.
+- **المعاملات المعتمدة (0005 R7):** نوع المخزن **PKCS12** (الافتراضي في JDK الحديث ويُحدَّد صراحةً لأنه يمنع كلمتي مرور مختلفتين: كلمة المخزن وكلمة المفتاح تتطابقان)، RSA 2048، صلاحية 10000 يوم (حوالي 27 سنة، ويتجاوز 25 سنة التي يشترطها Google Play لو نُشر يومًا)، alias `rafiq`، الاسم `CN=Rafiq` فقط (لا اسمك ولا بريدك، لأن الشهادة تظهر في الـAPK العام). **[معاملات keytool من معرفتي بالأداة؛ لم تُنفَّذ؛ يُؤكَّد بأول تنفيذ]**
+- سيطلب منك كلمة مرور (لا تظهر أحرفها أثناء الكتابة) مرتين للتأكيد. كلمة واحدة للمخزن والمفتاح. **لا تضع كلمة المرور في الأمر** (`-storepass`) لأنها تبقى في سجل PowerShell.
+- إن سأل عن كلمة مرور منفصلة للمفتاح فاضغط Enter لاستعمال كلمة المخزن نفسها، وسجّل الكلمة في مدير كلمات المرور **[سلوك keytool؛ لم أجرّبه]**.
+- **صلاحيات الملف:** اجعل الأصل مقروءًا لحسابك وحده: `icacls C:\RafiqSecrets /inheritance:r /grant:r "$env:USERNAME:(OI)(CI)F"` **[لم يُجرَّب]**.
 - **لا تكتب كلمة المرور في أي ملف داخل المشروع، ولا ترسلها لي، ولا تضعها في GitHub أو ZIP.**
 
 **د. سجّل البصمة العامة (SHA-256) فورًا:**
 ```powershell
-& $keytool -list -v -keystore C:\RafiqSecrets\rafiq-release.jks -alias rafiq
+& $keytool -list -keystore C:\RafiqSecrets\rafiq-release.jks -alias rafiq
 ```
-سيطلب كلمة المرور. انسخ **سطر `SHA256:` فقط** إلى مكان آمن؛ هي **معلومة عامة** يمكنك مشاركتها معي ووضعها في الوثائق (خطة 22.6). **لا تشارك ناتج الأمر كاملًا.**
+سيطلب كلمة المرور. ⚠ **لا تستعمل `-v`** (يطيل الناتج بلا حاجة). انسخ **سطر بصمة SHA-256 فقط** إلى مكان آمن (بصيغة `AA:BB:...`)؛ هي **معلومة عامة** يمكنك مشاركتها معي ووضعها في الوثائق (خطة 22.6). **لا تشارك ناتج الأمر كاملًا.** **[JDK 9+ يطبع SHA-256 افتراضيًا لـ`-list` على ما أعلم؛ يُؤكَّد بالتنفيذ. إن لم يظهر السطر فأضِف `-v` وانسخ سطر `SHA256:` وحده]**
 
-**هـ. النسخ الاحتياطي:** انسخ `rafiq-release.jks` إلى المكانين. سجّل في مدير كلمات المرور (أو دفتر) **مكان** كل نسخة. لا تضعهما معًا في مكان واحد.
+**ه. سجّل أيضًا بصمة الملف نفسه** لمقارنة النسخ بايتًا ببايت: `(Get-FileHash C:\RafiqSecrets\rafiq-release.jks -Algorithm SHA256).Hash`. هذه بصمة الملف (تختلف عن بصمة الشهادة) وهي أيضًا غير سرية.
 
-**و. اختبار الاستعادة (قبل أن تعتمد عليه، شرط من الخطة وPhase 0):**
-1. انسخ **النسخة الاحتياطية الأولى** (لا الأصل) إلى `C:\RafiqSecrets\_restoretest\`.
-2. نفّذ `& $keytool -list -v -keystore C:\RafiqSecrets\_restoretest\rafiq-release.jks -alias rafiq` بكلمة المرور من مدير كلمات المرور (لا من ذاكرتك).
-3. ✅ يجب أن يطابق سطر `SHA256:` السطر المسجَّل في الخطوة د حرفًا بحرف. كرّر مع النسخة الثانية.
-4. احذف مجلد `_restoretest`.
-5. **هذه الخطوات تثبت صحة الملف وكلمة المرور فقط.** معيار Phase 0 «signing backup verified» يشترط أيضًا **توقيع APK تجريبي من النسخة الاحتياطية** (خطة 22.1، 30.4-9)، وإجراؤه الدقيق **[معلّق: يعتمد على سكربت `tools/` في المشروع]**.
+**هـ-٢. النسخ الاحتياطي:** انسخ `rafiq-release.jks` إلى مكانين **مستقلين** (جهازان/وسيطان مختلفان). بعد كل نسخ: `Get-FileHash` للنسخة يجب أن يساوي بصمة الأصل. سجّل في مدير كلمات المرور (أو دفتر) **مكان** كل نسخة. لا تضعهما معًا في مكان واحد.
+
+**و. اختبار الاستعادة وتوقيع APK من النسخة الاحتياطية (يُثبت T-0.3؛ لكل نسخة على حدة، 0005 R7):**
+1. انسخ **النسخة الاحتياطية** (لا الأصل) إلى `C:\RafiqSecrets\_restoretest\copy1.jks`. تحقق: `Get-FileHash` يساوي بصمة الأصل.
+2. بصمة الشهادة: `& $keytool -list -keystore C:\RafiqSecrets\_restoretest\copy1.jks -alias rafiq` (كلمة المرور من مدير الكلمات لا من الذاكرة). ✅ تطابق بصمة SHA-256 المسجَّلة في «د» حرفًا بحرف.
+3. **وقّع APK تجريبيًا بنسخة الاستعادة:** خذ أي APK debug (ناتج E3 أو من CI)، **انسخه** إلى `C:\RafiqSecrets\_restoretest\test.apk`، ثم (أداة `apksigner` في `%LOCALAPPDATA%\Android\Sdk\build-tools\36.0.0\`) **[افتراض مسارها؛ ابحث بـ`Get-ChildItem -Recurse -Filter apksigner.bat`]**:
+```powershell
+$ap = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat"
+& $ap sign --ks C:\RafiqSecrets\_restoretest\copy1.jks --ks-key-alias rafiq C:\RafiqSecrets\_restoretest\test.apk
+& $ap verify --print-certs C:\RafiqSecrets\_restoretest\test.apk
+```
+   `sign` يطلب كلمة المرور تفاعليًا (لا تضعها في الأمر). ✅ `verify` لا يطبع خطأً ويعرض سطر `certificate SHA-256 digest` **بلا نقطتين وبحروف صغيرة** (صيغة apksigner، وتختلف عن keytool: `AA:BB:...`). **طبّع الصيغتين قبل المقارنة** (`$fp -replace ':','' ` ثم `.ToLower()`)، وطابقهما مع البصمة المسجَّلة. **[خطوات apksigner من معرفتي بالأداة؛ لم تُنفَّذ؛ الصيغة تُؤكَّد بالتنفيذ]**
+4. كرّر 1 إلى 3 مع النسخة الثانية (`copy2.jks`).
+5. احذف المجلد بالكامل: `Remove-Item -LiteralPath C:\RafiqSecrets\_restoretest -Recurse -Force` (الـAPK التجريبي والنسخ المنسوخة).
+6. **اكتب في `docs/DECISIONS/` ملاحظة بتاريخ اليوم:** «اختُبرت النسختان؛ بصمة الشهادة SHA-256 = ...؛ بصمة الملف = ...»، **ولا شيء غير ذلك** (لا كلمة مرور ولا مسار سري).
+7. **ما لا يغطيه الاختبار:** أن كلمة المرور في مدير الكلمات هي نفسها (تحقق منها فعلًا في الخطوة 2)، وأن الوسيطين يعيشان بعد سنوات (راجعهما دوريًا).
 
 **ز. قواعد دائمة:**
 - المفتاح **لا** يدخل: مجلد المشروع، Git، GitHub، Actions (لا كـSecret ولا ملف)، أي ZIP، المحادثة معي، البريد، أو مجلد سحابي غير مشفَّر.
@@ -672,7 +764,7 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 - لا مفاتيح Groq ولا أسرار Supabase في Actions في Phase 0 (ولا «أي سر» بحسب 15: *«GitHub Actions pinned to commit hashes with minimal permissions and no secrets»*).
 - إن طلب منك أي ملف workflow إدخال سر توقيع فهذا خطأ: لا تُدخله وأرسل لي الملف.
 
-**كيف تُكتب الـworkflows (شروط على ما أسلّمه، تراجعها أنت):** تُثبَّت الإجراءات الخارجية بـcommit hash (15)؛ يُحدَّد `permissions: contents: read` صراحة في كل workflow لأنني **لم أستطع التحقق** من الصلاحية الافتراضية لـ`GITHUB_TOKEN` من صفحة GitHub (الصفحة التي قرأتها لم تذكرها) **[لم يُتحقق]**؛ لا `pull_request_target`؛ ولا خطوة نشر. وأمر التشغيل: على **`push`** إلى أي فرع (لأن التسليم بـZIP لا يمرّ بـPull Request)، وعلى `pull_request` أيضًا إن فُعِّل الخيار المستقبلي (5-د).
+**كيف تُكتب الـworkflows (شروط على ما أسلّمه، تراجعها أنت):** تُثبَّت الإجراءات الخارجية بـcommit hash (15)؛ يُحدَّد `permissions: contents: read` صراحة في كل workflow لأنني **لم أستطع التحقق** من الصلاحية الافتراضية لـ`GITHUB_TOKEN` من صفحة GitHub (الصفحة التي قرأتها لم تذكرها) **[لم يُتحقق]**؛ لا `pull_request_target`؛ ولا خطوة نشر. وأمر التشغيل (0005 R6): على **`push`** إلى أي فرع (لأن التسليم بـZIP لا يمرّ بـPull Request، ولكي يُفحص فرع `apply/` قبل الدمج)، وعلى `pull_request` أيضًا (لا يضرّ ويحمي الخيار المستقبلي). `concurrency` يلغي التشغيل السابق لنفس الفرع. الـartifact (APK debug فقط) بمدة احتفاظ قصيرة (`retention-days: 7`) وبلا رفع في كل push إلا من `main`. أي action خارجي يُثبَّت بـhash كامل (خطة 15). **ما يثبته CI وما لا يثبته:** يثبت أن المشروع يُترجم وتنجح اختباراته الآلية وفحص النصوص والأسرار على Linux؛ **لا** يثبت عمل التطبيق على هاتف ولا اجتياز Android 8 ولا صحة توقيع.
 
 **ما تفعله أنت:** افتح **Settings ← Actions ← General** وتأكد أن Workflow permissions على «Read repository contents» **[افتراض: اسم الإعداد ومكانه؛ تحقق]**.
 
@@ -750,7 +842,7 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 | T-0.2 | string check works | آلي (CI) + سلبي يدوي | ☐ |
 | T-0.3 | signing backup verified | يدوي (جهازك) | ☐ |
 | A-0.1 | Baselines recorded on named devices | جهاز حقيقي | ☐ |
-| A-0.2 | language switch works at runtime on Android 8 and 13 or later | جهاز حقيقي | ☐ (Android 14 ممكن الآن، Android 8 **[معلّق]**) |
+| A-0.2 | language switch works at runtime on Android 8 and 13 or later | جهاز حقيقي | ☐ (Android 14 ممكن الآن؛ Android 8 حسب 11-و) |
 | A-0.3 | you approve the mockups | قرارك | ☐ |
 
 ### 11-ب. أنواع الاختبارات (لا تخلط بينها)
@@ -775,8 +867,8 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 
 #### T-0.2 string check works
 - **الهدف:** أن يمنع CI أي نص مكتوب داخل الكود بدل ملفات الموارد (خطة 5 و25).
-- **المتطلبات:** الأداة في `tools/` مسلَّمة **[معلّق: اسمها وأمرها]**.
-- **الخطوات:** (1) شغّلها على الكود النظيف ← تنجح. (2) **اختبار سلبي**: في فرع تجريبي أضف نصًا مكتوبًا عمدًا داخل شاشة ← ادفع ← يجب أن **تفشل** الخطوة. ثم احذف الفرع.
+- **المتطلبات:** الأداة في `tools/` مسلَّمة. **الأداة محسومة (0005 R10):** سكربت صغير `tools/check_strings.py` (بلا اعتماديات خارجية) يفحص ملفات `.kt` بحثًا عن نصوص حرفية عربية/إنجليزية ظاهرة للمستخدم في استدعاءات الواجهة، ويستثني المسارات المحدودة المسموح فيها (الاختبارات، سجلات التطوير)، ويُشغَّل محليًا وفي CI. حدودها: لا تفهم الدلالة، فتُعتمد قائمة استثناءات صريحة ومراجعة. لا أداة جاهزة تغطي Compose (Android Lint `HardcodedText` يفحص ملفات XML فقط **[معرفة عامة؛ لم أفتح صفحته]**).
+- **الخطوات:** (1) شغّلها على الكود النظيف ← تنجح. (2) **اختبار سلبي**: في فرع تجريبي أضف نصًا مكتوبًا عمدًا داخل شاشة ← ادفع ← يجب أن **تفشل** الخطوة. ثم احذف الفرع محليًا وعن بُعد: `git switch main` ثم `git branch -D test/string-check-negative` (**`-D` وليس `-d`**: الفرع غير مدموج عمدًا فيرفض `-d`) ثم `git push origin --delete test/string-check-negative`.
 - **المتوقع:** نجاح على النظيف وفشل على المخالف. «works» أفسّرها بالاثنين معًا **[تفسيري للعبارة؛ الخطة لا تفصّلها]**.
 - **الدليل:** سجلا CI (ناجح وفاشل).
 - **عند الفشل:** أرسل السجل؛ لا تعطّل الفحص لتمرير المرحلة.
@@ -784,8 +876,9 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 #### T-0.3 signing backup verified
 - **الهدف:** أن لا يضيع مفتاح التوقيع (خطة 22.1).
 - **المتطلبات:** 9-و (أ إلى هـ) منفَّذة، ومكانان للنسخ.
-- **الخطوات:** 9-و (و): استعادة كل نسخة ومطابقة البصمة، **ثم** توقيع APK تجريبي من النسخة الاحتياطية **[معلّق: إجراء `tools/`]**.
+- **الخطوات:** 9-و («و») كاملةً: لكل نسخة: مطابقة بصمة الملف، ثم بصمة الشهادة، ثم توقيع APK تجريبي بـ`apksigner sign` والتحقق بـ`apksigner verify --print-certs` ومطابقة البصمة بعد تطبيع الصيغة.
 - **المتوقع:** تطابق `SHA256` من كل نسخة مع المسجَّلة، ونجاح التوقيع التجريبي.
+- **معيار النجاح/الفشل:** يُعدّ ناجحًا فقط إذا نجحت **الخطوات 2 و3 لكل نسخة من النسختين**. أي تطابق جزئي = فشل.
 - **الدليل:** ملاحظة (بتاريخ) أن النسختين اختُبرتا وبالبصمة العامة فقط، في `docs/DECISIONS/`. لا تدخل كلمة المرور أي ملف.
 - **عند الفشل:** لا تحذف الأصل. أخبرني دون إرسال أسرار.
 
@@ -804,7 +897,7 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 - **الخطوات:** افتح التطبيق ← بدّل اللغة من داخله ← راقب بلا إعادة تشغيل.
 - **المتوقع:** تتغير النصوص فورًا بلا نص من اللغة الأخرى، ويتغير الاتجاه، ولا تُفقد الحالة.
 - **الدليل:** تسجيل شاشة أو لقطتان لكل اتجاه، مع إصدار Android.
-- **الأجهزة:** Android 14 (Honor X7b) يغطي «13 أو أحدث» **[هاتفك فعلًا Android 14]**. **Android 8:** جهاز 8.x إن توفر وإلا محاكي مؤقت لهذا الاختبار فقط (محسوم في 11-و و0003 ق-3)؛ لم يُجرَّب بعد.
+- **الأجهزة:** Android 14 (Honor X7b) يغطي «13 أو أحدث» **[هاتفك فعلًا Android 14]**. **Android 8:** جهاز 8.x إن توفر وإلا محاكي مؤقت لهذا الاختبار فقط (محسوم في 11-و و0005 R2)؛ لم يُجرَّب بعد.
 - **عند الفشل:** أرسل لقطة وإصدار Android.
 
 #### A-0.3 you approve the mockups
@@ -817,8 +910,9 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 ### 11-د. باقي نطاق Phase 0 (من الخطة، وليس من معايير القبول)
 | البند | المصدر | كيف تتحقق |
 | --- | --- | --- |
-| عينة الخطوط وقرار B3 (زوج الخطوط ونمط الأرقام) | 28، 30.4-6، 27.3 | شاشة العينة على هاتفك: الحروف متصلة، التشكيل غير مقطوع، النص الطويل يلتف، الأرقام والنص المختلط في أماكنها، حجم الخط 200%، الوضع الغامق؛ ثم تقرّر وتُسجَّل |
-| قرار `targetSdk` و`compileSdk` | 28 (MN-11) | قرار مسجَّل في `docs/DECISIONS/` |
+| عينة الخطوط وقرار B3 (زوج الخطوط ونمط الأرقام) | 28، 30.4-6، 27.3 | **لا يُضمّ خط قبل التحقق من ترخيصه (والمستودع عام)، ويُرفق ملف الترخيص مع الخط.** شاشة العينة على هاتفك: الحروف متصلة، التشكيل غير مقطوع، النص الطويل يلتف، الأرقام والنص المختلط في أماكنها، حجم الخط 200%، الوضع الغامق؛ ثم تقرّر وتُسجَّل |
+| قرار `targetSdk` و`compileSdk` | 28 (MN-11) | قرار مسجَّل في `docs/DECISIONS/` بإجراء `0005` R4: `compileSdk` أحدث منصة مستقرة يدعمها AGP المختار (API 37 حدًا أقصى لـAGP 9.4)، و`targetSdk` بحسب سياسة Google Play المعلنة وقت القرار ولا يتجاوز compileSdk، مع المصدر وتاريخ القراءة |
+| بنود 0005 المسلَّمة مع الهيكل | 0005 R9 وR11 وR12 | وحدات Gradle وقاعدة التبعية، شروط تبديل اللغة (appcompat وAppCompatActivity وautoStoreLocales وgenerateLocaleConfig)، وضبط الأمان (allowBackup وcleartext) |
 | اللون `secondary` الأغمق (التباين 4.42:1 لا يكفي) | 16 | يظهر في الـtokens |
 | تسجيل B22 قبل Phase 2 | 28 | قرار مسجّل |
 | العقود كوثائق: مخطط المحتوى، `AiProvider` والـMock، مخطط الـdigest والإجابة، حدود الحجم المشتقة من المخطط، شروط حارس الأدلة و`digest_id`، عقد الـbackend ومخطط Supabase (**بلا نشر**) | 28، 30.4-8 | الملفات في `shared/contracts/`, `content/schema/`, `backend/` |
@@ -842,18 +936,46 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 | E8 | فحص الأسرار نُفّذ قبل أول commit | 9-هـ (1 إلى 6) | ☐ |
 | E9 | المساحة الحرة مسجَّلة بعد أول Sync | 4-ج | ☐ |
 
-### 11-و. القرارات المحسومة بشأن تعارضات الخطة (المصدر: `docs/DECISIONS/0003-closure-decisions.md`)
-> **التوقيت:** لا شيء هنا يمنع بدء Phase 0. اختبار A-0.2 شرط **اعتماد** المرحلة (الخطة 28).
+### 11-و. Android 8 وتبديل اللغة: القرارات والإجراء (المصدر: `0003` ق-3 ثم `0005` R2 وR11)
+> **التوقيت:** لا شيء هنا يمنع بدء Phase 0. اختبار A-0.2 شرط **اعتماد** المرحلة (الخطة 28). **لا تثبّت المحاكي الآن**: ينفَّذ المسار عند الوصول إلى اختبار A-0.2 فقط.
 
-1. **غموض Android 8 (C-2): محسوم.** الحاكم جدول المراحل (28): «Android 8 **and** 13 or later». المعيار لم يُخفَّف.
-2. **المحاكي مقابل «بلا محاكي» (C-1): محسوم بالترتيب التالي لتنفيذ A-0.2 على Android 8:**
-   1. **جهاز حقيقي بـAndroid 8.x** إن توفر (مثل Huawei Nova 3i إن كان ما زال على 8.x؛ تحقق من الإعدادات ← حول الهاتف **[لم أتحقق من إصدار جهازك]**).
-   2. وإلا: **محاكي مؤقت لهذا الاختبار وحده** (صورة API 26)، يُثبَّت من SDK Manager قبل A-0.2 ويُحذف بعده. هذا **استثناء مقيّد** لقرارك التشغيلي «بلا محاكي»، لأن الخطة نفسها تفترضه (24 و25 و30.5). قد تعيق ذاكرة 8 GB الاختبار **[لم يُجرَّب؛ متطلبات تسريع المحاكي على جهازك لم أتحقق منها]**: إن تعذّر، يبقى A-0.2 غير مجتاز ولا تُعتمد المرحلة، ولا أُعلن اجتيازه.
-   3. لا ثالث: «اجتياز جزئي» حالة توثيق لا تسمح بالاعتماد.
-   أنت حرّ في اختيار (1) بدل (2) في أي وقت؛ لا أثر على بقية الخطة.
-3. **هاتفك Android 14** يغطي «13 فأحدث» في A-0.2.
+**القاعدة:** معيار 28 «Android 8 **and** 13 or later» لم يُخفَّف. لا يُعلَن اجتياز A-0.2 قبل تنفيذ الاختبار فعلًا على Android 8 **وعلى** 13+ (هاتفك Android 14).
 
----
+#### أ. متطلبات التنفيذ في التطبيق (تُسلَّم في هيكل Phase 0؛ مصدرها صفحة Android الرسمية، retrieved 2026-12-14، **لم تُجرَّب بعد في مشروعنا**)
+1. **API 33 فأحدث:** يعمل تبديل اللغة عبر `LocaleManager` (أو `AppCompatDelegate` الذي يوجّه إليه) ويعيد النظام تشغيل النشاط.
+2. **API 26 إلى 32:** يلزم `androidx.appcompat` **1.6.0 فأحدث**، ويجب أن يرث النشاط من **`AppCompatActivity`** (الصفحة: مع Compose «you must extend your activity from AppCompatActivity. Otherwise, setting the app locale won't work») والاستدعاء عبر `AppCompatDelegate.setApplicationLocales(...)` من الخيط الرئيسي.
+3. **حفظ اللغة على API 26 إلى 32:** إدخال `AppLocalesMetadataHolderService` في `AndroidManifest.xml` بالقيم `android:enabled="false"` و`android:exported="false"` و`<meta-data android:name="autoStoreLocales" android:value="true"/>`. الصفحة لا تنص صراحةً على البقاء بعد قتل العملية، **فهذا بالذات ما يختبره A-0.2 (الحالة S5 أدناه)**.
+4. **`localeConfig`:** المعتمد التوليد الآلي (`generateLocaleConfig = true` في `androidResources` مع `unqualifiedResLocale=ar` أو `en` في `res/resources.properties` بحسب لغة الافتراضي) والصفحة تشترط AGP 8.1+ وcompileSdk 33+، **وتفشل البناء إن وُجد ملف locale config يدوي معه**: فلا ملف يدوي.
+5. **الحالات الثلاث في الواجهة:** «لغة النظام» (قائمة لغات فارغة `LocaleListCompat.getEmptyLocaleList()`) و«العربية» و«English». «لغة النظام» تتبع لغة الهاتف.
+6. تغيير اللغة من إعدادات Android (لكل تطبيق) ومن داخل التطبيق يجب أن يُنتجا النتيجة نفسها (الصفحة: واجهات التطبيق العامة تحدّث إعدادات النظام).
+
+#### ب. مصفوفة اختبار A-0.2 (معيار نجاح/فشل موضوعي لكل خلية؛ تُسجَّل بتاريخ وإصدار Android وبناء التطبيق)
+| # | الحالة | الخطوات | النجاح |
+| --- | --- | --- | --- |
+| S1 | بدء بلغة النظام | ثبّت التطبيق؛ لغة الجهاز عربية؛ افتحه | نصوص عربية بالكامل، اتجاه RTL |
+| S2 | تبديل لـEnglish من داخل التطبيق | اختر English | النصوص إنجليزية فورًا بلا إعادة تشغيل يدوية، اتجاه LTR، لا نص عربي متبقٍ، والحالة (الشاشة الحالية) محفوظة |
+| S3 | تبديل لـالعربية | اختر العربية | عكس S2 |
+| S4 | «لغة النظام» | اختر «لغة النظام» ولغة الجهاز غير لغة التطبيق السابقة | تتبع لغة الجهاز |
+| S5 | **البقاء بعد قتل العملية** | اختر English ثم `adb shell am force-stop com.rafiq.app` (لـdebug: المعرّف مع suffix) ثم افتح التطبيق | ما زال English |
+| S6 | **البقاء بعد إعادة تشغيل الجهاز** | اختر English، أعد تشغيل الجهاز، افتح التطبيق | ما زال English |
+| S7 | تغيير لغة الجهاز أثناء اختيار «لغة النظام» | غيّر لغة الجهاز من الإعدادات | التطبيق يتبعها |
+يُجرى S1 إلى S7 على **جهاز Android 8 (أو المحاكي) وعلى Honor X7b (Android 14)**. أي خلية فاشلة = A-0.2 غير مجتاز.
+
+#### ج. بيئة Android 8: المسار الأساسي والبديل
+**الأساسي: المحاكي الرسمي على جهازك (WHPX).** المتطلبات حسب وثائق Android (retrieved 2026-12-14): نظام Windows مع **Windows Hypervisor Platform**، ومعالج يدعم VT-x وEPT وUnrestricted Guest، والمحاكي 27.3.8 فأحدث؛ HAXM مهجور. صورة نظام أدنى من `minSdk` لا يشغّل التطبيق (لذلك API 26 أو 27).
+1. **فحص الجاهزية قبل تنزيل أي صورة (لا يلزم تثبيت صورة):** SDK Manager ← SDK Tools ← **Android Emulator** (تنزيل صغير نسبيًا) ثم:
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -accel-check
+```
+✅ المتوقع نصًا: `WHPX(...) is installed and usable` (أو ما يعادله لـAEHD) **[الصيغة من الوثائق؛ لم تُنفَّذ]**. إن ظهر أنه غير متاح فشغّل ميزة «Windows Hypervisor Platform» (Windows Features) وأعد التشغيل ثم أعد الفحص، وفعّل Virtualization في BIOS **[افتراض؛ الخطوات تختلف بالجهاز]**. **لا يُنزَّل غير ذلك قبل نجاح هذا الفحص.**
+2. بعد نجاح الفحص: SDK Manager ← System Image **API 26** (`x86_64`، نوع **Google APIs لا Play**) **[الاسم الدقيق `system-images;android-26;google_apis;x86_64` من معرفتي؛ يظهر في `sdkmanager --list`]**.
+3. أنشئ AVD خفيفًا من Device Manager: RAM حوالي 1.5 إلى 2 GB، نواتان، Graphics = Software أو Hardware حسب الاستقرار، **Cold boot** **[مقترح هندسي لجهاز بذاكرة 8 GB؛ لم يُجرَّب]**. أغلق المتصفح و`gradlew --stop` قبل التشغيل. ثبّت الـAPK بـ`adb install` لا من IDE.
+4. نفّذ المصفوفة (ب). **ثم احذف الـAVD وصورة النظام** (Device Manager ← Delete، SDK Manager ← إلغاء تحديد الصورة) لاستعادة المساحة.
+5. **تُسجَّل النتيجة** بتاريخها وإصدار الصورة في `docs/DECISIONS/`.
+
+**البديل 1 (إن فشل الفحص أو ضاقت الذاكرة): اختبار مُجهَّز يعمل على GitHub Actions** باختبار آلي (instrumented) على محاكي API 26 داخل runner لينكس. الصفحة الرسمية لـGitHub (changelog 2024-04-02، retrieved 2026-12-01) تقول إن تسريع KVM متاح على runners لينكس بنواتين مع خطوة udev لمنح المستخدم صلاحية KVM. هذا **لم يُجرَّب**، ويتطلب action خارجيًا مثبتًا بـhash، **ويحتاج كتابة اختبار instrumented لمصفوفة (ب)**، فلا يغطي S6 (إعادة تشغيل الجهاز). **وهو يُعدّ بديلًا مقبولًا فقط إن وافقتَ عليه بنص صريح** (لأنه يغيّر شكل اختبار «جهاز»). اختبارات Robolectric/JVM **لا** تحقق المعيار.
+**البديل 2:** استعارة هاتف Android 8 لساعة واحدة. هذا الأوثق.
+**إن فشلت كل المسارات:** يبقى A-0.2 مفتوحًا، **ولا تُعتمد Phase 0**، ولا يُعلَن اجتيازه.
 
 ## 12. سير العمل اليومي
 
@@ -926,4 +1048,4 @@ $keytool = "<المسار الذي ظهر في الخطوة ب>"
 8. أنفّذ اختبارات Phase 0 بالبطاقات (11) وأكتب اعتمادي.
 9. أعمل يوميًا بالدورة في 12 وأنتقل بين المراحل بالقسم 13.
 
-*آخر تحديث: 2026-12-13 (إغلاق التوثيق، حزمة التوثيق v1.0) — مرتبط بخطة v0.3.10 التي لم تتغير. لم يُنفَّذ أي من أوامر PowerShell/Gradle/ADB في هذا الدليل بعد؛ أوامر Git للفحص والتطبيق اختُبرت على مستودع تجريبي في بيئتي فقط.*
+*آخر تحديث: 2026-12-14 (الإغلاق الهندسي، `DECISIONS/0005`) — مرتبط بخطة v0.3.10 التي لم تتغير. لم يُنفَّذ أي من أوامر PowerShell/Gradle/ADB في هذا الدليل بعد؛ أوامر Git للفحص وخطّاف pre-commit اختُبرت على مستودع تجريبي في بيئتي (لينكس) فقط.*

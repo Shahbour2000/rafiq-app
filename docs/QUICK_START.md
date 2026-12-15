@@ -1,10 +1,10 @@
 # QUICK_START — استلام تسليم Claude وفتح Rafiq وبناؤه وتثبيته
 
 > ملخص للاستخدام بعد إنجاز `docs/EXECUTION_GUIDE.md` (هو المرجع، وفيه التفاصيل والتحذيرات). **[معلّق]** = يُملأ من `docs/PROJECT_FACTS.md` عند التسليم. **لم يُنفَّذ أي أمر PowerShell/Gradle/ADB هنا بعد.**
-> المشروع: `rafiq-app` (**عام Public**، ويبقى عامًا، قرار 0004) على الحساب `Shahbour2000` · المعرّف `com.rafiq.app` · هاتف الاختبار Honor X7b (CLK-LX2، Android 14، MagicOS 8.0) · **التسليم الأساسي: ZIP**.
+> المشروع: `rafiq-app` (**عام Public**، ويبقى عامًا، قرار 0004) على الحساب `Shahbour2000` · المعرّف `com.rafiq.app` · هاتف الاختبار Honor X7b (CLK-LX2، Android 14، MagicOS 8.0) · **التسليم: كتابة مباشرة إلى GitHub إن أمكن، وإلا ZIP** (قرار 0004).
 
 ## 0. أول مرة فقط (قبل وجود مستودع محلي)
-المستودع **موجود فعلًا** على GitHub وفيه حزمة التوثيق (commit `e7bd6a6`)، فلا تُنشئه من جديد. انسخه إلى جهازك (الدليل 4-ب و9-أ) **[لم يُجرَّب على Windows]**:
+المستودع **موجود فعلًا** على GitHub وفيه حزمة التوثيق (راجع `git log` للحالة الحالية)، فلا تُنشئه من جديد ولا `git init`. انسخه إلى جهازك (الدليل 4-ب و9-أ) **[لم يُجرَّب على Windows]**:
 ```powershell
 git clone https://github.com/Shahbour2000/rafiq-app.git C:\Dev\rafiq-app
 ```
@@ -15,14 +15,14 @@ git clone https://github.com/Shahbour2000/rafiq-app.git C:\Dev\rafiq-app
 cd C:\Dev\rafiq-app                       # [مثال] جذر المشروع: فيه settings.gradle.kts و gradlew.bat
 git status                                # يجب أن يظهر: working tree clean، وأنت على main
 git fetch; git status -sb                 # هل أنت behind؟ (إن كان المستودع مرتبطًا) ثم: git pull --ff-only
-git switch -c apply/<تاريخ-موضوع>          # فرع التطبيق
+git switch -c apply/<تاريخ-موضوع>          # فرع التطبيق (ASCII فقط)
 ```
 1. فُكّ الـZIP في مجلد **جديد فارغ خارج المشروع** (`C:\Dev\_incoming\<اسم>`)، وقارن قائمة ملفاته بـ`docs/CHANGES.md`.
-2. انسخ فوق الجذر: `Copy-Item -Path "$src\*" -Destination "C:\Dev\rafiq-app" -Recurse -Force`
+2. تحقق من `MANIFEST.sha256` (الدليل 5-أ خطوة 5) ثم انسخ فوق الجذر: `Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination "C:\Dev\rafiq-app" -Recurse -Force`
 3. **احذف الملفات المذكورة في قسم «محذوفة» في `CHANGES.md`** بـ`git rm "<المسار الكامل>"` (ZIP لا يحذف شيئًا). لا تحذف غير المذكور.
 4. تحقق: `git status --short` ← `??` جديد، ` M` معدّل، `D` محذوف؛ الأعداد = `CHANGES.md` ولا مسار غريب.
 5. **فحص الأسرار (الدليل 9-هـ) قبل `git add -A`**، ثم `git diff --cached --name-only` ثم `git commit`.
-6. ابنِ وجرّب. إن نجح: `git switch main` ← `git merge --ff-only apply/<...>` ← `git branch -d apply/<...>` ← `git push`.
+6. ادفع الفرع ليعمل CI: `git push -u origin apply/<...>`، ثم ابنِ وجرّب. إن نجح CI وتجربتك: `git switch main` ← `git merge --ff-only apply/<...>` ← `git branch -d apply/<...>` ← `git push`.
 7. إن فشل: لا تدمج؛ `git switch main` يعيدك لحالة سليمة، وأرسل لي الخطأ.
 
 ## ب. وصّل الهاتف

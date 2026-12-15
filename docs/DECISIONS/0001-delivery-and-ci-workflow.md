@@ -17,7 +17,7 @@
 7. **Backend:** Supabase Edge Functions وحده؛ لا Go ولا مضيف ثانٍ؛ لا شيء منه قبل Phase 6 (قرار قائم في الخطة 21.1).
 
 ## الحقائق المعتمدة
-Application ID: `com.rafiq.app` · المستودع: `rafiq-app` (**عام Public** منذ 2026-12-13 بقرار 0004؛ كان النص الأصلي «Private») · جهاز الاختبار: Honor X7b (CLK-LX2)، 6 GB + 6 GB Turbo، Android 14، MagicOS 8.0 · جهاز التطوير: Huawei MateBook 14 (2021)، Windows 11، 8 GB RAM.
+Application ID: `com.rafiq.app` · المستودع: `rafiq-app` (**عام Public**؛ كان النص الأصلي «Private» ثم ظهر عامًا وحسم 0004 بقاءه عامًا) · جهاز الاختبار: Honor X7b (CLK-LX2)، 6 GB + 6 GB Turbo، Android 14، MagicOS 8.0 · جهاز التطوير: Huawei MateBook 14 (2021)، Windows 11، 8 GB RAM.
 
 ## ما كان معلّقًا وحُسم لاحقًا
 - حساب GitHub (`Shahbour2000`) والجهاز/المحاكي لـAndroid 8: حُسما في `0003-closure-decisions.md` (2026-12-13).
