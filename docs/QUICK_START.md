@@ -51,6 +51,3 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"   # [مثال] ت�
 - ⚠ ابدأ بـ`git status` و`git fetch` **قبل** أي `git pull`. لا `reset --hard` ولا `clean -fd` ولا `restore .` قبل نسخ المجلد احتياطيًا وقراءة ما سيضيع (الدليل 9-د).
 - لا ترسل لي ZIP لمجلد المشروع كله (قد يحوي ملفات محلية مستثناة).
 - كل ما سبق من أوامر PowerShell لم يُجرَّب بعد على جهازك.
-
-## إجراء مالك واحد لإنتاج دليل السلسلة (اختياري قبل Phase 0، ويحسم E2 جزئيًا)
-بعد تطبيق حزمة 2026-12-15 ودمجها: `git push origin HEAD:refs/heads/probe/toolchain`، ثم افتح Actions ← `toolchain-probe` وأرسل لي حالة المهمتين `build` و`emulator-api26` (✅/❌) ونص الخطأ إن وُجد. لا أسرار ولا مفاتيح. بعدها: `git push origin --delete probe/toolchain`. هذا لا يبدأ Phase 0 ولا يكتب كود تطبيق (0005 R17).

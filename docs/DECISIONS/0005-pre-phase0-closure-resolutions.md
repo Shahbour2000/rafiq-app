@@ -77,9 +77,26 @@ PKCS12، RSA 2048، صلاحية 10000 يوم، alias `rafiq`، `CN=Rafiq`، ك�
 
 ## R17 — إضافة 2026-12-15: CI وفحص السلسلة · قرار هندسي
 **الحالة الفعلية المفحوصة (GitHub، `b3d9994`):** لا `.github/` في `main` ولا workflow؛ فلا CI يعمل عند الدفع الآن، وR6 يصف CI **المستقبلي** (يُكتب مع المشروع في Phase 0). **قاعدة الدمج:** تسليمات الوثائق تُدمج بفحص محلي فقط (`git status`، مطابقة CHANGES، `.MANIFEST.sha256`، خطّاف الأسرار)؛ شرط «✅ في Actions» يبدأ فقط حين يوجد `ci.yml` في `main`.
-**فحص السلسلة:** `.github/workflows/toolchain-probe.yml` + `tools/toolchain-probe/` (مشروع Gradle صغير بلا كود Rafiq، AGP 9.4.1 وKotlin 2.5.0 وGradle 9.6.0 وJDK 17 وBOM 2026.12.00 وminSdk 26 و`generateLocaleConfig` وخدمة appcompat للغة)؛ يُشغَّل بدفع فرع `probe/**` (`git push origin HEAD:refs/heads/probe/toolchain`، يعمل قبل الدمج) أو يدويًا بعد وجود الملف في `main`؛ مهمة `emulator-api26` (تعمل بعد نجاح `build`) تثبّت APK على محاكي API 26 وتتحقق من تشغيله. الـactions مثبّتة بـhash مُتحقَّق منه من وسوم GitHub. **لم يُشغَّل بعد**؛ نتيجته الوحيدة المقبولة هي ✅/❌ في صفحة Actions. يُحذف المجلدان بعد النجاح (تسليم لاحق).
+**فحص السلسلة:** `.github/workflows/toolchain-probe.yml` + `tools/toolchain-probe/` (مشروع Gradle صغير بلا كود Rafiq، AGP 9.4.1 وKotlin 2.5.0 وGradle 9.6.0 وJDK 17 وBOM 2026.12.00 وminSdk 26 و`generateLocaleConfig` وخدمة appcompat للغة)؛ يُشغَّل بدفع فرع `probe/**` (`git push origin HEAD:refs/heads/probe/toolchain`، يعمل قبل الدمج) أو يدويًا بعد وجود الملف في `main`؛ مهمة `emulator-api26` (تعمل بعد نجاح `build`) تثبّت APK على محاكي API 26 وتتحقق من تشغيله. الـactions مثبّتة بـhash مُتحقَّق منه من وسوم GitHub. **لم يُشغَّل بعد**؛ نتيجته الوحيدة المقبولة هي ✅/❌ في صفحة Actions. نجح التشغيل الثاني وحُذف المجلدان في تسليم Phase 0 (R18).
 **تصحيح 2026-12-15 (بعد run 49517688711):** `compileSdk` للـprobe = **37.1** (`release(37) { minorApiLevel = 1 }`) لأن BOM 2026.12.00 يحلّ Compose UI 1.13.1 وMaterial3 1.5.0 وCore 1.19.0 وكلها تتطلب 37/37.1؛ `compileSdk = 36` كان خطئي. القيمة النهائية لـRafiq تُقرَّر في MN-11 (R4) وتُثبَّت بعد نجاح probe. التفاصيل: `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md` القسم 11.
 **R3/R6 تُعدَّلان بما سبق:** لا `kotlin-android`؛ في R6 يُستعمل `ubuntu-24.04` لا `ubuntu-latest`.
+
+## R18 — السلسلة المُتحقَّقة (دائم؛ بعد نجاح probe، 2026-12-15)
+**الدليل:** run [49520140476](https://github.com/Shahbour2000/rafiq-app/actions/runs/49520140476) على `ba53511` (مهمتا `build` و`emulator-api26`: `success`؛ مستوى المهمة والخطوة فقط، انظر `PRE_IMPLEMENTATION_FINAL_CLOSURE` القسم 12). حُذف probe.
+| العنصر | القيمة المُتحقَّقة |
+| --- | --- |
+| JDK | 17 (Temurin عبر `actions/setup-java`) |
+| Gradle | 9.6.0 |
+| AGP | 9.4.1 (Kotlin مدمج: لا `kotlin-android`) |
+| Kotlin | 2.5.0 (يحدده إصدار `org.jetbrains.kotlin.plugin.compose`) |
+| Compose | BOM 2026.12.00 + مكوّن Compose compiler 2.5.0 |
+| compileSdk | **37.1** (`release(37) { minorApiLevel = 1 }`) لأن المكتبات الحالية تتطلبه |
+| minSdk / targetSdk (probe) | 26 / 36 (targetSdk الحقيقي يُقرَّر في MN-11) |
+| Build-Tools | 36.0.0 |
+| مشغّل CI | `ubuntu-24.04`؛ منصة SDK 37.1 تُتحقق وتُثبَّت بخطوة `sdkmanager` عند غيابها |
+| مكتبات probe | appcompat 1.7.1، activity-compose 1.10.1، junit 4.13.2 |
+| محاكي الفحص | API 26، `google_apis`، `x86_64` (KVM) |
+التغيير اللاحق لأي بند يحتاج سجلًا في CHANGES وقرارًا.
 
 ## ما يتطلب موافقة المالك (لا شيء يمنع البدء)
 1. **فقط** إن اخترتَ المسار البديل لـR2 (اختبار على محاكي داخل GitHub Actions بدل هاتف أو محاكٍ محلي).

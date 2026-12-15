@@ -26,6 +26,96 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم Phase 0 — المرحلتان 1 و2 (2026-12-15): بيئة التحقق، إزالة probe، الهيكل والأدوات
+
+- **النوع:** بدء تنفيذ Phase 0 بتفويض المالك. الخطة v0.3.10 لم تُعدَّل. لا Phase 1.
+- **الأساس:** `main` عند `ba53511c9681fd1b523785f513a5e88f5023a1f5`.
+- **الطريقة:** ZIP (كتابة GitHub مرفوضة 403). **لم يُبنَ شيء بعد على GitHub**: كل ما هو Kotlin/Gradle 🟡 «كُتب ولم يُتحقق» حتى أول تشغيل CI؛ أدوات Python مُختبرة محليًا (41 اختبارًا).
+- **السجل:** `docs/PHASE0_PROGRESS.md` (يُحدَّث كل مرحلة؛ فيه المهمة التالية).
+- **ملاحظة تنفيذ:** بعد تطبيق الحزمة يعمل `ci.yml` على كل دفع؛ شرط الدمج «✅ في Actions».
+
+#### الملفات الجديدة (NEW) — 57
+- `.gitattributes`
+- `.github/workflows/ci.yml`
+- `.gitignore`
+- `README.md`
+- `app/build.gradle.kts`
+- `app/src/androidTest/java/com/rafiq/app/LanguageSwitchInstrumentedTest.kt`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/rafiq/app/LanguageSwitcher.kt`
+- `app/src/main/java/com/rafiq/app/MainActivity.kt`
+- `app/src/main/java/com/rafiq/app/ShellScreen.kt`
+- `app/src/main/java/com/rafiq/app/SpecimenScreen.kt`
+- `app/src/main/res/drawable/ic_launcher_foreground.xml`
+- `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
+- `app/src/main/res/resources.properties`
+- `app/src/main/res/values-ar/strings.xml`
+- `app/src/main/res/values/colors.xml`
+- `app/src/main/res/values/specimen_samples.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/res/values/themes.xml`
+- `app/src/main/res/xml/data_extraction_rules.xml`
+- `app/src/main/res/xml/full_backup_content.xml`
+- `build.gradle.kts`
+- `core/data/build.gradle.kts`
+- `core/data/src/main/AndroidManifest.xml`
+- `core/designsystem/build.gradle.kts`
+- `core/designsystem/src/main/AndroidManifest.xml`
+- `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Colors.kt`
+- `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Fonts.kt`
+- `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Spacing.kt`
+- `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Theme.kt`
+- `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Type.kt`
+- `core/domain/build.gradle.kts`
+- `core/domain/src/main/kotlin/com/rafiq/app/core/domain/LanguageChoice.kt`
+- `core/domain/src/test/kotlin/com/rafiq/app/core/domain/LanguageChoiceTest.kt`
+- `docs/DECISIONS/0006-phase0-implementation-decisions.md`
+- `docs/FONT_SPECIMEN.md`
+- `docs/PHASE0_PROGRESS.md`
+- `gradle.properties`
+- `gradle/libs.versions.toml`
+- `gradle/wrapper/gradle-wrapper.jar`
+- `gradle/wrapper/gradle-wrapper.properties`
+- `gradlew`
+- `gradlew.bat`
+- `settings.gradle.kts`
+- `shared/contracts/build.gradle.kts`
+- `tools/apk_size_report.py`
+- `tools/check_contrast.py`
+- `tools/check_manifest.py`
+- `tools/check_modules.py`
+- `tools/check_strings.py`
+- `tools/check_strings_allowlist.txt`
+- `tools/check_workflows.py`
+- `tools/ci_annotate.py`
+- `tools/ci_emulator_test.sh`
+- `tools/tests/test_check_strings.py`
+- `tools/tests/test_checks.py`
+- `tools/tests/test_ci_helpers.py`
+
+#### الملفات المعدّلة (MODIFIED) — 5
+- `docs/CHANGES.md`، `docs/EXECUTION_GUIDE.md`، `docs/QUICK_START.md`، `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md` (القسم 12: دليل نجاح probe)، `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` (R18)
+
+#### الملفات المحذوفة (DELETED) — 12 (probe المؤقت بعد حفظ دليله)
+- `.github/workflows/toolchain-probe.yml`
+- `tools/toolchain-probe/README.md`
+- `tools/toolchain-probe/app/build.gradle.kts`
+- `tools/toolchain-probe/app/src/main/AndroidManifest.xml`
+- `tools/toolchain-probe/app/src/main/java/probe/toolchain/ProbeActivity.kt`
+- `tools/toolchain-probe/app/src/main/res/resources.properties`
+- `tools/toolchain-probe/app/src/main/res/values-ar/strings.xml`
+- `tools/toolchain-probe/app/src/main/res/values/strings.xml`
+- `tools/toolchain-probe/app/src/test/java/probe/toolchain/ProbeTest.kt`
+- `tools/toolchain-probe/build.gradle.kts`
+- `tools/toolchain-probe/gradle.properties`
+- `tools/toolchain-probe/settings.gradle.kts`
+  ```powershell
+  git rm -r tools/toolchain-probe
+  git rm .github/workflows/toolchain-probe.yml
+  ```
+
+---
+
 ### التسليم 2026-12-15 (ب): إصلاح فشل `toolchain-probe` (run 49517688711)
 
 - **النوع:** إصلاح مشروع الفحص المؤقت فقط. لا كود تطبيق. الخطة لم تُعدَّل. Phase 0 لم يبدأ.

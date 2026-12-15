@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">رفيق</string>
+    <string name="shell_tagline">رفيقك الشخصي في الذكر</string>
+    <string name="shell_status">نسخة الأساس. الميزات تأتي في مراحل لاحقة.</string>
+    <string name="language_title">اللغة</string>
+    <string name="language_system">لغة النظام</string>
+    <string name="open_specimen">عيّنة الخطوط</string>
+    <string name="back">رجوع</string>
+    <string name="specimen_title">عيّنة الخطوط</string>
+    <string name="specimen_note">تُعرض خطوط النظام إلى أن تُضمَّن الخطوط المرشحة. احكم على وضوح القراءة على هاتفك داخل البيت وتحت الشمس.</string>
+    <string name="specimen_section_arabic_plain">عربي بلا تشكيل</string>
+    <string name="specimen_section_arabic_diacritics">عربي بالتشكيل</string>
+    <string name="specimen_section_mixed">نص مختلط عربي ولاتيني</string>
+    <string name="specimen_section_digits">الأرقام</string>
+    <string name="specimen_section_latin">نص لاتيني</string>
+    <string name="specimen_section_sizes">الأحجام (sp)</string>
+</resources>

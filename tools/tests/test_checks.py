@@ -1,0 +1,154 @@
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import check_contrast as cc  # noqa: E402
+import check_manifest as cm  # noqa: E402
+import check_modules as mod  # noqa: E402
+import check_workflows as cw  # noqa: E402
+
+REPO = HERE.parent.parent
+
+
+def copy_repo_parts(dst: Path, parts):
+    for p in parts:
+        src = REPO / p
+        if src.is_dir():
+            shutil.copytree(src, dst / p)
+        else:
+            (dst / p).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(src, dst / p)
+
+
+class Modules(unittest.TestCase):
+    PARTS = ["settings.gradle.kts", "app/build.gradle.kts", "core/domain/build.gradle.kts", "core/data/build.gradle.kts",
+             "core/designsystem/build.gradle.kts", "shared/contracts/build.gradle.kts"]
+
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        copy_repo_parts(self.root, self.PARTS)
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_real_layout_passes(self):
+        self.assertEqual(mod.check(self.root), [])
+
+    def test_domain_depending_on_data_fails(self):
+        f = self.root / "core/domain/build.gradle.kts"
+        f.write_text(f.read_text() + '\ndependencies { implementation(project(":core:data")) }\n')
+        self.assertTrue(any("must not depend" in p for p in mod.check(self.root)))
+
+    def test_domain_with_android_plugin_fails(self):
+        f = self.root / "core/domain/build.gradle.kts"
+        f.write_text(f.read_text() + '\nplugins { id("com.android.library") }\n')
+        self.assertTrue(any("pure Kotlin" in p for p in mod.check(self.root)))
+
+    def test_extra_module_fails(self):
+        f = self.root / "settings.gradle.kts"
+        f.write_text(f.read_text() + '\ninclude(":feature:x")\n')
+        self.assertTrue(any("not in the approved list" in p for p in mod.check(self.root)))
+
+
+class Manifest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        copy_repo_parts(self.root, ["app/src/main/AndroidManifest.xml", "app/src/main/res/xml", "app/src/main/res/resources.properties"])
+        self.manifest = self.root / "app/src/main/AndroidManifest.xml"
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_real_manifest_passes(self):
+        self.assertEqual(cm.check(self.manifest), [])
+
+    def test_backup_enabled_fails(self):
+        self.manifest.write_text(self.manifest.read_text().replace('allowBackup="false"', 'allowBackup="true"'))
+        self.assertTrue(any("allowBackup" in p for p in cm.check(self.manifest)))
+
+    def test_permission_fails(self):
+        self.manifest.write_text(self.manifest.read_text().replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n<application', 1))
+        self.assertTrue(any("permission" in p for p in cm.check(self.manifest)))
+
+    def test_cleartext_fails(self):
+        self.manifest.write_text(self.manifest.read_text().replace('usesCleartextTraffic="false"', 'usesCleartextTraffic="true"'))
+        self.assertTrue(any("Cleartext" in p for p in cm.check(self.manifest)))
+
+    def test_exported_receiver_fails(self):
+        self.manifest.write_text(self.manifest.read_text().replace("</application>", '<receiver android:name=".R" android:exported="true" /></application>'))
+        self.assertTrue(any("exported component" in p for p in cm.check(self.manifest)))
+
+
+class Workflows(unittest.TestCase):
+    GOOD = """
+name: t
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: g
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+"""
+
+    def run_check(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "w.yml"
+            p.write_text(text)
+            return cw.check_file(p)
+
+    def test_good_passes(self):
+        self.assertEqual(self.run_check(self.GOOD), [])
+
+    def test_tag_pin_fails(self):
+        self.assertTrue(any("unpinned" in p for p in self.run_check(self.GOOD.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v4"))))
+
+    def test_missing_persist_fails(self):
+        self.assertTrue(any("persist" in p for p in self.run_check(self.GOOD.replace("persist-credentials: false", "fetch-depth: 1"))))
+
+    def test_write_permission_fails(self):
+        self.assertTrue(any("write" in p for p in self.run_check(self.GOOD.replace("contents: read", "contents: write"))))
+
+    def test_secrets_fail(self):
+        self.assertTrue(any("secrets" in p for p in self.run_check(self.GOOD + "      - run: echo ${{ secrets.X }}\n")))
+
+    def test_word_secrets_in_comment_passes(self):
+        self.assertEqual(self.run_check(self.GOOD + "# no secrets. here\n"), [])
+
+    def test_no_timeout_fails(self):
+        self.assertTrue(any("timeout" in p for p in self.run_check(self.GOOD.replace("    timeout-minutes: 5\n", ""))))
+
+
+class Contrast(unittest.TestCase):
+    def test_plan_values_reproduced(self):
+        self.assertAlmostEqual(cc.ratio("8A6D3B", "F7F4EE"), 4.42, places=2)  # plan 16 measurement
+        self.assertAlmostEqual(cc.ratio("1F2A27", "F7F4EE"), 13.48, places=2)
+
+    def test_real_tokens_pass(self):
+        kt = next(REPO.glob("core/designsystem/src/main/kotlin/**/Colors.kt"))
+        problems, _ = cc.check(kt)
+        self.assertEqual(problems, [])
+
+    def test_low_contrast_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            kt = Path(d) / "Colors.kt"
+            text = next(REPO.glob("core/designsystem/src/main/kotlin/**/Colors.kt")).read_text()
+            kt.write_text(text.replace("0xFF826633", "0xFF8A6D3B"))
+            problems, _ = cc.check(kt)
+            self.assertTrue(any("LightSecondary" in p for p in problems))
+
+
+if __name__ == "__main__":
+    unittest.main()

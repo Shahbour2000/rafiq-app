@@ -6,8 +6,8 @@
 | الحالة | البند |
 | --- | --- |
 | **مُتحقَّق فعليًا** | التشغيل الأول لـ`toolchain-probe` (run [49517688711](https://github.com/Shahbour2000/rafiq-app/actions/runs/49517688711)، نقلًا عن سجل رأيته أنت): وصل Gradle إلى `:app:checkDebugAarMetadata` وفشل هناك بـ11 مخالفة؛ أي أن JDK 17 وGradle 9.6.0 وAGP 9.4.1 وإضافة Kotlin/Compose حُمِّلت وهُيِّئت وتجاوزت مرحلة التكوين. مهمة `emulator-api26` تخطّاها GitHub لفشل `build` |
-| **أُصلح ولم يُتحقق بعد** | رفع `compileSdk` إلى **37.1** (انظر القسم 11). لم أشغّل شيئًا بعد الإصلاح: لا أستطيع دفع التغيير ولا تشغيل Actions من بيئتي |
-| **محجوب** | نجاح `build` والاختبارات وAPK وتشغيل API 26: لا شيء منها يُعدّ ناجحًا حتى تُشغَّل الحزمة الجديدة وتظهر ✅ |
+| **مُتحقَّق (مستوى المهمة والخطوة، القسم 12)** | بعد الإصلاح (compileSdk 37.1): run 2 نجح بمهمتيه `build` و`emulator-api26`. نص السجلات لم يُقرأ |
+| **محجوب** | لا شيء متعلق بـprobe |
 
 ## الخلاصة التنفيذية (قبل التشغيل الأول؛ حُدِّثت أعلاه)
 **سؤال:** هل أصبح المشروع جاهزًا لبدء Phase 0 دون وجود مشكلات سابقة كان من الممكن حلها قبلها؟
@@ -128,3 +128,25 @@ GitHub `Shahbour2000/rafiq-app`، `main` عند `b3d9994a952d05521845e581ec2b890
 2. `.github/workflows/toolchain-probe.yml`: خطوة «Ensure Android SDK platform 37.1 and Build-Tools 36.0.0» في المهمتين (تتحقق وتثبّت إن غابت وتسجّل القائمة)؛ رفع تقارير Gradle عند الفشل (`probe-gradle-reports`). لم يتغير أي hash أو إصدار.
 
 **حالة الإصلاح:** **أُصلح ولم يُتحقق.** لم يُدفع شيء من بيئتي (GitHub يرفض الكتابة 403) ولم يُشغَّل Actions بعد التعديل، فلا أعلن نجاح `build` أو الاختبارات أو APK أو API 26. معيار الإكمال الوحيد المقبول: ✅ لمهمتَي `build` و`emulator-api26` في تشغيل جديد على فرع `probe/**`. إن ظهر خطأ جديد فسجله يحدد التعديل التالي.
+
+## 12. دليل نجاح `toolchain-probe` (التشغيل الثاني) وإزالة probe
+**المصدر:** واجهة GitHub العامة (`api.github.com/repos/Shahbour2000/rafiq-app/actions/...`)، قُرئت بتاريخ 2026-12-15 قبل البدء بـPhase 0.
+
+| العنصر | القيمة |
+| --- | --- |
+| التشغيل | [run 2، id `49520140476`](https://github.com/Shahbour2000/rafiq-app/actions/runs/49520140476) |
+| الفرع / commit | `main` / `ba53511c9681fd1b523785f513a5e88f5023a1f5` («Rafiq probe fix 2026 12 15») |
+| الحدث / الوقت | `workflow_dispatch` / أُنشئ 2026-12-15T10:35:25Z |
+| نتيجة التشغيل | `completed` / `success` |
+| التشغيل الأول (للمقارنة) | run 1 `49517688711` على `32eb4d7`: `failure` (compileSdk 36، القسم 11) |
+
+**دليل على مستوى المهمة (Job-level):** `build` (id `152457170202`): `success`، من 10:35:29Z إلى 10:36:48Z، `ubuntu-24.04`. `emulator-api26` (id `152458023436`): `success`، من 10:36:52Z إلى 10:39:31Z، `ubuntu-24.04`. كلتاهما على head_sha أعلاه.
+
+**دليل على مستوى الخطوة (Step-level، حالة كل خطوة من الواجهة):**
+- `build`: checkout، setup-java، setup-gradle، «Ensure Android SDK platform 37.1 and Build-Tools 36.0.0»، «Record versions»، **«Assemble debug and run unit tests»**، «Resolved Kotlin and AGP versions»، رفع artifact الـAPK: كلها `success`؛ «Upload Gradle reports on failure»: `skipped` (كما ينبغي عند النجاح).
+- `emulator-api26`: checkout، setup-java، setup-gradle، Enable KVM، التحقق من SDK، **«Build APK»**، **خطوة `android-emulator-runner`**: كلها `success`.
+
+**ما يثبته هذا فعلًا:** السلسلة (JDK 17، Gradle 9.6.0، AGP 9.4.1، Kotlin 2.5.0 عبر مكوّن Compose، BOM 2026.12.00، compileSdk 37.1، minSdk 26) تُهيَّأ وتُترجم وتنجح اختبارها الوحدوي وتنتج APK debug على Linux؛ وخطوة المحاكي (API 26، `google_apis`، `x86_64`) انتهت بنجاح، وسكربتها (تحقق `ro.build.version.sdk` = 26، تثبيت APK، تشغيل النشاط، `pidof`) لا يمرّ إلا إذا نجح كل سطر فيه.
+**ما لم أتحقق منه:** **لم أقرأ نص سجلات الخطوات** (تحتاج تسجيل دخول). لذلك لا أعرف الإصدارات المحلولة حرفيًا (Kotlin/compose/appcompat) ولا نص ناتج `pidof`، ولم أفحص قائمة الـartifacts (انقطع الحد قبلها). الاستنتاج عن «التثبيت والتشغيل نجحا» مبني على نجاح خطوة المحاكي لا على نص سجلها.
+
+**الإزالة:** حُذف `tools/toolchain-probe/` و`.github/workflows/toolchain-probe.yml` في تسليم Phase 0 المرحلة 1 (`docs/CHANGES.md`). الإعدادات المُتحقَّقة محفوظة بشكل دائم في `docs/DECISIONS/0005` (R18) وستُنقل إلى الكتالوج `gradle/libs.versions.toml` والمشروع الحقيقي.

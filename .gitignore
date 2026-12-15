@@ -1,0 +1,23 @@
+# Build outputs and local files
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets and signing: never in this repository (docs/EXECUTION_GUIDE 9-e, 0005 R7, R8)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+.env
+.env.*
+!.env.example
+secrets/
+RafiqSecrets/

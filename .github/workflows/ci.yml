@@ -1,0 +1,149 @@
+# Rafiq CI (docs/DECISIONS/0005 R6). Build and test only: no signing, no secrets.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: repository checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ensure PyYAML
+        run: python3 -c "import yaml" 2>/dev/null || pip install --break-system-packages pyyaml==6.0.2
+
+      - name: Tool tests
+        run: python3 -m unittest discover -s tools/tests -v
+
+      - name: String check (hard-coded text, resource parity)
+        run: python3 tools/check_strings.py .
+
+      - name: Module boundaries
+        run: python3 tools/check_modules.py .
+
+      - name: Manifest security baseline
+        run: python3 tools/check_manifest.py .
+
+      - name: Workflow policy (pinned actions, permissions, no secrets)
+        run: python3 tools/check_workflows.py .
+
+      - name: Contrast of design tokens
+        run: python3 tools/check_contrast.py .
+
+  build:
+    name: build and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Ensure Android SDK platform 37.1 and Build-Tools 36.0.0
+        run: |
+          set -eu
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          need=""
+          [ -d "$ANDROID_HOME/platforms/android-37.1" ] || need="$need platforms;android-37.1"
+          [ -d "$ANDROID_HOME/build-tools/36.0.0" ] || need="$need build-tools;36.0.0"
+          if [ -n "$need" ]; then
+            yes | "$SDKM" --licenses > /dev/null || true
+            # shellcheck disable=SC2086
+            "$SDKM" $need
+          fi
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+
+      - name: Build debug APK and run unit tests
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain --stacktrace assembleDebug testDebugUnitTest 2>&1 | tee build.log
+
+      - name: Annotate failure
+        if: failure()
+        run: python3 tools/ci_annotate.py build.log "Gradle build"
+
+      - name: APK size report
+        run: python3 tools/apk_size_report.py app/build/outputs/apk/debug/*.apk >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload debug APK (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rafiq-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+
+  emulator:
+    name: language switch on API ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 34]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Ensure Android SDK platform 37.1 and Build-Tools 36.0.0
+        run: |
+          set -eu
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          need=""
+          [ -d "$ANDROID_HOME/platforms/android-37.1" ] || need="$need platforms;android-37.1"
+          [ -d "$ANDROID_HOME/build-tools/36.0.0" ] || need="$need build-tools;36.0.0"
+          if [ -n "$need" ]; then
+            yes | "$SDKM" --licenses > /dev/null || true
+            # shellcheck disable=SC2086
+            "$SDKM" $need
+          fi
+
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          script: sh tools/ci_emulator_test.sh emulator.log
+
+      - name: Annotate failure
+        if: failure()
+        run: python3 tools/ci_annotate.py emulator.log "Instrumented test API ${{ matrix.api }}"

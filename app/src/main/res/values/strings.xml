@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rafiq</string>
+    <string name="shell_tagline">Your personal dhikr companion</string>
+    <string name="shell_status">Foundation build. Features arrive in later phases.</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_arabic_name" translatable="false">العربية</string>
+    <string name="language_english_name" translatable="false">English</string>
+    <string name="open_specimen">Font specimen</string>
+    <string name="back">Back</string>
+    <string name="specimen_title">Font specimen</string>
+    <string name="specimen_note">Platform fonts are shown until the candidate fonts are bundled. Judge readability on your phone, indoors and in sunlight.</string>
+    <string name="specimen_section_arabic_plain">Arabic without diacritics</string>
+    <string name="specimen_section_arabic_diacritics">Arabic with diacritics</string>
+    <string name="specimen_section_mixed">Mixed Arabic and Latin text</string>
+    <string name="specimen_section_digits">Digits</string>
+    <string name="specimen_section_latin">Latin text</string>
+    <string name="specimen_section_sizes">Sizes (sp)</string>
+</resources>

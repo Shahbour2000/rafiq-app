@@ -268,7 +268,7 @@ git commit -m "Apply delivery 2026-12-12 <موضوع>"
 ```powershell
 git push -u origin apply/2026-12-12-<موضوع>
 ```
-**حالة CI الفعلية (فُحصت على GitHub في 2026-12-15):** لا يوجد في `main` مجلد `.github` ولا أي workflow، فالدفع **لا يشغّل أي فحص** الآن. لذلك لا تنتظر نتيجة CI في تسليمات الوثائق، والشرط قبل الدمج هو فحصك المحلي فقط: `git status` نظيف، `git diff --cached --name-only` يطابق `CHANGES.md`، التحقق من `.MANIFEST.sha256`، وخطّاف الأسرار (9-هـ). **يصبح CI فعّالًا** عندما يصل `.github/workflows/ci.yml` مع مشروع Gradle في Phase 0 (خطوة 3)؛ عندها فقط (وحين يوجد الملف في `main`) يُضاف شرط «✅ في Actions للفرع قبل الدمج»، ويثبّته القرار 0005 R6. الـworkflow الوحيد الموجود قبل ذلك هو `toolchain-probe` (يدوي، 0005 R3؛ لا علاقة له بدمج الوثائق).
+**حالة CI الفعلية (فُحصت على GitHub في 2026-12-15):** لا يوجد في `main` مجلد `.github` ولا أي workflow، فالدفع **لا يشغّل أي فحص** الآن. لذلك لا تنتظر نتيجة CI في تسليمات الوثائق، والشرط قبل الدمج هو فحصك المحلي فقط: `git status` نظيف، `git diff --cached --name-only` يطابق `CHANGES.md`، التحقق من `.MANIFEST.sha256`، وخطّاف الأسرار (9-هـ). **يصبح CI فعّالًا** عندما يصل `.github/workflows/ci.yml` مع مشروع Gradle في Phase 0 (خطوة 3)؛ عندها فقط (وحين يوجد الملف في `main`) يُضاف شرط «✅ في Actions للفرع قبل الدمج»، ويثبّته القرار 0005 R6. (كان `toolchain-probe` المؤقت الوحيد قبل ذلك؛ نجح وحُذف، 0005 R18.) **تحديث Phase 0:** `.github/workflows/ci.yml` موجود الآن (انظر `docs/PHASE0_PROGRESS.md`)، فشرط «✅ في Actions للفرع قبل الدمج» ساري منذ تسليم Phase 0.
 
 **الخطوة 10: إن نجح، ادمج في `main`.**
 ```powershell

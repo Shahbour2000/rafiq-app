@@ -1,0 +1,35 @@
+# The only place where versions are defined (docs/DECISIONS/0005 R9, R18).
+# Every library has a recorded reason. Toolchain verified by CI run 49520140476 (R18).
+
+[versions]
+agp = "9.4.1"                 # Android Gradle Plugin; Gradle 9.6.0, JDK 17, Build-Tools 36.0.0 (R3, R18)
+kotlin = "2.5.0"              # also the version of the Compose compiler plugin (built-in Kotlin in AGP 9)
+composeBom = "2026.12.00"     # one place that fixes all Compose library versions
+activityCompose = "1.10.1"
+appcompat = "1.7.1"
+junit = "4.13.2"
+androidxTestRunner = "1.7.0"
+androidxTestExtJunit = "1.3.0"
+
+[libraries]
+# UI toolkit chosen by the plan (section 6): Compose. The BOM keeps its parts consistent.
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+# Compose host activity (setContent).
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+# AppCompatDelegate.setApplicationLocales + AppCompatActivity: required for the runtime language
+# switch on Android 8 to 12 (plan section 5, 0005 R11).
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+# Unit tests (JVM).
+junit = { module = "junit:junit", version.ref = "junit" }
+# Instrumented test of the language switch on API 26 and 34 (acceptance A-0.2): no other way to
+# run the runtime switch on a device.
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExtJunit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
