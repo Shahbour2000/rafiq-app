@@ -9,7 +9,8 @@
 | --- | --- |
 | [49647333950](https://github.com/Shahbour2000/rafiq-app/actions/runs/49647333950) (17d7647) | **FAIL**: حلّ مكوّن `kotlin.jvm` فشل؛ لم تُشغَّل مهام المحاكي |
 | [49781269153](https://github.com/Shahbour2000/rafiq-app/actions/runs/49781269153) (4045407) | repository checks **PASS** · build and unit tests **PASS** (+ APK) · API 26 **PASS** · API 34 **FAIL** (`:app:connectedDebugAndroidTest`، السبب **غير معروف**، `DECISIONS/0009`) |
-هذا التسليم **لم يُشغَّل بعد** في CI: لا نتائج له. الحالة بعد دفعه تُسجَّل هنا كصف جديد.
+| [49786279677](https://github.com/Shahbour2000/rafiq-app/actions/runs/49786279677) (0c085b2) | repository checks **PASS** · build and unit tests **PASS** · API 26 **PASS** · API 34 **FAIL** — الفشل الآن مُشخَّص جزئيًا: `awaitSystemLocale(en)` بقي `ar` بعد 10.5 ث (لا سباق زمني)؛ واجهة الإنجليزية على API 34 **غير معروفة** (التأكيد فشل قبل الوصول إليها). السبب المرجّح: تصميم الاختبار (تبديل بلا Activity حيّة؛ AppCompat يتجاهل الاستدعاء صامتًا على API 33+) — **غير مُتحقَّق**، `DECISIONS/0009` |
+هذا التسليم (إعادة كتابة الاختبار) **لم يُشغَّل بعد** في CI. نتيجته تُسجَّل هنا كصف جديد.
 
 ## نطاق Phase 0 (الخطة 28 و30.4)
 | # | البند | الحالة | الدليل / الملاحظة |
@@ -18,7 +19,7 @@
 | 1 | المستودع والمدخلات والقرارات و`README.md` | WRITTEN | 0004–0008 |
 | 2 | هيكل Gradle والوحدات وكتالوج الإصدارات | `check_modules` PASS؛ البناء وunit tests **PASS** في run 49781269153 | |
 | 3 | CI | يعمل: checks وbuild PASS؛ أُضيفت تشخيصات المحاكي ورفع artifacts دائمًا | |
-| 4 | الترجمة وتبديل اللغة | WRITTEN؛ `check_strings` PASS؛ اختبار الجهاز: API 26 **PASS**، API 34 **FAIL** (التشخيص في هذا التسليم) | |
+| 4 | الترجمة وتبديل اللغة | WRITTEN؛ `check_strings` PASS؛ اختبار الجهاز: API 26 **PASS**، API 34 **FAIL** في run 49786279677؛ الاختبار أُعيد كتابته (تبديل من Activity حيّة) ولم يُشغَّل | |
 | 5 | رموز التصميم والسمة | WRITTEN؛ `check_contrast` PASS | secondary المؤقت #826633 (4.91) |
 | 6 | شاشة عيّنة الخطوط (B3) | WRITTEN بخطوط النظام؛ التضمين **BLOCKED** بتأكيد الرخص: أُضيف workflow يدوي `fonts-fetch` (تنزيل من google/fonts عند commit مثبّت + SHA-256 + نص OFL) لم يُشغَّل بعد | المالك يحكم على الهاتف |
 | 7 | نماذج Today/Tasbeeh/Library/Settings (RTL/LTR) | **WRITTEN، بانتظار موافقة المالك (A-0.3)** | `docs/mockups/out/*.png` (8 صور) و`generate.py` |
@@ -34,12 +35,12 @@
 | T-0.2 string check works | **PASS** في CI (repository checks، run 49781269153) |
 | T-0.3 signing backup verified | NOT MET (المالك) |
 | A-0.1 baselines | NOT MET (المالك) |
-| A-0.2 language switch Android 8 and 13+ | API 26 **PASS** (CI)؛ API 34 **FAIL** (قيد التشخيص)؛ S5 يدوي على الهاتف NOT RUN |
+| A-0.2 language switch Android 8 and 13+ | API 26 **PASS** (CI)؛ API 34 **FAIL** (سبب مرجّح؛ الإصلاح لم يُتحقَّق)؛ S5 يدوي على الهاتف NOT RUN |
 | A-0.3 mockups approved | NOT MET (الصور جاهزة للمراجعة) |
 **Phase 0 غير مكتمل.**
 
 ## ما نُفِّذ فعليًا في بيئتي (أوامر حقيقية)
-- `python3 -m unittest discover -s tools/tests` = **50 اختبارًا OK** (48 + اختباران لملخّص JUnit).
+- `python3 -m unittest discover -s tools/tests` = **50 اختبارًا OK**.
 - `check_strings`, `check_modules`, `check_manifest`, `check_workflows`, `check_contrast`, `check_contracts` = 0 مشكلة.
 - `check_contracts`: المخططات الخمسة صالحة (Draft 2020-12)؛ 5 fixtures صالحة تنجح و20 غير صالحة تفشل كل منها لسببها المقصود؛ مثيل «أسوأ حالة» مولَّد لكل نوع يطابق المخطط ويصل إلى 95–100% من الحد المشتق.
 - لم يُنفَّذ أي بناء Gradle/Kotlin ولا اختبار جهاز في بيئتي؛ تعديلات Kotlin في هذا التسليم (رسائل التأكيد وانتظار LocaleManager في الاختبار) **لم تُترجَم بعد**.

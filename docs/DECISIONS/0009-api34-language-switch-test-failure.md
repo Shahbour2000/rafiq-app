@@ -1,6 +1,6 @@
 # 0009 - API 34 instrumented language-switch test failure (run 49781269153)
 
-Status: **root cause NOT yet known.** This record separates facts, hypothesis and the change made. Priority: below 0005 and 0006.
+Status: **probable root cause identified (test design); NOT yet verified by a CI run (see Update 2026-12-16 b).** Historical section below kept as written. This record separates facts, hypothesis and the change made. Priority: below 0005 and 0006.
 
 ## Facts (verified 2026-12-16)
 - Run 49781269153, commit `4045407005ec28f12e54feb8e8c0072b57a08c70`. Check-run conclusions read from the public API: repository checks **success**; build and unit tests **success**; language switch on API 26 **success**; language switch on API 34 **failure** (task `:app:connectedDebugAndroidTest`, "There were failing tests").
@@ -24,3 +24,38 @@ From API 33, `AppCompatDelegate.setApplicationLocales` delegates to the system `
 - If API 34 passes: record `polls`/`elapsedMs` from `logcat.txt` here as the evidence for the cause.
 - If it fails: the summary/annotation holds the exact assertion; this record is updated and the cause fixed (application, test or infrastructure) accordingly. The test is never disabled or weakened.
 Status of A-0.2 stays **NOT MET** until both targets pass.
+
+## Update 2026-12-16 (b): evidence from run 49786279677 (commit 0c085b2) and analysis
+
+### Facts (from the API 34 diagnostic output supplied by the owner; check-run conclusions read via public API: API 26 success, API 34 failure)
+```
+awaitSystemLocale(ar): polls=0 elapsedMs=6 systemLocales='ar'
+arabic: sdk=34 locales=ar,en-US layoutDirection=1 appName='رفيق' appCompat=ar
+awaitSystemLocale(en): polls=200 elapsedMs=10493 systemLocales='ar'
+ComparisonFailure: system app locale after switchTo(en) expected:<[en]> but was:<[ar]>
+```
+- Arabic works immediately on API 34 (system, AppCompat and resources agree). Switching to English never reaches the system `LocaleManager` (10.5 s). The English UI assertions were never reached, so the English UI on API 34 is **unknown**.
+- The race hypothesis of the first section is **refuted**: `polls=0` for Arabic, and 200 polls without change for English.
+
+### Hypotheses examined
+1. **`en` vs `en-US` / generated LocaleConfig - not supported by evidence.** Android's `LocaleManagerService.setApplicationLocales` (android-14.0.0_r1, read from the AOSP mirror) calls `updater.setLocales(...).commit()` and does not validate the requested locales against the app's LocaleConfig; `PackageConfigPersister.updateFromImpl` compares `LocaleList` values only. Arabic works with the same generated LocaleConfig. I could not build or inspect the APK here, so the real generated LocaleConfig is **unverified**; CI now prints it (step "Inspect generated LocaleConfig and APK locales" in the build job summary). No change was made to `unqualifiedResLocale` or the tags.
+2. **No live activity delegate when the switch was issued - probable.** In androidx AppCompat, on API 33+ `AppCompatDelegate.setApplicationLocales` obtains the system `LocaleManager` from `getLocaleManagerForApplication()`, which iterates the *active activity delegates* and returns `null` when none exists; in that case the call silently does nothing (source: `androidx-main` `AppCompatDelegate.java`, read 2026-12-16; **not** checked against the exact 1.7.1 tag). The old test issued `switchTo("en")` after the inner `ActivityScenario` (Arabic) had been closed. That matches the log: AppCompat/LocaleManager stayed `ar`. On API 26 AppCompat stores the request in-process, so the same sequence worked. The old test's `@After` also relied on `AppCompatDelegate` with no live activity, which on API 33+ cannot reset the system locale (state can leak between runs).
+   **This is inference from source plus the log; the old log did not record whether an activity was alive.**
+
+### Why this is a test-design defect, not a product defect (provisional)
+The product switches the language from `ShellScreen` inside a live `MainActivity`, so a delegate is always active at that moment. `LanguageSwitcher.apply` is unchanged.
+
+### Changes made
+- `LanguageSwitchInstrumentedTest` rewritten (assertions on language, layout direction, app label and, on API 33+, the system `LocaleManager` are all kept, plus AppCompat):
+  - the switch is issued from the live activity (`scenario.onActivity`), like the UI;
+  - Arabic, English, a freshly launched activity while the first is alive, and Arabic again (round trip) are all asserted on the same targets;
+  - the wait is on a condition (live activity reports the expected language), bounded to 10 s, with polls/elapsed logged; no fixed sleep;
+  - before/after each switch one log line (tag `RafiqLangTest`) shows: SDK, requested tag, AppCompat locales, system LocaleManager locales, activity resource locales, layout direction, app label, and the number of live activities per lifecycle stage (this is what confirms or refutes hypothesis 2);
+  - `@Before`/`@After` reset the system locale directly through `LocaleManager` (API 33+) and AppCompat, independent of a live activity, so runs cannot contaminate each other. There is no persisted preference besides the AppCompat/system store.
+- CI build job prints the generated LocaleConfig, the merged-manifest `localeConfig` reference and the APK's resource configurations to the job summary.
+
+### What would refute this
+If API 34 still fails, the log lines show the exact state per step; hypothesis 2 is then wrong or incomplete, and a product-level cause (for example a persisted locale or a conflicting call) must be investigated from those lines.
+
+### Status
+Fix: **written, not compiled, not run**. Verification requires a CI run in which API 26 and API 34 both pass and the JUnit summary lists the test. Until then A-0.2 stays NOT MET.

@@ -107,6 +107,25 @@ jobs:
           set -o pipefail
           gradle --no-daemon --console=plain --stacktrace assembleDebug testDebugUnitTest 2>&1 | tee -a build.log
 
+      - name: Inspect generated LocaleConfig and APK locales (evidence, 0009)
+        if: always()
+        run: |
+          {
+            echo "### Generated LocaleConfig"
+            for f in $(find app/build -iname '*locale_config*.xml' -not -path '*/intermediates/lint*' | sort); do
+              echo "\`$f\`"; echo '```xml'; cat "$f"; echo '```'
+            done
+            echo "### localeConfig reference in merged manifest"
+            for f in $(find app/build -name AndroidManifest.xml -path '*merged_manifests*' | sort); do
+              echo "\`$f\`: $(grep -o 'localeConfig=\"[^\"]*\"' "$f" || echo 'no localeConfig attribute')"
+            done
+            echo "### APK resource locales (aapt2)"
+            AAPT2=$(ls "$ANDROID_HOME"/build-tools/36.0.0/aapt2 2>/dev/null || true)
+            for apk in app/build/outputs/apk/debug/*.apk; do
+              [ -n "$AAPT2" ] && { echo '```'; "$AAPT2" dump configurations "$apk" | sort -u; echo '```'; }
+            done
+          } >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+
       - name: Annotate failure
         if: failure()
         run: python3 tools/ci_annotate.py build.log "Gradle build"
