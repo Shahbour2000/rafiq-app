@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "digestId": "11111111-1111-4111-8111-111111111111",
+  "kind": "daily",
+  "referenceDate": "2026-12-15",
+  "coverage": {
+    "usage": true,
+    "charging": true,
+    "movement": false,
+    "places": false,
+    "routine": true,
+    "reminders": true,
+    "mood": false
+  },
+  "days": [
+    {
+      "dayOffset": 0,
+      "weekday": 2,
+      "hijriMonth": 6,
+      "utcOffsetMinutes": 120,
+      "usageIntervals": [
+        {
+          "start": 420,
+          "end": 450
+        },
+        {
+          "start": 1200,
+          "end": 1290
+        }
+      ],
+      "chargingIntervals": [
+        {
+          "start": 0,
+          "end": 390
+        }
+      ],
+      "reminderSlots": [
+        {
+          "slot": 14,
+          "mode": "morning_set",
+          "shown": 1,
+          "done": 1
+        }
+      ]
+    }
+  ],
+  "histograms": [
+    {
+      "signal": "use",
+      "dayKind": "work",
+      "grid": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "candidateContent": [
+    {
+      "key": "fixture_unit_1",
+      "tags": [
+        {
+          "tag": "fixture_tag",
+          "relation": "general",
+          "score": 0.5
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "ruleId": "morning_set",
+      "minMinutes": 0,
+      "maxMinutes": 60
+    }
+  ],
+  "places": [
+    {
+      "label": "P1",
+      "visitCount": 1,
+      "medianStayMinutes": 60,
+      "latitude": 30.0,
+      "longitude": 31.0
+    }
+  ]
+}

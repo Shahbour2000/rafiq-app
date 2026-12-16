@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "type": "recommendation",
+  "id": "33333333-3333-4333-8333-333333333333",
+  "source": "ai_provider",
+  "provider": "mock",
+  "model": "mock-1",
+  "targetRuleId": "morning_set",
+  "change": {
+    "kind": "shift_minutes",
+    "value": -15
+  },
+  "reasonCode": "usually_early",
+  "status": "proposed"
+}

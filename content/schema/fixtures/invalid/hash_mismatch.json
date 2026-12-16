@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "contentMeta": {
+    "contentVersion": 1,
+    "buildDate": "2026-12-16",
+    "minAppVersion": "0.1.0"
+  },
+  "licences": [
+    {
+      "key": "fixture_licence",
+      "name": "Fixture only",
+      "permissionStatus": "cleared",
+      "allowsBundling": true,
+      "allowsOfflineCopy": true,
+      "requiresVerbatim": true,
+      "requiresAttribution": false
+    }
+  ],
+  "sources": [
+    {
+      "key": "fixture_source",
+      "name": "Synthetic fixture source (not a real source)",
+      "kind": "other",
+      "retrievedDate": "2026-12-16",
+      "licenceKey": "fixture_licence"
+    }
+  ],
+  "textUnits": [
+    {
+      "key": "fixture_unit_1",
+      "kind": "dhikr_text",
+      "arabicText": "نص تجريبي لا علاقة له بالمحتوى الديني",
+      "arabicSourceKey": "fixture_source",
+      "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reviewStatus": "reviewed"
+    }
+  ],
+  "references": [
+    {
+      "key": "fixture_ref_1",
+      "unitKey": "fixture_unit_1",
+      "scheme": "book",
+      "citationText": "Synthetic citation for tests"
+    }
+  ],
+  "contextFacets": [
+    {
+      "key": "fixture_facet",
+      "names": {
+        "en": "Fixture facet",
+        "ar": "جانب تجريبي"
+      }
+    }
+  ],
+  "contextTags": [
+    {
+      "key": "fixture_tag",
+      "facetKey": "fixture_facet",
+      "names": {
+        "en": "Fixture tag",
+        "ar": "وسم تجريبي"
+      }
+    }
+  ],
+  "unitContexts": [
+    {
+      "unitKey": "fixture_unit_1",
+      "tagKey": "fixture_tag",
+      "relation": "prescribed",
+      "referenceKey": "fixture_ref_1",
+      "reviewStatus": "reviewed"
+    }
+  ],
+  "collections": [
+    {
+      "key": "fixture_collection",
+      "kind": "topic_set",
+      "titles": {
+        "en": "Fixture collection",
+        "ar": "مجموعة تجريبية"
+      },
+      "version": 1,
+      "items": [
+        {
+          "unitKey": "fixture_unit_1",
+          "position": 10,
+          "repeat": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rafiq.local/schemas/content.schema.json",
+  "title": "Rafiq content package (plan section 9)",
+  "description": "Religious content as data. arabic_text is stored verbatim and never normalized. Rules JSON Schema cannot express (a prescribed link needs a reference; only reviewed rows ship) are checked by tools/check_content.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "contentMeta", "sources", "licences", "textUnits"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "contentMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contentVersion", "buildDate", "minAppVersion"],
+      "properties": {
+        "contentVersion": { "type": "integer", "minimum": 1 },
+        "buildDate": { "type": "string", "format": "date" },
+        "minAppVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" }
+      }
+    },
+    "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+    "licences": { "type": "array", "items": { "$ref": "#/$defs/licence" } },
+    "textUnits": { "type": "array", "items": { "$ref": "#/$defs/textUnit" } },
+    "translations": { "type": "array", "items": { "$ref": "#/$defs/translation" } },
+    "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+    "textRelations": { "type": "array", "items": { "$ref": "#/$defs/textRelation" } },
+    "collections": { "type": "array", "items": { "$ref": "#/$defs/collection" } },
+    "occasions": { "type": "array", "items": { "$ref": "#/$defs/occasion" } },
+    "contextFacets": { "type": "array", "items": { "$ref": "#/$defs/contextFacet" } },
+    "contextTags": { "type": "array", "items": { "$ref": "#/$defs/contextTag" } },
+    "unitContexts": { "type": "array", "items": { "$ref": "#/$defs/unitContext" } }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9_]+(:[a-z0-9_]+)*$", "description": "Stable key, never reused" },
+    "reviewStatus": { "enum": ["pending", "reviewed", "rejected"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "kind", "retrievedDate", "licenceKey"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["quran", "hadith_collection", "book", "translation", "other"] },
+        "publisherOrTranslator": { "type": "string" },
+        "edition": { "type": "string" },
+        "url": { "type": "string" },
+        "retrievedDate": { "type": "string", "format": "date" },
+        "checksum": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "licenceKey": { "$ref": "#/$defs/key" }
+      }
+    },
+    "licence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "permissionStatus", "allowsBundling", "allowsOfflineCopy", "requiresVerbatim", "requiresAttribution"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "type": "string", "minLength": 1 },
+        "permissionStatus": { "enum": ["cleared", "pending", "denied"] },
+        "allowsBundling": { "type": "boolean" },
+        "allowsOfflineCopy": { "type": "boolean" },
+        "requiresVerbatim": { "type": "boolean" },
+        "requiresAttribution": { "type": "boolean" },
+        "attributionText": { "type": "string" },
+        "evidenceUrl": { "type": "string" },
+        "evidenceHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "reviewedOn": { "type": "string", "format": "date" }
+      }
+    },
+    "textUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "arabicText", "arabicSourceKey", "contentHash", "reviewStatus"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "kind": { "enum": ["quran_ayah", "hadith", "dhikr_text"] },
+        "arabicText": { "type": "string", "minLength": 1, "description": "Verbatim from the source; display never normalizes it" },
+        "arabicSourceKey": { "$ref": "#/$defs/key" },
+        "contentHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
+        "hadithGrade": {
+          "enum": ["sahih", "hasan", "daif", "unknown"],
+          "description": "Reviewer-only data, never shown. Only sahih or hasan may ship (plan 9, hadith policy)"
+        }
+      }
+    },
+    "textRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fromUnit", "toUnit", "type"],
+      "properties": {
+        "fromUnit": { "$ref": "#/$defs/key" },
+        "toUnit": { "$ref": "#/$defs/key" },
+        "type": { "enum": ["excerpt_of", "variant_of", "virtue_of", "context_of"] }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "unitKey", "scheme", "citationText"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "unitKey": { "$ref": "#/$defs/key" },
+        "scheme": { "enum": ["quran", "hadith_collection", "book"] },
+        "collection": { "type": "string" },
+        "number": { "type": "string" },
+        "bookAndChapter": { "type": "string" },
+        "citationText": { "type": "string", "minLength": 1 },
+        "url": { "type": "string" }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unitKey", "locale", "text", "sourceKey", "reviewStatus"],
+      "properties": {
+        "unitKey": { "$ref": "#/$defs/key" },
+        "locale": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+        "text": { "type": "string", "minLength": 1 },
+        "translator": { "type": "string" },
+        "edition": { "type": "string" },
+        "sourceKey": { "$ref": "#/$defs/key" },
+        "preferred": { "type": "boolean" },
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "titles", "version", "items"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "kind": { "enum": ["occasion_set", "topic_set", "plan"] },
+        "titles": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "version": { "type": "integer", "minimum": 1 },
+        "occasionKeys": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["unitKey", "position"],
+            "properties": {
+              "unitKey": { "$ref": "#/$defs/key" },
+              "position": { "type": "integer", "multipleOf": 10, "minimum": 10 },
+              "repeat": { "type": "integer", "minimum": 1 },
+              "repeatMin": { "type": "integer", "minimum": 1 },
+              "repeatMax": { "type": "integer", "minimum": 1 },
+              "timingCode": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "optional": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "occasion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "timingRuleCode", "sort"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "parentKey": { "$ref": "#/$defs/key" },
+        "timingRuleCode": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "sort": { "type": "integer" }
+      }
+    },
+    "contextFacet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "names"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "names": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "contextTag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "facetKey", "names"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "facetKey": { "$ref": "#/$defs/key" },
+        "parentKey": { "$ref": "#/$defs/key" },
+        "names": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "unitContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unitKey", "tagKey", "relation", "reviewStatus"],
+      "properties": {
+        "unitKey": { "$ref": "#/$defs/key" },
+        "tagKey": { "$ref": "#/$defs/key" },
+        "relation": { "enum": ["prescribed", "general"] },
+        "referenceKey": { "$ref": "#/$defs/key", "description": "Required when relation is prescribed (checked by tools/check_content.py)" },
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" }
+      },
+      "if": { "properties": { "relation": { "const": "prescribed" } }, "required": ["relation"] },
+      "then": { "required": ["referenceKey"] }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "type": "interaction_event",
+  "id": "22222222-2222-4222-8222-222222222222",
+  "occurredAt": "2026-12-15T07:10:00Z",
+  "localTimeBucket": "morning",
+  "mode": "morning_set",
+  "action": "liked",
+  "latencySeconds": 42
+}

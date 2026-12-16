@@ -26,6 +26,77 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-16: إصلاح تشخيص CI + إكمال عقود Phase 0 والنماذج
+
+- **النوع:** ZIP يحوي الملفات الجديدة والمعدّلة فقط (لا حذف داخله). الأساس: `main` عند `17d764730d3b053e570426925b6660b3ec4474a2`.
+- **الحالة:** كُتب وفُحص محليًا (48 اختبار أدوات + `check_*` = 0 مشكلة). **لم يُبنَ ولم يُشغَّل على Gradle أو جهاز.** run 49647333950 فشل؛ سببه الجذري غير مُثبَت (`DECISIONS/0008`).
+- **حذف معلّق يدويًا (لم يُنفَّذ):** `.github/workflows/toolchain-probe.yml` و`tools/toolchain-probe/` (11 ملفًا) — القائمة الكاملة في `DELETION_LIST.md` المسلَّم بجانب الـZIP. هذا يصحّح الادعاء السابق بأنها حُذفت.
+
+#### جديدة (NEW) — 51
+- `backend/BACKEND_CONTRACT.md` — عقد الخلفية (وثيقة فقط)
+- `backend/supabase/schema.sql` — مخطط Postgres مرجعي (غير مطبَّق)
+- `content/schema/content.schema.json` — مخطط حزمة المحتوى
+- `content/schema/fixtures/invalid/free_text_virtue_field.json` — fixture غير صالح (يجب أن يُرفض)
+- `content/schema/fixtures/invalid/hadith_daif_reviewed.json` — fixture غير صالح (يجب أن يُرفض)
+- `content/schema/fixtures/invalid/hash_mismatch.json` — fixture غير صالح (يجب أن يُرفض)
+- `content/schema/fixtures/invalid/position_not_gap_of_10.json` — fixture غير صالح (يجب أن يُرفض)
+- `content/schema/fixtures/invalid/prescribed_without_reference.json` — fixture غير صالح (يجب أن يُرفض)
+- `content/schema/fixtures/invalid/reviewed_without_cleared_licence.json` — fixture غير صالح (يجب أن يُرفض)
+- `content/schema/fixtures/valid/minimal.json` — fixture صالح
+- `docs/DECISIONS/0007-sdk-targets-and-exact-alarm.md` — قرارا MN-11 وB22
+- `docs/DECISIONS/0008-ci-plugin-resolution-failure.md` — تحليل فشل CI: وقائع وفرضيات والتعديل
+- `docs/DELIVERY_MANIFEST_2026-12-16.md` — قائمة تسليم هذا الـZIP
+- `docs/mockups/generate.py` — مولّد النماذج من قالب ورموز التصميم
+- `docs/mockups/out/library-ar.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/library-en.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/settings-ar.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/settings-en.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/tasbeeh-ar.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/tasbeeh-en.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/today-ar.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `docs/mockups/out/today-en.png` — نموذج شاشة (صورة) للمراجعة A-0.3
+- `shared/contracts/docs/AI_PROVIDER.md` — تصميم AiProvider وMock
+- `shared/contracts/docs/GUARD_PREDICATES.md` — حرّاس الأدلة و digest_id
+- `shared/contracts/docs/SIZE_LIMITS.md` — اشتقاق حدود الحجم
+- `shared/contracts/fixtures/answer/invalid/bad_digest_id.json` — 
+- `shared/contracts/fixtures/answer/invalid/confidence_over_1.json` — 
+- `shared/contracts/fixtures/answer/invalid/free_text_field.json` — 
+- `shared/contracts/fixtures/answer/invalid/missing_evidence.json` — 
+- `shared/contracts/fixtures/answer/valid/daily.json` — 
+- `shared/contracts/fixtures/digest/invalid/app_name_field.json` — 
+- `shared/contracts/fixtures/digest/invalid/bad_time_bucket.json` — 
+- `shared/contracts/fixtures/digest/invalid/coordinates.json` — 
+- `shared/contracts/fixtures/digest/invalid/daily_with_two_days.json` — 
+- `shared/contracts/fixtures/digest/invalid/not_rounded_to_15_minutes.json` — 
+- `shared/contracts/fixtures/digest/valid/daily.json` — 
+- `shared/contracts/fixtures/interaction_event/invalid/location.json` — 
+- `shared/contracts/fixtures/interaction_event/invalid/mood.json` — 
+- `shared/contracts/fixtures/interaction_event/invalid/unknown_action.json` — 
+- `shared/contracts/fixtures/interaction_event/valid/done.json` — 
+- `shared/contracts/fixtures/recommendation/invalid/ai_without_digest.json` — 
+- `shared/contracts/fixtures/recommendation/invalid/free_text_reason.json` — 
+- `shared/contracts/fixtures/recommendation/valid/ai.json` — 
+- `shared/contracts/limits.json` — حدود الحجم المولَّدة من المخططات
+- `shared/contracts/schemas/answer.schema.json` — مخطط JSON للعقد
+- `shared/contracts/schemas/digest.schema.json` — مخطط JSON للعقد
+- `shared/contracts/schemas/interaction_event.schema.json` — مخطط JSON للعقد
+- `shared/contracts/schemas/recommendation.schema.json` — مخطط JSON للعقد
+- `tools/check_contracts.py` — فحص العقود وfixtures والحدود
+- `tools/derive_limits.py` — اشتقاق أسوأ حجم من المخطط
+- `tools/tests/test_contracts.py` — اختبارات العقود
+
+#### معدّلة (UPDATED) — 8
+- `.github/workflows/ci.yml` — بوابة حلّ المكوّنات قبل البناء + خطوة العقود + jsonschema
+- `docs/CHANGES.md` — سجل التسليمات (قسم هذا التسليم + تصحيح حالة probe)
+- `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` — تصحيح صف Kotlin في R18
+- `docs/PHASE0_PROGRESS.md` — حالة Phase 0 بـPASS/FAIL/BLOCKED/NOT RUN
+- `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md` — تصحيح: حذف probe معلّق لا منفّذ
+- `gradle.properties` — مهلات وإعادة محاولة لتنزيل الاعتماديات
+- `tools/ci_annotate.py` — التقاط كتلة «What went wrong» كاملة
+- `tools/tests/test_ci_helpers.py` — اختبارات الملتقط الجديد
+
+---
+
 ### التسليم Phase 0 — المرحلتان 1 و2 (2026-12-15): بيئة التحقق، إزالة probe، الهيكل والأدوات
 
 - **النوع:** بدء تنفيذ Phase 0 بتفويض المالك. الخطة v0.3.10 لم تُعدَّل. لا Phase 1.
@@ -96,7 +167,8 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 #### الملفات المعدّلة (MODIFIED) — 5
 - `docs/CHANGES.md`، `docs/EXECUTION_GUIDE.md`، `docs/QUICK_START.md`، `docs/PRE_IMPLEMENTATION_FINAL_CLOSURE.md` (القسم 12: دليل نجاح probe)، `docs/DECISIONS/0005-pre-phase0-closure-resolutions.md` (R18)
 
-#### الملفات المحذوفة (DELETED) — 12 (probe المؤقت بعد حفظ دليله)
+#### ⚠ حذف مطلوب يدويًا — لم يُنفَّذ بعد (12 ملفًا؛ probe المؤقت بعد حفظ دليله)
+> **تصحيح (2026-12-16):** هذا التسليم كان يقصد حذفها لكن الـZIP لا يحذف شيئًا، وقد تأكدتُ من GitHub أنها **ما زالت موجودة** عند `17d7647`. الحذف **معلّق ويُنفَّذ يدويًا** (القائمة الكاملة في `DELETION_LIST.md` المسلَّم بجانب التسليم التالي).
 - `.github/workflows/toolchain-probe.yml`
 - `tools/toolchain-probe/README.md`
 - `tools/toolchain-probe/app/build.gradle.kts`

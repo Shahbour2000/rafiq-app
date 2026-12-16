@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rafiq.local/schemas/recommendation.schema.json",
+  "title": "recommendation (plan section 8)",
+  "description": "A structured proposal. Reason codes, never text: wording comes from string resources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "type", "id", "source", "targetRuleId", "change", "reasonCode", "status"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "type": { "const": "recommendation" },
+    "id": { "type": "string", "format": "uuid" },
+    "source": { "enum": ["on_device_rules", "ai_provider"] },
+    "provider": { "type": "string", "pattern": "^[a-z0-9_.-]{1,40}$" },
+    "model": { "type": "string", "pattern": "^[A-Za-z0-9_.:/-]{1,80}$" },
+    "targetRuleId": { "type": "string", "pattern": "^[a-z0-9_]{1,48}$" },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": { "enum": ["shift_minutes", "set_time_minutes", "disable", "reduce_frequency"] },
+        "value": { "type": "integer", "minimum": -720, "maximum": 1440 }
+      }
+    },
+    "reasonCode": { "type": "string", "pattern": "^[a-z0-9_]{1,48}$" },
+    "digestId": { "type": "string", "format": "uuid" },
+    "status": { "enum": ["proposed", "accepted", "rejected", "expired"] }
+  },
+  "if": { "properties": { "source": { "const": "ai_provider" } }, "required": ["source"] },
+  "then": { "required": ["provider", "model", "digestId"] }
+}

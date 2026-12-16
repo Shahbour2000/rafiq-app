@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "digestId": "11111111-1111-4111-8111-111111111111",
+  "kind": "daily",
+  "inferences": [
+    {
+      "kind": "rest_window",
+      "value": "w2230_0630",
+      "confidence": 1.4,
+      "dayKind": "work",
+      "evidence": {
+        "dayOffsets": [
+          -1,
+          -2,
+          -3
+        ],
+        "observationCount": 3
+      }
+    }
+  ],
+  "proposals": [
+    {
+      "targetRuleId": "morning_set",
+      "change": {
+        "kind": "shift_minutes",
+        "value": -15
+      },
+      "reasonCode": "usually_early",
+      "confidence": 0.7,
+      "evidence": {
+        "dayOffsets": [
+          -1,
+          -2,
+          -3
+        ],
+        "observationCount": 3
+      }
+    }
+  ]
+}

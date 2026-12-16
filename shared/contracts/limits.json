@@ -1,0 +1,23 @@
+{
+  "margin": 0.25,
+  "digest": {
+    "onboarding": {
+      "worstCaseBytes": 177540,
+      "limitBytes": 222208
+    },
+    "daily": {
+      "worstCaseBytes": 56198,
+      "limitBytes": 70656
+    },
+    "weekly": {
+      "worstCaseBytes": 112202,
+      "limitBytes": 140288
+    }
+  },
+  "answer": {
+    "any": {
+      "worstCaseBytes": 80928,
+      "limitBytes": 101376
+    }
+  }
+}

@@ -22,8 +22,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Ensure PyYAML
-        run: python3 -c "import yaml" 2>/dev/null || pip install --break-system-packages pyyaml==6.0.2
+      - name: Ensure PyYAML and jsonschema
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install --break-system-packages pyyaml==6.0.2
+          python3 -c "import jsonschema" 2>/dev/null || pip install --break-system-packages jsonschema==4.26.0
 
       - name: Tool tests
         run: python3 -m unittest discover -s tools/tests -v
@@ -42,6 +44,9 @@ jobs:
 
       - name: Contrast of design tokens
         run: python3 tools/check_contrast.py .
+
+      - name: Contracts (schemas, fixtures, derived size limits)
+        run: python3 tools/check_contracts.py .
 
   build:
     name: build and unit tests
@@ -75,10 +80,32 @@ jobs:
           fi
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
+      - name: Plugin resolution gate (diagnostics, then configuration only)
+        run: |
+          set -o pipefail
+          # 1. HTTP status of the plugin markers the build needs, per repository (informational, never fails the job).
+          for coords in \
+            "org/jetbrains/kotlin/jvm/org.jetbrains.kotlin.jvm.gradle.plugin/2.5.0/org.jetbrains.kotlin.jvm.gradle.plugin-2.5.0.pom" \
+            "org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.5.0/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.5.0.pom" \
+            "org/jetbrains/kotlin/kotlin-gradle-plugin/2.5.0/kotlin-gradle-plugin-2.5.0.pom"; do
+            for base in https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2 https://dl.google.com/dl/android/maven2; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$base/$coords" || echo curl-failed)
+              echo "$code $base/$coords" | tee -a plugin-gate.log
+            done
+          done
+          # 2. Configure all projects (no compilation): resolves every plugin on the real classpath.
+          gradle --no-daemon --console=plain --stacktrace help 2>&1 | tee -a build.log
+
+      - name: Annotate plugin resolution failure
+        if: failure()
+        run: |
+          [ -f plugin-gate.log ] && while read -r line; do echo "::notice title=Plugin marker HTTP status::$line"; done < plugin-gate.log
+          python3 tools/ci_annotate.py build.log "Gradle plugin resolution"
+
       - name: Build debug APK and run unit tests
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain --stacktrace assembleDebug testDebugUnitTest 2>&1 | tee build.log
+          gradle --no-daemon --console=plain --stacktrace assembleDebug testDebugUnitTest 2>&1 | tee -a build.log
 
       - name: Annotate failure
         if: failure()

@@ -88,7 +88,7 @@ PKCS12، RSA 2048، صلاحية 10000 يوم، alias `rafiq`، `CN=Rafiq`، ك�
 | JDK | 17 (Temurin عبر `actions/setup-java`) |
 | Gradle | 9.6.0 |
 | AGP | 9.4.1 (Kotlin مدمج: لا `kotlin-android`) |
-| Kotlin | 2.5.0 (يحدده إصدار `org.jetbrains.kotlin.plugin.compose`) |
+| Kotlin | مكوّن Compose compiler 2.5.0 مُتحقَّق في probe. **تصحيح 2026-12-16:** لم يُثبَت أن `kotlin-gradle-plugin:2.5.0` (مكوّن `kotlin.jvm`) يُحَلّ مع AGP 9.4.1؛ انظر `0008` |
 | Compose | BOM 2026.12.00 + مكوّن Compose compiler 2.5.0 |
 | compileSdk | **37.1** (`release(37) { minorApiLevel = 1 }`) لأن المكتبات الحالية تتطلبه |
 | minSdk / targetSdk (probe) | 26 / 36 (targetSdk الحقيقي يُقرَّر في MN-11) |

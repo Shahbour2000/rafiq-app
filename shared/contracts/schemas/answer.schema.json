@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rafiq.local/schemas/answer.schema.json",
+  "title": "answer: what the provider returns, validated as untrusted input (plan 12.9, 12.10)",
+  "description": "Structured only. Identifiers must come from the digest it answers (checked by the guard, shared/contracts/docs/GUARD_PREDICATES.md). No prose: no text field exists that could carry religious text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "digestId", "kind", "inferences"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "digestId": { "type": "string", "format": "uuid" },
+    "kind": { "enum": ["onboarding", "daily", "weekly"] },
+    "inferences": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/inference" } },
+    "contentOrdering": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["tag", "orderedKeys"],
+        "properties": {
+          "tag": { "$ref": "#/$defs/code" },
+          "orderedKeys": { "type": "array", "maxItems": 40, "items": { "type": "string", "pattern": "^[a-z0-9_]+(:[a-z0-9_]+)*$", "maxLength": 64 } }
+        }
+      }
+    },
+    "proposals": {
+      "type": "array", "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["targetRuleId", "change", "reasonCode", "confidence", "evidence"],
+        "properties": {
+          "targetRuleId": { "type": "string", "pattern": "^[a-z0-9_]{1,48}$" },
+          "change": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "value"],
+            "properties": {
+              "kind": { "enum": ["shift_minutes", "set_time_minutes", "disable", "reduce_frequency"] },
+              "value": { "type": "integer", "minimum": -720, "maximum": 1440 }
+            }
+          },
+          "reasonCode": { "$ref": "#/$defs/code" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "evidence": { "$ref": "#/$defs/evidence" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "code": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["dayOffsets", "observationCount"],
+      "properties": {
+        "dayOffsets": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "type": "integer", "minimum": -400, "maximum": 0 } },
+        "observationCount": { "type": "integer", "minimum": 1, "maximum": 400 }
+      }
+    },
+    "inference": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "value", "confidence", "evidence"],
+      "properties": {
+        "kind": { "enum": ["rest_window", "place_role", "routine_pattern", "day_structure", "change_candidate", "exception"] },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_:.,;|/-]{1,80}$" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "dayKind": { "enum": ["work", "off", "friday", "ramadan", "all"] },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rafiq.local/schemas/digest.schema.json",
+  "title": "digest: what the phone sends for analysis (plan 14.2, 12.9)",
+  "description": "Structured, rounded, anonymous. No app names, coordinates, place names, free text, religious text, audio or install identity. Every array and string is bounded so the worst-case size is derived from this schema (plan 15, R12): see shared/contracts/docs/SIZE_LIMITS.md. Field set is the plan 14.2 table; bounds are Phase 0 proposals calibrated later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "digestId", "kind", "referenceDate", "coverage", "days", "rules"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "digestId": { "type": "string", "format": "uuid", "description": "Local id kept on the phone with its reference date so an answer can be matched (plan 12.9)" },
+    "kind": { "enum": ["onboarding", "daily", "weekly"] },
+    "referenceDate": { "type": "string", "format": "date" },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usage", "charging", "movement", "places", "routine", "reminders", "mood"],
+      "properties": {
+        "usage": { "type": "boolean" }, "charging": { "type": "boolean" }, "movement": { "type": "boolean" },
+        "places": { "type": "boolean" }, "routine": { "type": "boolean" }, "reminders": { "type": "boolean" }, "mood": { "type": "boolean" }
+      }
+    },
+    "days": { "type": "array", "minItems": 1, "maxItems": 14, "items": { "$ref": "#/$defs/day" }, "description": "onboarding up to 14, daily 1, weekly 7 (checked by tools/check_content.py)" },
+    "histograms": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/histogram" } },
+    "places": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/placeSummary" } },
+    "candidateContent": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/candidate" }, "description": "Keys with reviewed tags only. Never religious text" },
+    "priorInferences": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/priorInference" } },
+    "priorFindings": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/priorInference" } },
+    "rules": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/ruleLimit" } },
+    "declaredWeek": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workDays": { "type": "array", "maxItems": 7, "uniqueItems": true, "items": { "type": "integer", "minimum": 0, "maximum": 6 } },
+        "holidays": { "type": "array", "maxItems": 14, "items": { "type": "integer", "minimum": -400, "maximum": 400 } }
+      }
+    }
+  },
+  "$defs": {
+    "code": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" },
+    "minute15": { "type": "integer", "minimum": 0, "maximum": 1440, "multipleOf": 15 },
+    "interval": {
+      "type": "object", "additionalProperties": false, "required": ["start", "end"],
+      "properties": { "start": { "$ref": "#/$defs/minute15" }, "end": { "$ref": "#/$defs/minute15" } }
+    },
+    "day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dayOffset", "weekday", "hijriMonth", "utcOffsetMinutes"],
+      "properties": {
+        "dayOffset": { "type": "integer", "minimum": -400, "maximum": 0 },
+        "weekday": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "hijriMonth": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "utcOffsetMinutes": { "type": "integer", "minimum": -720, "maximum": 840, "multipleOf": 15 },
+        "occasionCodes": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/code" } },
+        "usageIntervals": { "type": "array", "maxItems": 48, "items": { "$ref": "#/$defs/interval" } },
+        "chargingIntervals": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/interval" } },
+        "steps": { "type": "integer", "minimum": 0, "maximum": 100000, "multipleOf": 100 },
+        "activityLevel": { "enum": ["low", "medium", "high"] },
+        "reminderSlots": {
+          "type": "array", "maxItems": 48,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["slot", "mode"],
+            "properties": {
+              "slot": { "type": "integer", "minimum": 0, "maximum": 47 },
+              "mode": { "$ref": "#/$defs/code" },
+              "shown": { "type": "integer", "minimum": 0, "maximum": 99 },
+              "done": { "type": "integer", "minimum": 0, "maximum": 99 },
+              "snoozed": { "type": "integer", "minimum": 0, "maximum": 99 },
+              "dismissed": { "type": "integer", "minimum": 0, "maximum": 99 },
+              "ignored": { "type": "integer", "minimum": 0, "maximum": 99 }
+            }
+          }
+        },
+        "placeEpisodes": {
+          "type": "array", "maxItems": 24,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "start", "end"],
+            "properties": {
+              "label": { "type": "string", "pattern": "^P[0-9]{1,2}$" },
+              "start": { "$ref": "#/$defs/minute15" },
+              "end": { "$ref": "#/$defs/minute15" }
+            }
+          }
+        },
+        "mood": {
+          "type": "object", "additionalProperties": false, "required": ["stateCode", "timeBucket"],
+          "properties": {
+            "stateCode": { "$ref": "#/$defs/code" },
+            "timeBucket": { "enum": ["night", "early_morning", "morning", "midday", "afternoon", "evening", "late_evening"] }
+          },
+          "description": "Declared by the user only, as a code, only if answered and only with AI analysis consent. Never inferred, never free text"
+        },
+        "exceptions": {
+          "type": "array", "maxItems": 4,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "startDayOffset", "endDayOffset"],
+            "properties": {
+              "kind": { "$ref": "#/$defs/code" },
+              "startDayOffset": { "type": "integer", "minimum": -400, "maximum": 400 },
+              "endDayOffset": { "type": "integer", "minimum": -400, "maximum": 400 }
+            }
+          }
+        }
+      }
+    },
+    "histogram": {
+      "type": "object", "additionalProperties": false, "required": ["signal", "dayKind", "grid"],
+      "properties": {
+        "signal": { "enum": ["use", "charging", "steps", "reminder_response", "mood"] },
+        "dayKind": { "enum": ["work", "off", "friday", "ramadan"] },
+        "grid": { "type": "array", "minItems": 48, "maxItems": 48, "items": { "type": "integer", "minimum": 0, "maximum": 9 }, "description": "Fixed 30-minute grid, quantized 0 to 9 (plan 14.2)" }
+      }
+    },
+    "placeSummary": {
+      "type": "object", "additionalProperties": false, "required": ["label", "visitCount", "medianStayMinutes"],
+      "properties": {
+        "label": { "type": "string", "pattern": "^P[0-9]{1,2}$" },
+        "declaredKind": { "enum": ["home", "work", "study", "mosque", "other"] },
+        "visitCount": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "medianStayMinutes": { "type": "integer", "minimum": 0, "maximum": 1440, "multipleOf": 15 },
+        "weekdayDistribution": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 0, "maximum": 9 } }
+      }
+    },
+    "candidate": {
+      "type": "object", "additionalProperties": false, "required": ["key", "tags"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9_]+(:[a-z0-9_]+)*$", "maxLength": 64 },
+        "tags": {
+          "type": "array", "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["tag", "relation"],
+            "properties": { "tag": { "$ref": "#/$defs/code" }, "relation": { "enum": ["prescribed", "general"] }, "score": { "type": "number", "minimum": 0, "maximum": 1 } }
+          }
+        }
+      }
+    },
+    "priorInference": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "value", "confidence", "status"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/code" },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_:.,;|/-]{1,80}$", "description": "Coded value, e.g. a time window code; never prose" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "lastConfirmedDayOffset": { "type": "integer", "minimum": -400, "maximum": 0 },
+        "status": { "enum": ["active", "superseded", "rejected", "confirmed", "expired"] }
+      }
+    },
+    "ruleLimit": {
+      "type": "object", "additionalProperties": false, "required": ["ruleId"],
+      "properties": {
+        "ruleId": { "type": "string", "pattern": "^[a-z0-9_]{1,48}$" },
+        "minMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "maxMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "quietStart": { "$ref": "#/$defs/minute15" },
+        "quietEnd": { "$ref": "#/$defs/minute15" }
+      }
+    }
+  }
+}

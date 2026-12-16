@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rafiq.local/schemas/interaction_event.schema.json",
+  "title": "interaction_event (plan section 8)",
+  "description": "One user action with a coarse time bucket and a mode name only. No coordinates, no mood.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "type", "id", "occurredAt", "localTimeBucket", "mode", "action"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "type": { "const": "interaction_event" },
+    "id": { "type": "string", "format": "uuid" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "localTimeBucket": { "enum": ["night", "early_morning", "morning", "midday", "afternoon", "evening", "late_evening"] },
+    "mode": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+    "scheduleId": { "type": "string", "format": "uuid" },
+    "action": { "enum": ["shown", "done", "snoozed", "dismissed", "ignored"] },
+    "latencySeconds": { "type": "integer", "minimum": 0, "maximum": 86400 }
+  }
+}
