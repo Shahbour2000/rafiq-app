@@ -25,3 +25,6 @@ After the next push read the run's check-run annotations (public API). Then:
 - cause 1 (timeouts/429): the retries should make the run pass; if it still fails, rerun once and compare;
 - cause 2/3: the smallest fix is to stop using the explicit Kotlin JVM plugin for `:core:domain` (for example make it an Android library, or use the built-in Kotlin support that AGP 9 provides) and record the result here.
 This record is updated with the verified cause. Phase 0 criterion T-0.1 (CI runs) stays **NOT MET** until a run is green.
+
+## Update 2026-12-16: later run (49781269153, commit 4045407)
+With the diagnostic gate and retry settings in place, check runs "build and unit tests" and "repository checks" concluded **success** (read via the public API). The previous failure did not recur with an unchanged plugin set (`kotlin.jvm` 2.5.0 is still used). This is consistent with a transient network failure (hypothesis 1) and with the retries having helped, but **it does not prove which**; the original nested cause was never observed. No further action on the plugin is required unless the failure recurs; the gate stays as a permanent diagnostic.

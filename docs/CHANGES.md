@@ -26,6 +26,31 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-16 (ب): تشخيص فشل API 34 + أدوات التحقق اليدوية
+
+- **الأساس:** `main` عند `4045407005ec28f12e54feb8e8c0072b57a08c70` (تحقّقت). **لم أكتب على GitHub مباشرة** (403)؛ التسليم ZIP.
+- **نتائج التشغيل السابق** (49781269153، من واجهة GitHub العامة): checks PASS، build+unit PASS، API 26 PASS، **API 34 FAIL** (السبب غير معروف: الـannotations العامة لا تحوي التأكيد). لا يُعاد كتابة هذه النتائج كأنها نجحت.
+- **هذا التسليم لم يُشغَّل بعد في CI.** تعديلات Kotlin لم تُترجَم. الحالة: كُتب وفُحصت الأدوات محليًا (50 اختبارًا OK).
+- **حذف probe ما زال معلّقًا يدويًا** (`DELETION_LIST.md`).
+
+#### جديدة (NEW) — 5
+- `.github/workflows/deps-verification.yml` — workflow يدوي: توليد verification-metadata.xml من التنزيل الفعلي
+- `.github/workflows/fonts-fetch.yml` — workflow يدوي: تنزيل الخطوط المرشحة ونصوص OFL مع SHA-256 (لا يضمّن شيئًا)
+- `docs/DECISIONS/0009-api34-language-switch-test-failure.md` — سجل فشل API 34: وقائع، فرضية، تغييرات
+- `docs/DELIVERY_MANIFEST_2026-12-16_b.md` — قائمة تسليم هذا الـZIP
+- `tools/ci_junit_summary.py` — ملخص الاختبارات المنفَّذة والفاشلة مع نص التأكيد
+
+#### معدّلة (UPDATED) — 7
+- `.github/workflows/ci.yml` — يرفع تشخيصات المحاكي دائمًا + ملخص JUnit
+- `app/src/androidTest/java/com/rafiq/app/LanguageSwitchInstrumentedTest.kt` — رسائل تأكيد بالحالة الفعلية + انتظار شرطي لـLocaleManager (API 33+)؛ التأكيدات نفسها
+- `docs/CHANGES.md` — قسم هذا التسليم
+- `docs/DECISIONS/0008-ci-plugin-resolution-failure.md` — تحديث: التشغيل اللاحق نجح؛ السبب غير مُثبَت
+- `docs/PHASE0_PROGRESS.md` — نتائج التشغيل 49781269153 مفصولة + حالة محدّثة
+- `tools/ci_emulator_test.sh` — يحفظ السجلات وlogcat وحالة adb وتقارير JUnit
+- `tools/tests/test_ci_helpers.py` — اختباران لملخص JUnit
+
+---
+
 ### التسليم 2026-12-16: إصلاح تشخيص CI + إكمال عقود Phase 0 والنماذج
 
 - **النوع:** ZIP يحوي الملفات الجديدة والمعدّلة فقط (لا حذف داخله). الأساس: `main` عند `17d764730d3b053e570426925b6660b3ec4474a2`.

@@ -1,0 +1,47 @@
+# Manual job: lets Gradle write gradle/verification-metadata.xml from what it ACTUALLY downloads (sha256), and
+# uploads the file as an artifact. Nothing is invented; the owner/reviewer adds the file to the repository.
+# Note: this is trust-on-first-use of the repositories at generation time; review the diff before committing.
+# Run: Actions > deps-verification > Run workflow.
+name: deps-verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deps-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  write-metadata:
+    name: write verification metadata
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Write verification metadata for every task CI uses
+        run: |
+          gradle --no-daemon --console=plain --write-verification-metadata sha256 \
+            assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest
+          test -s gradle/verification-metadata.xml
+          grep -c '<component ' gradle/verification-metadata.xml | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gradle-verification-metadata
+          path: gradle/verification-metadata.xml
+          retention-days: 14

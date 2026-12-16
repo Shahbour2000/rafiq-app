@@ -171,6 +171,17 @@ jobs:
           arch: x86_64
           script: sh tools/ci_emulator_test.sh emulator.log
 
-      - name: Annotate failure
-        if: failure()
-        run: python3 tools/ci_annotate.py emulator.log "Instrumented test API ${{ matrix.api }}"
+      - name: Test summary and annotations
+        if: always()
+        run: |
+          python3 tools/ci_junit_summary.py emulator-diagnostics/androidTest-results --title "Instrumented tests API ${{ matrix.api }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${{ job.status }}" != "success" ] && [ -f emulator.log ]; then python3 tools/ci_annotate.py emulator.log "Instrumented test API ${{ matrix.api }}"; fi
+
+      - name: Upload emulator diagnostics (always)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emulator-diagnostics-api-${{ matrix.api }}
+          path: emulator-diagnostics/
+          retention-days: 14
+          if-no-files-found: warn

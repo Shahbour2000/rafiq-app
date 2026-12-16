@@ -1,0 +1,66 @@
+# Manual job: downloads the candidate font files and their OFL licence texts from the official Google Fonts
+# repository at a pinned commit, records SHA-256 and the licence line of each METADATA.pb, and uploads them as an
+# artifact for review. It bundles nothing. Run: Actions > fonts-fetch > Run workflow.
+name: fonts-fetch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fonts-fetch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    name: fetch font candidates and licences
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GF_COMMIT: 99c71a05dd6b9e1224bd42d3ecef52ad91f72f65
+    steps:
+      - name: Download and hash
+        run: |
+          set -eu
+          base="https://raw.githubusercontent.com/google/fonts/$GF_COMMIT/ofl"
+          mkdir -p fonts
+          get() { # family file
+            mkdir -p "fonts/$1"
+            curl -fsSL --retry 3 -o "fonts/$1/$2" "$base/$1/$3"
+          }
+          for fam in amiri amiriquran ibmplexsansarabic ibmplexsans; do
+            mkdir -p "fonts/$fam"
+            curl -fsSL --retry 3 -o "fonts/$fam/OFL.txt" "$base/$fam/OFL.txt"
+            curl -fsSL --retry 3 -o "fonts/$fam/METADATA.pb" "$base/$fam/METADATA.pb"
+          done
+          get amiri Amiri-Regular.ttf Amiri-Regular.ttf
+          get amiri Amiri-Bold.ttf Amiri-Bold.ttf
+          get amiriquran AmiriQuran-Regular.ttf AmiriQuran-Regular.ttf
+          get ibmplexsansarabic IBMPlexSansArabic-Regular.ttf IBMPlexSansArabic-Regular.ttf
+          get ibmplexsansarabic IBMPlexSansArabic-Medium.ttf IBMPlexSansArabic-Medium.ttf
+          get ibmplexsansarabic IBMPlexSansArabic-Bold.ttf IBMPlexSansArabic-Bold.ttf
+          get ibmplexsans IBMPlexSans-Variable.ttf 'IBMPlexSans%5Bwdth,wght%5D.ttf'
+          {
+            echo "# Font candidates from google/fonts @ $GF_COMMIT"
+            echo
+            echo '## SHA-256'
+            (cd fonts && find . -name '*.ttf' | sort | xargs sha256sum)
+            echo
+            echo '## Licence line per family (METADATA.pb)'
+            for fam in amiri amiriquran ibmplexsansarabic ibmplexsans; do
+              echo "$fam: $(grep -m1 '^license:' fonts/$fam/METADATA.pb)"
+            done
+            echo
+            echo '## OFL.txt first line per family'
+            for fam in amiri amiriquran ibmplexsansarabic ibmplexsans; do
+              echo "$fam: $(head -n 1 fonts/$fam/OFL.txt)"
+            done
+          } | tee fonts/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: font-candidates
+          path: fonts/
+          retention-days: 14

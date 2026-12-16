@@ -80,3 +80,26 @@ class SizeReport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JunitSummary(unittest.TestCase):
+    XML = """<testsuite name="s" tests="2" failures="1"><testcase classname="a.B" name="ok"/>
+    <testcase classname="a.B" name="bad"><failure message="language [x]: expected:&lt;ar&gt; but was:&lt;en&gt;">java.lang.AssertionError: boom</failure></testcase></testsuite>"""
+
+    def test_executed_and_failed_tests_reported(self):
+        import tempfile
+        import ci_junit_summary as js
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "TEST-x.xml").write_text(self.XML, encoding="utf-8")
+            cases = js.parse(js.collect([d]))
+            md, failed = js.summarise(cases, "T")
+        self.assertEqual([c[2] for c in cases], ["PASS", "FAIL"])
+        self.assertIn("2 test(s) executed, 1 failed", md)
+        self.assertIn("expected:<ar> but was:<en>", md)
+        self.assertEqual(len(failed), 1)
+
+    def test_no_results_is_visible(self):
+        import ci_junit_summary as js
+        md, failed = js.summarise([], "T")
+        self.assertIn("No JUnit results found", md)
+        self.assertEqual(failed, [])
