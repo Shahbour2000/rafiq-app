@@ -106,6 +106,9 @@ Nothing builds `release` in CI yet, so the first real compile of this block is t
 - Lint resolves the unit-test classpath a second time, so a Maven Central rate limit (HTTP 429) can fail this
   step on an otherwise clean branch. It happened once on 2026-12-18 and a re-run cleared it: re-run the job
   before looking for a code problem.
+- `lint { textReport = true }` in the app module does **not** make AGP 9.4 write `lint-results-debug.txt`; only
+  the HTML and SARIF reports appear. Do not re-add it expecting a text report, and do not add a step that reads
+  that path: it will find nothing and pass silently.
 - `.github/workflows/ci.yml`: the last emulator step used `${{ job.status }}` inside `run:`, where that context
   is not populated, so the condition was always true and the annotation step always ran. Split into a
   `Test summary` step (`if: always()`) and an `Annotate instrumented test failure` step (`if: failure()`).
