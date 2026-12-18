@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 
@@ -41,8 +42,14 @@ fun RafiqTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val language = LocalConfiguration.current.locales[0].language
-    val script = if (language == "ar") RafiqTypography.arabic else RafiqTypography.latin
+    // Keyed on the language string, not on the Configuration: any configuration change (rotation, keyboard,
+    // dark mode) recreates LocalConfiguration, and rebuilding the whole Typography for each of them is waste.
+    // The list is checked for empty before it is indexed.
+    val locales = LocalConfiguration.current.locales
+    val language = if (locales.isEmpty) "" else locales[0].language
+    val script = remember(language) {
+        if (language == "ar") RafiqTypography.arabic else RafiqTypography.latin
+    }
     CompositionLocalProvider(LocalScriptTypography provides script) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,

@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 
 /**
  * Acceptance A-0.2 (plan 28): the runtime language switch works. Run on API 26 (AppCompat in-process path) and on
- * API 34 (system LocaleManager path) by CI. Persistence across process death is NOT tested here (manual S5).
+ * API 34 and 35 (system LocaleManager path) by CI. Persistence across process death is NOT tested here (manual S5).
  *
  * Lifecycle rules (docs/DECISIONS/0009):
  *  - The switch goes through the product code path `LanguageSwitcher.apply`, issued from the LIVE resumed activity
