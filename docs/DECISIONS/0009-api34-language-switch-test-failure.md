@@ -1,6 +1,6 @@
 # 0009 - API 34 instrumented language-switch test failure (run 49781269153)
 
-Status: **probable root cause identified (test design); NOT yet verified by a CI run (see Update 2026-12-16 b).** Historical section below kept as written. This record separates facts, hypothesis and the change made. Priority: below 0005 and 0006.
+Status (2026-12-18): **RESOLVED for the automated test.** Update D passed on API 26 and API 34 (run 50296528089, see Update 2026-12-18 (e) at the end). Earlier statuses and the sections below are kept as written (history); where they say "not run" they describe the time they were written. This record separates facts, hypothesis and the change made. Priority: below 0005 and 0006.
 
 ## Facts (verified 2026-12-16)
 - Run 49781269153, commit `4045407005ec28f12e54feb8e8c0072b57a08c70`. Check-run conclusions read from the public API: repository checks **success**; build and unit tests **success**; language switch on API 26 **success**; language switch on API 34 **failure** (task `:app:connectedDebugAndroidTest`, "There were failing tests").
@@ -81,3 +81,33 @@ Fix: **written, not compiled, not run**. Verification requires a CI run in which
 
 ### Status
 Written, **not compiled and not run** (no Android SDK here). Verification requires a CI run with both emulator jobs green and the JUnit summary listing the test; then record the `RafiqLangTest` lines (identities initial/arabic/english/fresh) here. A-0.2 stays NOT MET until then, and also needs the manual Honor X7b check.
+
+## Update 2026-12-18 (e): run 50296528089 (commit b505556, Update D) - green on both targets; independent audit
+
+### Evidence read (2026-12-18, live repository HEAD = b505556, byte-identical to the uploaded snapshot)
+- Run [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089), event push, created 2026-12-18T12:35:56Z. Job conclusions (from `gh run view`): repository checks **success**; build and unit tests **success**; language switch on API 26 **success**; language switch on API 34 **success**.
+- Both emulator jobs log (job log, step "Run ReactiveCircus/android-emulator-runner" and "Test summary and annotations"): `1 test(s) executed, 0 failed, 0 skipped` and `PASS LanguageSwitchInstrumentedTest#switchesToArabicWithRightToLeftLayoutAndBackToEnglish`, JUnit file `TEST-test(AVD) - 8.0.0.xml` (API 26) and `TEST-test(AVD) - 14.xml` (API 34). So the test was executed, not skipped, on Android 8.0.0 and Android 14 emulators (`google_apis`, `x86_64`).
+- NOT read: the `emulator-diagnostics-api-26/34` artifacts (present, not expired; download blocked by this session's network settings). The `RafiqLangTest` logcat lines (polls/elapsed, identities per step) are therefore unverified by me. The pass itself does not depend on them.
+
+### What the passing test proves (by reading the code, not only the result)
+Starting from the system language, on each API: the product call `LanguageSwitcher.apply` issued from a RESUMED `MainActivity` yields (a) an activity whose resource locale is `ar`, layout direction RTL, `app_name` "رفيق", AppCompat locales `ar` (and the system `LocaleManager` `ar` on API 33+); (b) after switching to English the same with `en`, LTR, "Rafiq"; (c) after `ActivityScenario.recreate()` a RESUMED activity instance not seen before that is still English/LTR; (d) a switch back to Arabic from that new instance works.
+
+### Audit findings (none is a verified defect; no code change made)
+Correct as designed:
+1. `ActivityLifecycleMonitorRegistry.getActivitiesInStage` is only called inside `runOnMainSync` (the registry is main-thread only); `onMain` rethrows via `runCatching(...).getOrThrow()`, so assertion failures are not swallowed.
+2. Activity references never escape the main-thread block; only the immutable `Snapshot` does, so stale-reference bugs of Update C cannot recur.
+3. Polling uses a monotonic `System.nanoTime()` deadline (10 s, 50 ms interval); a timeout fails with the last observation labelled "not a result", never returns a stale snapshot.
+4. The "fresh instance" proof is sound in the safe direction: `identityHashCode` is not guaranteed unique, but a collision can only turn a pass into a failure, never the reverse. Stale instances are in `seenBefore` because each was snapshotted while resumed.
+5. Cleanup does not touch the closed scenario and logs (does not mask) a cleanup failure.
+6. Production `LanguageSwitcher` uses `AppCompatDelegate.setApplicationLocales` with the host `AppCompatActivity`, empty list for "system", and the manifest declares `AppLocalesMetadataHolderService` (`enabled=false`, `autoStoreLocales=true`) as the official docs require for API 26-32; `generateDebugLocaleConfig` ran in CI (API 33+ per-app locale). This matches plan 5 and 0005 R11.
+
+Coverage gaps and risks (documented, not fixed - fixing needs scope or dependency decisions):
+- G1. **UI wiring is untested.** The test calls `LanguageSwitcher.apply` directly; a wrong mapping in `ShellScreen` (e.g. the Arabic radio applying English) would pass CI. Covered only by the manual S2/S3. Closing it would need a Compose UI test (`ui-test-junit4`, a new androidTest dependency) - not added without an owner/plan decision.
+- G2. **Persistence is untested** (stated in the test's header). S5/S6 are manual. The Honor X7b is Android 14, which exercises only the system `LocaleManager` store; the AppCompat `autoStoreLocales` store used on API 26-32 is exercised only by S5/S6 on the **Android 8 emulator** (required by `EXECUTION_GUIDE` 11-f, matrix S1-S7 on both targets). Do not close A-0.2 on the X7b alone.
+- G3. Layout direction is read from `Configuration.layoutDirection`, not from the window's decor view or rendered Compose text; it is a configuration-level proxy for "displayed language".
+- G4. One passing run per API gives no flakiness estimate. Recommendation: re-run the workflow a few times; treat a single intermittent failure as evidence, not noise.
+- G5. On API 26-32 the `@Before`/`@After` reset goes through `AppCompatDelegate` with no live activity, which per the androidx-main source (I did not check the 1.7.1 tag) only updates the in-memory request; the persisted copy is rewritten when a later delegate syncs. Harmless today (fresh emulator per CI job, single test); revisit if more instrumented tests are added.
+- G6. Emulator results are not physical-device results; nothing here establishes behavior on MagicOS.
+
+### Status
+Automated part of A-0.2: **verified on Android 8.0.0 and Android 14 emulators (run 50296528089)**. A-0.2 as a whole: **NOT MET** until the manual matrix (S1-S7, including S5/S6) is recorded on the Honor X7b and on an Android 8 emulator.

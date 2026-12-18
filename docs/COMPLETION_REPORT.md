@@ -1,4 +1,4 @@
-# Completion report (canonical, updated 2026-12-16 c)
+# Completion report (canonical, updated 2026-12-18)
 
 Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and listed for manual deletion). Phase 0 is **NOT complete**.
 
@@ -9,14 +9,15 @@ Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and list
 | Update (a) | 4045407 | run 49781269153: checks PASS, build/unit PASS, API 26 PASS, API 34 FAIL (assertion not visible) |
 | Update (b) | 0c085b2 | run 49786279677: same results; API 34 output showed the system locale stayed `ar` after requesting `en` (`DECISIONS/0009`) |
 | Update (c) | 0c085b2 -> 8677d4f | run 49790499545: locale switching WORKS on API 26 and 34 (ar -> en -> fresh en); both jobs FAIL on `Cannot run onActivity since Activity has been destroyed already` (test lifecycle defect) |
-| Update (d), this delivery | **8677d4fcbbd20347aed05804018cea3b2e696b13** | not yet run in CI |
+| Update (d) | 8677d4f -> **b5055561a8cc1616507e3351559415f1e5bf4331** | run [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089): all four jobs PASS; the language test executed (1 executed, 0 failed, 0 skipped) on Android 8.0.0 and Android 14 emulators |
+| 2026-12-18 verification delivery (this one) | b505556 | documentation only; no code changed; no new CI run yet |
 
-## Current state
-- **Original API 34 failure:** explained and resolved in Update C evidence (switch issued with no live activity). No product change was needed; `en`/`en-US` is not a problem.
-- **Update C failure (both targets):** destroyed-activity access in the test after launching/closing a second `ActivityScenario`.
-- **Update D fix:** lifecycle-registry based test (main-thread RESUMED lookup, immutable snapshots, one scenario + `recreate()`, identity proof of the fresh instance, round trip back to Arabic, safe cleanup). **Written, not compiled, not run.**
-- Python tests 50 OK and the six repository checks 0 problems (run locally); everything Android needs CI.
-- Verdict: **ACTIVITY LIFECYCLE FIX NOT VERIFIED** until a run is green on API 26 and API 34.
+## Current state (2026-12-18, base b505556 = live HEAD, snapshot verified byte-identical)
+- **CI:** run 50296528089 green on all four jobs (read from the job logs). T-0.1 met by that run; one run only, no stability history.
+- **Original API 34 failure and Update C failure:** both explained and closed (`DECISIONS/0009` sections b, d, e). Production code was never the cause.
+- **Automated A-0.2:** verified on API 26 and API 34 emulators (ar -> en -> recreated activity in en -> ar, RTL/LTR, app label, AppCompat and system locale). Independent audit of the test and `LanguageSwitcher`: no verified defect; gaps G1-G6 recorded in 0009 (UI wiring untested, persistence untested, Android 8 persistence path needs the emulator, no flakiness estimate).
+- Local checks re-run this session: Python tests 50 OK; six repository checks 0 problems; pattern secret scan clean. Gradle/emulator results are read from CI, not run here.
+- Verdict: **A-0.2 NOT MET (manual S1-S7 pending on Honor X7b and on Android 8). Phase 0 is NOT complete.**
 
 ## Open for the owner
-Delete the files in `docs/DELETION_LIST.md`; mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.
+Follow `docs/PHASE0_OWNER_ACTIONS.md`. Delete the paths in `docs/DELETION_LIST.md` (22, plus 2 proposed in section C); mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.

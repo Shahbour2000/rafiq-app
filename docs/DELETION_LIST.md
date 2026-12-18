@@ -1,6 +1,6 @@
 # DELETION_LIST (canonical; manual deletion on GitHub; not part of any ZIP)
 
-Verified against GitHub `main` at `8677d4fcbbd20347aed05804018cea3b2e696b13` (listing via API on 2026-12-16). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
+Originally verified against GitHub `main` at `8677d4fcbbd20347aed05804018cea3b2e696b13` (2026-12-16). Re-verified 2026-12-18 at `b5055561a8cc1616507e3351559415f1e5bf4331` (live clone): all 22 paths below are still tracked; no workflow or document depends on them (the only references are to the files themselves, history notes, or the probe project's own files). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
 
 ## A. Temporary toolchain probe (12 paths, still present)
 | # | Path | Reason |
@@ -44,3 +44,15 @@ git rm "docs/COMPLETION_REPORT (2).md" "docs/DELETION_LIST (2).md"
 git rm docs/Rafiq-phase0-update-c-2026-12-16.files.sha256 docs/Rafiq-phase0-update-c-2026-12-16.zip.sha256
 ```
 No workflow or document depends on any of these files.
+
+## C. Found on 2026-12-18 (not among the 22; needs the owner's confirmation, same rule as section B)
+Commit b505556 added two more delivery checksum files to `docs/`. They are the same category as rows 15-18 and 21-22 (checksums of a ZIP that is not in the repository). They are **not** part of the 22 and nothing was deleted by Claude.
+| # | Path | Reason |
+| --- | --- | --- |
+| 23 | `docs/Rafiq-phase0-update-d-2026-12-16.files.sha256` | checksum of the Update D ZIP, not in the repository |
+| 24 | `docs/Rafiq-phase0-update-d-2026-12-16.zip.sha256` | same |
+
+```powershell
+git rm docs/Rafiq-phase0-update-d-2026-12-16.files.sha256 docs/Rafiq-phase0-update-d-2026-12-16.zip.sha256
+```
+Going forward keep checksum files next to the ZIP, outside the repository.

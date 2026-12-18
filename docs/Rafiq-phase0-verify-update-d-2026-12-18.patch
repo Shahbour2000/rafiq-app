@@ -1,0 +1,346 @@
+From 975f6966d5b9758610af84fc9d8e46cfa46cd026 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 14:51:37 +0200
+Subject: [PATCH] docs: record Update D CI verification (run 50296528089) and
+ Phase 0 owner actions
+
+Documentation only. Records the green run on b505556 (all four jobs; the
+language test executed on Android 8.0.0 and 14 emulators), the audit of
+Update D with coverage gaps G1-G6, corrects the debug application-id line
+in the execution guide, re-verifies the deletion list and adds the owner
+action list. History rows are preserved; no code, workflow or dependency
+changed. Phase 0 is not complete.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M6ZRRMB2dajvAdGVd41XXf
+---
+ docs/CHANGES.md                               | 23 +++++++
+ docs/COMPLETION_REPORT.md                     | 19 +++---
+ ...0009-api34-language-switch-test-failure.md | 32 +++++++++-
+ docs/DELETION_LIST.md                         | 14 ++++-
+ docs/DELIVERY_MANIFEST_2026-12-18.md          | 15 +++++
+ docs/EXECUTION_GUIDE.md                       |  2 +-
+ docs/PHASE0_OWNER_ACTIONS.md                  | 60 +++++++++++++++++++
+ docs/PHASE0_PROGRESS.md                       | 29 +++++----
+ 8 files changed, 170 insertions(+), 24 deletions(-)
+ create mode 100644 docs/DELIVERY_MANIFEST_2026-12-18.md
+ create mode 100644 docs/PHASE0_OWNER_ACTIONS.md
+
+diff --git a/docs/CHANGES.md b/docs/CHANGES.md
+index 580f1ce..b8c33b1 100644
+--- a/docs/CHANGES.md
++++ b/docs/CHANGES.md
+@@ -26,6 +26,29 @@ git rm "المسار\الكامل\من\الجذر\الملف"
+ 
+ ## ب. سجل التسليمات
+ 
++### التسليم 2026-12-18 (هـ): التحقق المستقل من Update D وتحديث سجلات Phase 0 (توثيق فقط)
++
++- **الأساس:** `main` عند `b5055561a8cc1616507e3351559415f1e5bf4331` (تحقّقت من المستودع الحي ومن مطابقة اللقطة المرفوعة له بايتًا ببايت). الدفع إلى GitHub مرفوض في هذه الجلسة؛ التسليم ZIP + patch.
++- **الدليل:** run [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089): الوظائف الأربع ناجحة؛ على API 26 وAPI 34 نُفِّذ اختبار واحد (0 فشل، 0 تخطٍّ) على Android 8.0.0 وAndroid 14. لم أستطع تنزيل artifacts (حظر شبكة) فلم أقرأ logcat.
++- **التدقيق:** لا عيب مُتحقَّق في الاختبار ولا في `LanguageSwitcher`؛ فجوات G1–G6 موثَّقة في `DECISIONS/0009` (أهمها: النقر على واجهة `ShellScreen` غير مختبر آليًا، والبقاء بعد قتل العملية غير مختبر، ومسار حفظ API 26–32 لا يغطيه إلا محاكي Android 8 يدويًا). **لا تعديل كود.**
++- **تصحيح وثائق:** سطر S5 في `EXECUTION_GUIDE.md` قال إن debug يضيف لاحقة للمعرّف؛ `app/build.gradle.kts` لا يضيفها (`com.rafiq.app`).
++- **الحالة:** T-0.1 مُحقَّق؛ A-0.2 جزئي (الآلي ناجح، اليدوي لم يُنفَّذ)؛ A-0.3 وT-0.3 وA-0.1 معلّقة بالمالك. **Phase 0 غير مكتمل. لم يبدأ Phase 1.**
++- **حذف يدوي معلّق:** 22 مسارًا في `docs/DELETION_LIST.md` + اثنان مقترحان (القسم C: checksums التسليم d). لم يُحذف شيء.
++
++#### جديدة (NEW) — 2
++- `docs/PHASE0_OWNER_ACTIONS.md` — ما تبقّى بيدك بخطوات دقيقة وما يُعاد دليلًا (يشمل إجراء A-0.1 الذي كان معلّقًا)
++- `docs/DELIVERY_MANIFEST_2026-12-18.md` — قائمة تسليم هذا الـZIP
++
++#### معدّلة (UPDATED) — 6
++- `docs/PHASE0_PROGRESS.md` — صف run 50296528089 (التاريخ القديم محفوظ)، حالات البنود والمعايير، المهمة التالية
++- `docs/COMPLETION_REPORT.md` — سجل التسليمات والحالة الحالية
++- `docs/DECISIONS/0009-api34-language-switch-test-failure.md` — الحالة + تحديث (هـ): الدليل والتدقيق والفجوات
++- `docs/DELETION_LIST.md` — إعادة التحقق عند b505556 + القسم C
++- `docs/EXECUTION_GUIDE.md` — تصحيح سطر واحد (معرّف debug)
++- `docs/CHANGES.md` — هذا القسم
++
++---
++
+ ### التسليم 2026-12-16 (د): إصلاح دورة حياة اختبار تبديل اللغة (run 49790499545)
+ 
+ - **الأساس:** `main` عند `8677d4fcbbd20347aed05804018cea3b2e696b13` (تحقّقت). لم أكتب على GitHub (403)؛ ZIP.
+diff --git a/docs/COMPLETION_REPORT.md b/docs/COMPLETION_REPORT.md
+index d56cf66..dfae802 100644
+--- a/docs/COMPLETION_REPORT.md
++++ b/docs/COMPLETION_REPORT.md
+@@ -1,4 +1,4 @@
+-# Completion report (canonical, updated 2026-12-16 c)
++# Completion report (canonical, updated 2026-12-18)
+ 
+ Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and listed for manual deletion). Phase 0 is **NOT complete**.
+ 
+@@ -9,14 +9,15 @@ Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and list
+ | Update (a) | 4045407 | run 49781269153: checks PASS, build/unit PASS, API 26 PASS, API 34 FAIL (assertion not visible) |
+ | Update (b) | 0c085b2 | run 49786279677: same results; API 34 output showed the system locale stayed `ar` after requesting `en` (`DECISIONS/0009`) |
+ | Update (c) | 0c085b2 -> 8677d4f | run 49790499545: locale switching WORKS on API 26 and 34 (ar -> en -> fresh en); both jobs FAIL on `Cannot run onActivity since Activity has been destroyed already` (test lifecycle defect) |
+-| Update (d), this delivery | **8677d4fcbbd20347aed05804018cea3b2e696b13** | not yet run in CI |
++| Update (d) | 8677d4f -> **b5055561a8cc1616507e3351559415f1e5bf4331** | run [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089): all four jobs PASS; the language test executed (1 executed, 0 failed, 0 skipped) on Android 8.0.0 and Android 14 emulators |
++| 2026-12-18 verification delivery (this one) | b505556 | documentation only; no code changed; no new CI run yet |
+ 
+-## Current state
+-- **Original API 34 failure:** explained and resolved in Update C evidence (switch issued with no live activity). No product change was needed; `en`/`en-US` is not a problem.
+-- **Update C failure (both targets):** destroyed-activity access in the test after launching/closing a second `ActivityScenario`.
+-- **Update D fix:** lifecycle-registry based test (main-thread RESUMED lookup, immutable snapshots, one scenario + `recreate()`, identity proof of the fresh instance, round trip back to Arabic, safe cleanup). **Written, not compiled, not run.**
+-- Python tests 50 OK and the six repository checks 0 problems (run locally); everything Android needs CI.
+-- Verdict: **ACTIVITY LIFECYCLE FIX NOT VERIFIED** until a run is green on API 26 and API 34.
++## Current state (2026-12-18, base b505556 = live HEAD, snapshot verified byte-identical)
++- **CI:** run 50296528089 green on all four jobs (read from the job logs). T-0.1 met by that run; one run only, no stability history.
++- **Original API 34 failure and Update C failure:** both explained and closed (`DECISIONS/0009` sections b, d, e). Production code was never the cause.
++- **Automated A-0.2:** verified on API 26 and API 34 emulators (ar -> en -> recreated activity in en -> ar, RTL/LTR, app label, AppCompat and system locale). Independent audit of the test and `LanguageSwitcher`: no verified defect; gaps G1-G6 recorded in 0009 (UI wiring untested, persistence untested, Android 8 persistence path needs the emulator, no flakiness estimate).
++- Local checks re-run this session: Python tests 50 OK; six repository checks 0 problems; pattern secret scan clean. Gradle/emulator results are read from CI, not run here.
++- Verdict: **A-0.2 NOT MET (manual S1-S7 pending on Honor X7b and on Android 8). Phase 0 is NOT complete.**
+ 
+ ## Open for the owner
+-Delete the files in `docs/DELETION_LIST.md`; mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.
++Follow `docs/PHASE0_OWNER_ACTIONS.md`. Delete the paths in `docs/DELETION_LIST.md` (22, plus 2 proposed in section C); mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.
+diff --git a/docs/DECISIONS/0009-api34-language-switch-test-failure.md b/docs/DECISIONS/0009-api34-language-switch-test-failure.md
+index 512ec01..4590eb4 100644
+--- a/docs/DECISIONS/0009-api34-language-switch-test-failure.md
++++ b/docs/DECISIONS/0009-api34-language-switch-test-failure.md
+@@ -1,6 +1,6 @@
+ # 0009 - API 34 instrumented language-switch test failure (run 49781269153)
+ 
+-Status: **probable root cause identified (test design); NOT yet verified by a CI run (see Update 2026-12-16 b).** Historical section below kept as written. This record separates facts, hypothesis and the change made. Priority: below 0005 and 0006.
++Status (2026-12-18): **RESOLVED for the automated test.** Update D passed on API 26 and API 34 (run 50296528089, see Update 2026-12-18 (e) at the end). Earlier statuses and the sections below are kept as written (history); where they say "not run" they describe the time they were written. This record separates facts, hypothesis and the change made. Priority: below 0005 and 0006.
+ 
+ ## Facts (verified 2026-12-16)
+ - Run 49781269153, commit `4045407005ec28f12e54feb8e8c0072b57a08c70`. Check-run conclusions read from the public API: repository checks **success**; build and unit tests **success**; language switch on API 26 **success**; language switch on API 34 **failure** (task `:app:connectedDebugAndroidTest`, "There were failing tests").
+@@ -81,3 +81,33 @@ Fix: **written, not compiled, not run**. Verification requires a CI run in which
+ 
+ ### Status
+ Written, **not compiled and not run** (no Android SDK here). Verification requires a CI run with both emulator jobs green and the JUnit summary listing the test; then record the `RafiqLangTest` lines (identities initial/arabic/english/fresh) here. A-0.2 stays NOT MET until then, and also needs the manual Honor X7b check.
++
++## Update 2026-12-18 (e): run 50296528089 (commit b505556, Update D) - green on both targets; independent audit
++
++### Evidence read (2026-12-18, live repository HEAD = b505556, byte-identical to the uploaded snapshot)
++- Run [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089), event push, created 2026-12-18T12:35:56Z. Job conclusions (from `gh run view`): repository checks **success**; build and unit tests **success**; language switch on API 26 **success**; language switch on API 34 **success**.
++- Both emulator jobs log (job log, step "Run ReactiveCircus/android-emulator-runner" and "Test summary and annotations"): `1 test(s) executed, 0 failed, 0 skipped` and `PASS LanguageSwitchInstrumentedTest#switchesToArabicWithRightToLeftLayoutAndBackToEnglish`, JUnit file `TEST-test(AVD) - 8.0.0.xml` (API 26) and `TEST-test(AVD) - 14.xml` (API 34). So the test was executed, not skipped, on Android 8.0.0 and Android 14 emulators (`google_apis`, `x86_64`).
++- NOT read: the `emulator-diagnostics-api-26/34` artifacts (present, not expired; download blocked by this session's network settings). The `RafiqLangTest` logcat lines (polls/elapsed, identities per step) are therefore unverified by me. The pass itself does not depend on them.
++
++### What the passing test proves (by reading the code, not only the result)
++Starting from the system language, on each API: the product call `LanguageSwitcher.apply` issued from a RESUMED `MainActivity` yields (a) an activity whose resource locale is `ar`, layout direction RTL, `app_name` "رفيق", AppCompat locales `ar` (and the system `LocaleManager` `ar` on API 33+); (b) after switching to English the same with `en`, LTR, "Rafiq"; (c) after `ActivityScenario.recreate()` a RESUMED activity instance not seen before that is still English/LTR; (d) a switch back to Arabic from that new instance works.
++
++### Audit findings (none is a verified defect; no code change made)
++Correct as designed:
++1. `ActivityLifecycleMonitorRegistry.getActivitiesInStage` is only called inside `runOnMainSync` (the registry is main-thread only); `onMain` rethrows via `runCatching(...).getOrThrow()`, so assertion failures are not swallowed.
++2. Activity references never escape the main-thread block; only the immutable `Snapshot` does, so stale-reference bugs of Update C cannot recur.
++3. Polling uses a monotonic `System.nanoTime()` deadline (10 s, 50 ms interval); a timeout fails with the last observation labelled "not a result", never returns a stale snapshot.
++4. The "fresh instance" proof is sound in the safe direction: `identityHashCode` is not guaranteed unique, but a collision can only turn a pass into a failure, never the reverse. Stale instances are in `seenBefore` because each was snapshotted while resumed.
++5. Cleanup does not touch the closed scenario and logs (does not mask) a cleanup failure.
++6. Production `LanguageSwitcher` uses `AppCompatDelegate.setApplicationLocales` with the host `AppCompatActivity`, empty list for "system", and the manifest declares `AppLocalesMetadataHolderService` (`enabled=false`, `autoStoreLocales=true`) as the official docs require for API 26-32; `generateDebugLocaleConfig` ran in CI (API 33+ per-app locale). This matches plan 5 and 0005 R11.
++
++Coverage gaps and risks (documented, not fixed - fixing needs scope or dependency decisions):
++- G1. **UI wiring is untested.** The test calls `LanguageSwitcher.apply` directly; a wrong mapping in `ShellScreen` (e.g. the Arabic radio applying English) would pass CI. Covered only by the manual S2/S3. Closing it would need a Compose UI test (`ui-test-junit4`, a new androidTest dependency) - not added without an owner/plan decision.
++- G2. **Persistence is untested** (stated in the test's header). S5/S6 are manual. The Honor X7b is Android 14, which exercises only the system `LocaleManager` store; the AppCompat `autoStoreLocales` store used on API 26-32 is exercised only by S5/S6 on the **Android 8 emulator** (required by `EXECUTION_GUIDE` 11-f, matrix S1-S7 on both targets). Do not close A-0.2 on the X7b alone.
++- G3. Layout direction is read from `Configuration.layoutDirection`, not from the window's decor view or rendered Compose text; it is a configuration-level proxy for "displayed language".
++- G4. One passing run per API gives no flakiness estimate. Recommendation: re-run the workflow a few times; treat a single intermittent failure as evidence, not noise.
++- G5. On API 26-32 the `@Before`/`@After` reset goes through `AppCompatDelegate` with no live activity, which per the androidx-main source (I did not check the 1.7.1 tag) only updates the in-memory request; the persisted copy is rewritten when a later delegate syncs. Harmless today (fresh emulator per CI job, single test); revisit if more instrumented tests are added.
++- G6. Emulator results are not physical-device results; nothing here establishes behavior on MagicOS.
++
++### Status
++Automated part of A-0.2: **verified on Android 8.0.0 and Android 14 emulators (run 50296528089)**. A-0.2 as a whole: **NOT MET** until the manual matrix (S1-S7, including S5/S6) is recorded on the Honor X7b and on an Android 8 emulator.
+diff --git a/docs/DELETION_LIST.md b/docs/DELETION_LIST.md
+index e9f2e6c..a2d0802 100644
+--- a/docs/DELETION_LIST.md
++++ b/docs/DELETION_LIST.md
+@@ -1,6 +1,6 @@
+ # DELETION_LIST (canonical; manual deletion on GitHub; not part of any ZIP)
+ 
+-Verified against GitHub `main` at `8677d4fcbbd20347aed05804018cea3b2e696b13` (listing via API on 2026-12-16). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
++Originally verified against GitHub `main` at `8677d4fcbbd20347aed05804018cea3b2e696b13` (2026-12-16). Re-verified 2026-12-18 at `b5055561a8cc1616507e3351559415f1e5bf4331` (live clone): all 22 paths below are still tracked; no workflow or document depends on them (the only references are to the files themselves, history notes, or the probe project's own files). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
+ 
+ ## A. Temporary toolchain probe (12 paths, still present)
+ | # | Path | Reason |
+@@ -44,3 +44,15 @@ git rm "docs/COMPLETION_REPORT (2).md" "docs/DELETION_LIST (2).md"
+ git rm docs/Rafiq-phase0-update-c-2026-12-16.files.sha256 docs/Rafiq-phase0-update-c-2026-12-16.zip.sha256
+ ```
+ No workflow or document depends on any of these files.
++
++## C. Found on 2026-12-18 (not among the 22; needs the owner's confirmation, same rule as section B)
++Commit b505556 added two more delivery checksum files to `docs/`. They are the same category as rows 15-18 and 21-22 (checksums of a ZIP that is not in the repository). They are **not** part of the 22 and nothing was deleted by Claude.
++| # | Path | Reason |
++| --- | --- | --- |
++| 23 | `docs/Rafiq-phase0-update-d-2026-12-16.files.sha256` | checksum of the Update D ZIP, not in the repository |
++| 24 | `docs/Rafiq-phase0-update-d-2026-12-16.zip.sha256` | same |
++
++```powershell
++git rm docs/Rafiq-phase0-update-d-2026-12-16.files.sha256 docs/Rafiq-phase0-update-d-2026-12-16.zip.sha256
++```
++Going forward keep checksum files next to the ZIP, outside the repository.
+diff --git a/docs/DELIVERY_MANIFEST_2026-12-18.md b/docs/DELIVERY_MANIFEST_2026-12-18.md
+new file mode 100644
+index 0000000..6e145bd
+--- /dev/null
++++ b/docs/DELIVERY_MANIFEST_2026-12-18.md
+@@ -0,0 +1,15 @@
++# Delivery manifest 2026-12-18 (e)
++
++Base: main b5055561a8cc1616507e3351559415f1e5bf4331. Documentation only; no code, workflow or dependency changed. The ZIP deletes nothing.
++
++## NEW
++- `docs/PHASE0_OWNER_ACTIONS.md`
++- `docs/DELIVERY_MANIFEST_2026-12-18.md`
++
++## UPDATED
++- `docs/CHANGES.md`
++- `docs/COMPLETION_REPORT.md`
++- `docs/DECISIONS/0009-api34-language-switch-test-failure.md`
++- `docs/DELETION_LIST.md`
++- `docs/EXECUTION_GUIDE.md`
++- `docs/PHASE0_PROGRESS.md`
+diff --git a/docs/EXECUTION_GUIDE.md b/docs/EXECUTION_GUIDE.md
+index 26b04b7..d8138b1 100644
+--- a/docs/EXECUTION_GUIDE.md
++++ b/docs/EXECUTION_GUIDE.md
+@@ -959,7 +959,7 @@ $ap = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat"
+ | S2 | تبديل لـEnglish من داخل التطبيق | اختر English | النصوص إنجليزية فورًا بلا إعادة تشغيل يدوية، اتجاه LTR، لا نص عربي متبقٍ، والحالة (الشاشة الحالية) محفوظة |
+ | S3 | تبديل لـالعربية | اختر العربية | عكس S2 |
+ | S4 | «لغة النظام» | اختر «لغة النظام» ولغة الجهاز غير لغة التطبيق السابقة | تتبع لغة الجهاز |
+-| S5 | **البقاء بعد قتل العملية** | اختر English ثم `adb shell am force-stop com.rafiq.app` (لـdebug: المعرّف مع suffix) ثم افتح التطبيق | ما زال English |
++| S5 | **البقاء بعد قتل العملية** | اختر English ثم `adb shell am force-stop com.rafiq.app` (بناء debug لا يضيف لاحقة: المعرّف `com.rafiq.app`، تحقّقت من `app/build.gradle.kts`) ثم افتح التطبيق | ما زال English |
+ | S6 | **البقاء بعد إعادة تشغيل الجهاز** | اختر English، أعد تشغيل الجهاز، افتح التطبيق | ما زال English |
+ | S7 | تغيير لغة الجهاز أثناء اختيار «لغة النظام» | غيّر لغة الجهاز من الإعدادات | التطبيق يتبعها |
+ يُجرى S1 إلى S7 على **جهاز Android 8 (أو المحاكي) وعلى Honor X7b (Android 14)**. أي خلية فاشلة = A-0.2 غير مجتاز.
+diff --git a/docs/PHASE0_OWNER_ACTIONS.md b/docs/PHASE0_OWNER_ACTIONS.md
+new file mode 100644
+index 0000000..216deb5
+--- /dev/null
++++ b/docs/PHASE0_OWNER_ACTIONS.md
+@@ -0,0 +1,60 @@
++# Phase 0 — ما تبقّى بيدك (2026-12-18، الأساس b505556)
++
++> الخطة v0.3.10 مجمَّدة. لا شيء هنا يُعدّ منجزًا حتى تُرسل الدليل المذكور. **Phase 0 غير مكتمل.**
++> الأوامر المكتوبة أدناه **لم تُنفَّذ في بيئتي** (لا جهاز ولا Android SDK)؛ ما تقتبسه من الأدلة الأخرى مصدره `docs/EXECUTION_GUIDE.md`.
++
++| # | البند | من ينفّذ | ما يُعاد لي كدليل | يمنع |
++| --- | --- | --- | --- | --- |
++| 1 | تطبيق ZIP هذا التسليم + الحذف اليدوي | أنت | ناتج `git status --short` قبل الدمج | نظافة المستودع |
++| 2 | `fonts-fetch` | أنت تشغّل، أنا أراجع | `REPORT.md` من artifact `font-candidates` | B3 وتضمين الخطوط |
++| 3 | `deps-verification` | أنت تشغّل، أنا أراجع | ملف artifact `gradle-verification-metadata` | بند «التحقق من الاعتماديات» (30.4-3) |
++| 4 | A-0.3 مراجعة النماذج (8 صور) | أنت | قرارك لكل صورة | A-0.3 |
++| 5 | T-0.3 نسخ مفتاح التوقيع | أنت | ملاحظة مؤرَّخة بالبصمة العامة فقط | T-0.3 |
++| 6 | A-0.1 خطوط الأساس | أنت | جدول القيم + الأجهزة | A-0.1 |
++| 7 | A-0.2 مصفوفة S1–S7 | أنت | جدول نجاح/فشل لكل خلية | A-0.2 |
++
++## 1) التطبيق والحذف
++- اتبع `docs/CHANGES.md` القسم أ (فرع، فحص أسرار، `git add -A`، `git diff --cached --name-only`).
++- الحذف اليدوي: **22 مسارًا** في `docs/DELETION_LIST.md` (12 ملف probe + 10 مستندات/checksums). في القسم C **ملفان إضافيان مقترحان** (`docs/Rafiq-phase0-update-d-2026-12-16.*.sha256`) لم تكن ضمن الـ22؛ لا أحذفهما أنا، وقرارك. لا تحذف غير المذكور.
++- لا يوجد في هذه القائمة مفاتيح توقيع ولا نسخ احتياطية ولا بيانات مستخدم.
++
++## 2) `fonts-fetch` (رخص الخطوط)
++1. GitHub ← Actions ← **fonts-fetch** ← Run workflow (فرع `main`).
++2. حمّل artifact `font-candidates` (14 يومًا) وأرسل `REPORT.md` (SHA-256 لكل ملف، سطر `license:` من `METADATA.pb`، أول سطر من `OFL.txt` لكل عائلة).
++3. أراجع الرخصة (OFL) وأي Reserved Font Name وحجم الملفات. **لا يُضمَّن أي خط إلا بعد مراجعتي لرخصته وموافقتك.**
++4. حكم B3 (أي خط) تقرّره على هاتفك بشاشة العيّنة، لا أنا.
++- ملاحظة: المعرّف `GF_COMMIT` والمسارات داخل `google/fonts` **لم أستطع التحقق منها** (المستودع خارج نطاق جلستي)؛ إن غاب ملف فسيفشل `curl -f` بوضوح وأصلحه حينها.
++
++## 3) `deps-verification`
++1. Actions ← **deps-verification** ← Run workflow.
++2. حمّل artifact `gradle-verification-metadata` وأرسله. أراجع: عدد `<component>`، ومصادر المستودعات، وغياب أي إدخال غير متوقع (هذا trust-on-first-use).
++3. بعد مراجعتي: يُضاف `gradle/verification-metadata.xml` إلى المستودع في تسليم مستقل ويجب أن يبقى CI أخضر.
++- خطر معروف: المهام المغطاة (`assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest`) قد لا تغطي كل ما يحلّه `:app:connectedDebugAndroidTest` في CI. إن فشل CI برسالة «Dependency verification failed» أعيد التوليد بإضافة المهمة الناقصة؛ لا نعطّل التحقق.
++
++## 4) A-0.3 — مراجعة النماذج (`docs/mockups/out/`)
++الصور الثمان: `today-ar/en`، `tasbeeh-ar/en`، `library-ar/en`، `settings-ar/en` (816×1616). فحصتُ أنها تُفتح وتُعرَض (عربي RTL مقابل إنجليزي LTR، تبديل ترتيب التبويبات وأسهم الشيفرون) **لكن الموافقة لك**. افحص:
++- الشاشات الأربع بالاتجاهين تعكس بعضها فعلًا، ونص الذكر نصٌّ تجريبي مُعلَّم (لا يُخترع نص ديني).
++- «لا عدّاد أيام متتالية»، و«التحليل الذكي (اختياري) معطّل افتراضيًا»، و«كل شيء محلي افتراضيًا» تطابق الخطة.
++- هل تريد تغيير أي ترتيب أو عنصر؟ اذكر الصورة والتغيير. أجب «موافق» أو «يُعدَّل كذا» لكل صورة.
++
++## 5) T-0.3 — نسخ مفتاح التوقيع
++اتبع `docs/EXECUTION_GUIDE.md` 9-و كاملةً: **لكل نسخة من النسختين** مطابقة بصمة الملف، ثم بصمة الشهادة، ثم توقيع APK تجريبي والتحقق. أي تطابق جزئي = فشل. أرسل **البصمة العامة فقط**؛ لا كلمات مرور ولا ملف المفتاح ولا مسارات سرية. لا تحذف الأصل عند أي فشل.
++
++## 6) A-0.1 — خطوط الأساس (الإجراء الذي كان معلّقًا؛ لم يُنفَّذ هنا)
++الجهاز المسمّى: Honor X7b (CLK-LX2، Android 14، MagicOS 8.0). التطبيق: بناء **debug** من CI (artifact `rafiq-debug-apk`)، معرّفه `com.rafiq.app` (لا لاحقة). قياس debug **لا يمثّل** الأداء الفعلي؛ سجّل ذلك صراحةً.
++قبل القياس سجّل: الموديل، Android/MagicOS، **حالة Turbo RAM والذاكرة الفعلية الظاهرة**، موفّر البطارية، الشحن، نوع البناء، التاريخ.
++1. **بدء بارد (10 تكرارات):** لكل تكرار:
++   `adb shell am force-stop com.rafiq.app` ثم `adb shell am start -W -n com.rafiq.app/.MainActivity` وسجّل `TotalTime` (م.ث). انتظر بضع ثوانٍ بين التكرارات. سجّل الوسيط والأدنى والأعلى.
++2. **الذاكرة:** بعد جلسة مكتوبة مدتها 10 دقائق (فتح التطبيق، فتح شاشة العيّنة، العودة، تبديل اللغة مرتين) نفّذ `adb shell dumpsys meminfo com.rafiq.app` وسجّل صف `TOTAL` (PSS).
++3. **الإطارات:** `adb shell dumpsys gfxinfo com.rafiq.app reset` ثم تنقّل في الواجهة نحو 30 ثانية ثم `adb shell dumpsys gfxinfo com.rafiq.app` وسجّل `Total frames rendered` و`Janky frames` والنسب المئوية 50/90/95/99.
++4. احفظ القيم في `docs/` باسم الجهاز، وأرسلها لي. لا تُسقط قياسًا لأنه سيّئ؛ سجّل التباين.
++- الأوامر من معرفتي بأدوات adb القياسية (`am start -W`، `dumpsys meminfo`، `dumpsys gfxinfo`)؛ تغيّر صيغ الإخراج بين الإصدارات، فأرسل الناتج الخام إن اختلف.
++
++## 7) A-0.2 — المصفوفة اليدوية (المصدر: `docs/EXECUTION_GUIDE.md` 11-و ب)
++- الجزء الآلي ناجح على محاكيَي API 26 وAPI 34 (run 50296528089)، **ولا يُغني** عن اليدوي: لا يختبر النقر على خيارات الواجهة، ولا S4–S7، ولا البقاء بعد قتل العملية.
++- نفّذ S1–S7 على **Honor X7b (Android 14)** **وعلى محاكي Android 8** (الدليل 11-و ج). الـX7b يغطي مسار `LocaleManager` فقط؛ مسار حفظ AppCompat (API 26–32) لا يغطيه إلا محاكي Android 8، وبه S5/S6.
++- S5: اختر English ← `adb shell am force-stop com.rafiq.app` ← افتح التطبيق ← يجب أن يبقى English.
++- أرسل جدولًا: الخلية، الجهاز، إصدار Android، النتيجة، التاريخ، ملاحظة. أي خلية فاشلة = A-0.2 غير مجتاز.
++
++## اختياري موصى به
++أعد تشغيل CI (Actions ← run ← Re-run all jobs) مرتين أو ثلاثًا لقياس استقرار اختبار اللغة قبل الاعتماد عليه كبوابة؛ سجّل أي فشل متقطع.
+diff --git a/docs/PHASE0_PROGRESS.md b/docs/PHASE0_PROGRESS.md
+index 1e1429c..664b7d6 100644
+--- a/docs/PHASE0_PROGRESS.md
++++ b/docs/PHASE0_PROGRESS.md
+@@ -1,8 +1,8 @@
+-# Phase 0 — سجل التقدم والاستمرار (تحديث 2026-12-16)
++# Phase 0 — سجل التقدم والاستمرار (تحديث 2026-12-18، الأساس b505556)
+ 
+ > الخطة v0.3.10 لم تُعدَّل. التفويض: رسالة المالك 2026-12-15 («ابدأ Phase 0»).
+ > **حالة:** PASS (نُفِّذ وأُثبت) | FAIL | BLOCKED (يمنعه شرط خارجي) | NOT RUN (لم يُشغَّل) | WRITTEN (كُتب فقط). كُتب ≠ بُني ≠ اختُبر ≠ تُحقِّق.
+-> **قيود بيئتي:** لا شبكة إلى Gradle/Maven/Google، لا Android SDK، لا كتابة GitHub (403) ← CI هو المترجم والدليل؛ التسليم ZIP.
++> **قيود بيئتي:** لا شبكة إلى Gradle/Maven/Google، لا Android SDK، لا كتابة GitHub (الدفع مرفوض) ← CI هو المترجم والدليل؛ التسليم ZIP. (جلسة 2026-12-18: قراءة المستودع وسجلات Actions متاحة؛ تنزيل artifacts محظور؛ `google/fonts` خارج نطاق الجلسة.)
+ 
+ ## حالة CI (نتائج حقيقية، مفصولة لكل تشغيل؛ لا يُعاد كتابة التاريخ)
+ | التشغيل | النتيجة |
+@@ -11,7 +11,9 @@
+ | [49781269153](https://github.com/Shahbour2000/rafiq-app/actions/runs/49781269153) (4045407) | repository checks **PASS** · build and unit tests **PASS** (+ APK) · API 26 **PASS** · API 34 **FAIL** (`:app:connectedDebugAndroidTest`، السبب **غير معروف**، `DECISIONS/0009`) |
+ | [49786279677](https://github.com/Shahbour2000/rafiq-app/actions/runs/49786279677) (0c085b2) | repository checks **PASS** · build and unit tests **PASS** · API 26 **PASS** · API 34 **FAIL** — الفشل الآن مُشخَّص جزئيًا: `awaitSystemLocale(en)` بقي `ar` بعد 10.5 ث (لا سباق زمني)؛ واجهة الإنجليزية على API 34 **غير معروفة** (التأكيد فشل قبل الوصول إليها). السبب المرجّح: تصميم الاختبار (تبديل بلا Activity حيّة؛ AppCompat يتجاهل الاستدعاء صامتًا على API 33+) — **غير مُتحقَّق**، `DECISIONS/0009` |
+ | [49790499545](https://github.com/Shahbour2000/rafiq-app/actions/runs/49790499545) (8677d4f، Update C) | repository checks **PASS** · build/unit/APK **PASS** · API 26 **FAIL** · API 34 **FAIL** — **تبديل اللغة نفسه نجح على الهدفين** (ar ثم en، وActivity جديدة بالإنجليزية) ثم فشل الاختبار بـ`NullPointerException: Cannot run onActivity since Activity has been destroyed already` (استخدام `ActivityScenario` الأول بعد إطلاق الثاني وإغلاقه)؛ عيب في الاختبار لا في التطبيق (`DECISIONS/0009` تحديث d) |
+-هذا التسليم (Update D: وصول للـActivity عبر ActivityLifecycleMonitorRegistry على الخيط الرئيسي، وscenario واحد مع `recreate()`) **لم يُشغَّل بعد** ولم يُترجَم. نتيجته تُسجَّل هنا كصف جديد.
++| [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089) ([b505556](https://github.com/Shahbour2000/rafiq-app/commit/b5055561a8cc1616507e3351559415f1e5bf4331)، Update D) | repository checks **PASS** · build and unit tests **PASS** · language switch on API 26 **PASS** · language switch on API 34 **PASS**. على المهمتين: `1 test(s) executed, 0 failed, 0 skipped` — `LanguageSwitchInstrumentedTest#switchesToArabicWithRightToLeftLayoutAndBackToEnglish` (JUnit: `TEST-test(AVD) - 8.0.0.xml` و`TEST-test(AVD) - 14.xml`، أي Android 8.0.0 وAndroid 14؛ هدف `google_apis` وarch `x86_64`). قُرئ من سجلات المهام عبر `gh run view --log` بتاريخ 2026-12-18. artifacts `emulator-diagnostics-api-26/34` موجودة وغير منتهية **لكنها لم تُنزَّل في هذه الجلسة** (المضيف محظور) فلم تُقرأ سطور logcat `RafiqLangTest` ولا هويات الـActivity. |
++
++Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` على الخيط الرئيسي، وscenario واحد مع `recreate()`) **شُغِّل وأثبت** النتيجة أعلاه. الدليل لا يتعدى ما اختبره الاختبار (انظر الصف 4 والمعايير والقسم «تدقيق Update D» في `DECISIONS/0009`).
+ 
+ ## نطاق Phase 0 (الخطة 28 و30.4)
+ | # | البند | الحالة | الدليل / الملاحظة |
+@@ -19,8 +21,8 @@
+ | 0 | التحقق من probe وإزالته | التحقق PASS (run 49520140476، مستوى المهمة/الخطوة)؛ **الإزالة معلّقة: حذف يدوي** | `DELETION_LIST.md`؛ الملفات ما زالت على GitHub |
+ | 1 | المستودع والمدخلات والقرارات و`README.md` | WRITTEN | 0004–0008 |
+ | 2 | هيكل Gradle والوحدات وكتالوج الإصدارات | `check_modules` PASS؛ البناء وunit tests **PASS** في run 49781269153 | |
+-| 3 | CI | يعمل: checks وbuild PASS؛ أُضيفت تشخيصات المحاكي ورفع artifacts دائمًا | |
+-| 4 | الترجمة وتبديل اللغة | WRITTEN؛ `check_strings` PASS؛ اختبار الجهاز: API 26 **PASS**، API 34 **FAIL** في run 49786279677؛ Update C أثبت نجاح التبديل؛ Update D يصلح فشل دورة حياة الاختبار ولم يُشغَّل | |
++| 3 | CI | **PASS** على HEAD b505556 (run 50296528089: أربع مهام خضراء)؛ تشخيصات المحاكي وartifacts دائمة. «التحقق من الاعتماديات» جزء من الخطوة 3 وما زال **معلّقًا** (صف `deps-verification` أدناه) | تشغيل واحد أخضر؛ لا تاريخ استقرار بعد |
++| 4 | الترجمة وتبديل اللغة | `check_strings` PASS؛ الاختبار الآلي **PASS على API 26 (Android 8.0.0) وAPI 34 (Android 14)** في run 50296528089: لغة النظام ← ar (RTL، «رفيق») ← en (LTR، «Rafiq») ← Activity جديدة بعد `recreate()` بالإنجليزية ← ar. **غير مغطّى آليًا:** النقر على خيارات `ShellScreen` (الاختبار يستدعي `LanguageSwitcher.apply` مباشرة)، «لغة النظام» وتغيّر لغة الجهاز (S4/S7)، البقاء بعد قتل العملية/إعادة التشغيل (S5/S6). لا دليل بعد على جهاز فعلي | S5 على Honor X7b (Android 14) NOT RUN |
+ | 5 | رموز التصميم والسمة | WRITTEN؛ `check_contrast` PASS | secondary المؤقت #826633 (4.91) |
+ | 6 | شاشة عيّنة الخطوط (B3) | WRITTEN بخطوط النظام؛ التضمين **BLOCKED** بتأكيد الرخص: أُضيف workflow يدوي `fonts-fetch` (تنزيل من google/fonts عند commit مثبّت + SHA-256 + نص OFL) لم يُشغَّل بعد | المالك يحكم على الهاتف |
+ | 7 | نماذج Today/Tasbeeh/Library/Settings (RTL/LTR) | **WRITTEN، بانتظار موافقة المالك (A-0.3)** | `docs/mockups/out/*.png` (8 صور) و`generate.py` |
+@@ -32,11 +34,11 @@
+ ## معايير القبول (28)
+ | المعيار | الحالة |
+ | --- | --- |
+-| T-0.1 CI runs | **جزئي**: checks وbuild PASS في run 49781269153؛ يكتمل بتشغيل أخضر كامل (يشمل API 34) |
++| T-0.1 CI runs | **PASS**: تشغيل أخضر كامل (أربع مهام) على b505556 — run 50296528089. ملاحظة: تشغيل واحد؛ لا قياس لاستقرار الاختبار عبر تشغيلات متكررة |
+ | T-0.2 string check works | **PASS** في CI (repository checks، run 49781269153) |
+ | T-0.3 signing backup verified | NOT MET (المالك) |
+ | A-0.1 baselines | NOT MET (المالك) |
+-| A-0.2 language switch Android 8 and 13+ | API 26 **PASS** (CI)؛ API 26/34 **FAIL** في run 49790499545 بسبب Activity مدمّرة في الاختبار (التبديل نفسه يعمل)؛ الإصلاح لم يُتحقَّق؛ S5 يدوي على الهاتف NOT RUN |
++| A-0.2 language switch Android 8 and 13+ | **جزئي — NOT MET**: الجزء الآلي (التبديل ar/en/ar + RTL/LTR + Activity جديدة) **PASS** على API 26 وAPI 34 في run 50296528089. ينقص: مصفوفة S1–S7 اليدوية على Honor X7b (Android 14) **وعلى** Android 8 (محاكٍ) بما فيها S5 (البقاء بعد قتل العملية) وS6؛ كلها NOT RUN. محاكي CI ليس جهازًا فعليًا |
+ | A-0.3 mockups approved | NOT MET (الصور جاهزة للمراجعة) |
+ **Phase 0 غير مكتمل.**
+ 
+@@ -44,13 +46,16 @@
+ - `python3 -m unittest discover -s tools/tests` = **50 اختبارًا OK**.
+ - `check_strings`, `check_modules`, `check_manifest`, `check_workflows`, `check_contrast`, `check_contracts` = 0 مشكلة.
+ - `check_contracts`: المخططات الخمسة صالحة (Draft 2020-12)؛ 5 fixtures صالحة تنجح و20 غير صالحة تفشل كل منها لسببها المقصود؛ مثيل «أسوأ حالة» مولَّد لكل نوع يطابق المخطط ويصل إلى 95–100% من الحد المشتق.
+-- لم يُنفَّذ أي بناء Gradle/Kotlin ولا اختبار جهاز في بيئتي؛ تعديلات Kotlin في هذا التسليم (رسائل التأكيد وانتظار LocaleManager في الاختبار) **لم تُترجَم بعد**.
++- لم يُنفَّذ أي بناء Gradle/Kotlin ولا اختبار جهاز في بيئتي (لا Android SDK). نتائج Gradle والمحاكي أعلاه مقروءة من سجلات CI لا مُنفَّذة هنا.
++- أُعيد تشغيل الفحوص المحلية في جلسة 2026-12-18 على لقطة مطابقة لـb505556: `unittest` = 50 OK؛ `check_strings`, `check_modules`, `check_manifest`, `check_workflows` (4 ملفات), `check_contrast`, `check_contracts .` = 0 مشكلة؛ فحص أسرار بالأنماط على الملفات المتتبَّعة = لا نتائج.
+ 
+ ## تعديل ترتيب التنفيذ (موثَّق)
+ أُضيفت **بوابة حلّ المكوّنات** قبل البناء (تشخيص + `gradle help`)، وقُدِّمت العقود والنماذج على تضمين الخطوط/تحقق الاعتماديات لأن الأخيرين يتطلبان شبكة وبناءً أخضر. السبب: فشل CI لا يمنع العمل الذي لا يحتاج Gradle.
+ 
+-## المهمة التالية
+-1. المالك: يحذف ملفات probe (`DELETION_LIST.md`)، يطبّق ZIP، يدفع؛ أقرأ run الجديد (annotations + artifacts) وأحسم سبب API 34 في `0009`.
+-2. تشغيل `fonts-fetch` ثم `deps-verification` يدويًا من تبويب Actions؛ مراجعة الرخص ثم تضمين الخطوط وإضافة `verification-metadata.xml`.
+-3. المالك: النماذج (A-0.3)، التوقيع (T-0.3)، خطوط الأساس (A-0.1)، S5 على Honor X7b.
++## المهمة التالية (محدَّثة 2026-12-18)
++التفصيل والخطوات الدقيقة وما يُعاد لي كدليل: `docs/PHASE0_OWNER_ACTIONS.md`.
++1. المالك: يطبّق ZIP هذا التسليم، ويحذف مسارات `docs/DELETION_LIST.md` (22 + اثنان مقترحان في §C).
++2. المالك: يشغّل `fonts-fetch` ثم `deps-verification` من تبويب Actions ويرسل المخرجات؛ أراجع الرخص والفرق، ولا تُضمَّن خطوط ولا يُلتزَم `verification-metadata.xml` قبل موافقتك/مراجعتي.
++3. المالك: A-0.3 (8 صور)، T-0.3، A-0.1، ومصفوفة S1–S7 على Honor X7b وعلى Android 8.
++4. اختياري موصى به: إعادة تشغيل CI عدة مرات (Re-run) لقياس استقرار اختبار اللغة قبل الاعتماد عليه كبوابة.
+ **Phase 0 غير مكتمل.**
+-- 
+2.43.0
+
