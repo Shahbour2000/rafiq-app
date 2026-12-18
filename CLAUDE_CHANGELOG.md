@@ -15,6 +15,97 @@ How to use this file:
 
 ---
 
+## 2026-12-18: Gradle 9.9.4, branch `build/gradle-9.9.4`
+
+Base: `main` at `9219465`. Moves the toolchain from Gradle 9.6.0 to 9.9.4, the current release
+(published 2026-12-10, confirmed from `services.gradle.org/versions/current`). 9.9.4 fixes a critical
+code-injection issue in the Kotlin DSL plugin accessors plus a high-severity one. No application code was
+touched.
+
+### 1. The wrapper moved to 9.9.4
+
+`gradle/wrapper/gradle-wrapper.properties` now points at `gradle-9.9.4-bin.zip`. The jar and both scripts are
+the ones the 9.9.4 wrapper task generates, not the old 9.6.0 ones: `gradle/wrapper/gradle-wrapper.jar`
+(43764 -> 49154 bytes), `gradlew` (8733 -> 8656) and `gradlew.bat` (2937 -> 4888). They were generated in a
+scratch project with the 9.9.4 distribution and the task was run twice, so the jar and scripts come from the
+new version rather than the old one; the properties file gained the two keys 9.9.4 writes (`retries`,
+`retryBackOffMs`).
+
+The distribution download was checked against the SHA-256 published at
+`services.gradle.org/distributions/gradle-9.9.4-bin.zip.sha256`
+(`b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`): match. The repository pins no
+`distributionSha256Sum`, and this branch does not add one; see open decisions.
+
+### 2. The CI pin had to move too, or the upgrade would have proven nothing
+
+The workflows do not use `./gradlew`. They call `gradle`, which comes from `gradle/actions/setup-gradle`
+configured with `gradle-version: '9.6.0'`. Bumping only the wrapper would have left every CI job running 9.6.0
+and green, with the new version never exercised.
+
+- `.github/workflows/ci.yml`: `gradle-version` 9.6.0 -> 9.9.4 in the `build` and `emulator` jobs.
+- `.github/workflows/deps-verification.yml` and `.github/workflows/toolchain-probe.yml`: same pin, so the
+  verification-metadata generator and the toolchain probe stay on the version CI actually uses.
+- `README.md` and the comment in `gradle/libs.versions.toml`: record 9.9.4.
+
+`check_workflows.py` still reports 0 problems: no secrets, actions still pinned, permissions unchanged.
+
+### 3. Deprecation: one warning, and it comes from AGP, not from this repository
+
+Every Gradle invocation now ends with:
+
+```
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from
+your own scripts or plugins.
+```
+
+That summary line did not appear at all on the 9.6.0 run of the previous pull request (compared against the
+`build and unit tests` log of run 50308549371), so it is new with 9.9.4. CI does not pass `--warning-mode all`,
+so the individual warning is not in the CI log. Reproduced locally with 9.9.4 and `--warning-mode all`:
+
+```
+> Configure project :app
+The Configuration.setVisible(boolean) method has been deprecated. This is scheduled to be removed in
+Gradle 11. Consult the upgrading guide for further information:
+https://docs.gradle.org/9.9.4/userguide/upgrading_version_9.html#deprecate-visible-property
+```
+
+It is emitted while configuring `:app`, i.e. by the Android Gradle Plugin, and it names no file in this
+repository. Nothing in our own build scripts calls `setVisible`. It is a warning: nothing failed, and the
+removal it warns about is Gradle 11, not Gradle 10.
+
+### Verified
+
+- `python3 -m unittest discover -s tools/tests`: 50 tests, OK.
+- `check_strings`, `check_modules`, `check_manifest`, `check_workflows`, `check_contrast`, `check_contracts`:
+  0 problems each.
+- `gradlew --version` through the new wrapper reports Gradle 9.9.4 on JDK 17.
+- CI, push run 50322576630 on `11d073d`: all five jobs success, total 7m26s.
+  `repository checks` 10s, `build and unit tests` 2m47s, `language switch on API 26` 3m21s, API 34 4m33s,
+  API 35 3m57s. The build job log shows `Provision Gradle 9.9.4`, `Welcome to Gradle 9.9.4`, and all three
+  Gradle invocations `BUILD SUCCESSFUL` (49s, 1m31s, 37s).
+- CI, pull_request run 50322589554 on the same commit: `repository checks` 6s, `build and unit tests` 3m30s,
+  API 26 4m49s and API 35 4m12s success; API 34 failed at 2m42s with
+  `HttpErrorStatusCodeException: Received status code 429 from server: Too Many Requests` while resolving
+  `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` during configuration. That is Maven Central throttling the
+  runner, not the upgrade: the same job passed in the push run of the same commit, and the previous pull
+  request hit the same 429 this morning. Re-run started, attempt 2.
+- Timings are slower than the 9.6.0 run (build 3m30s vs 1m18s, emulators roughly 4-5 min vs 2-3) because the
+  runner downloaded the 9.9.4 distribution and had no cache for it. Expect that to settle on later runs.
+
+### Open decisions
+
+1. **No wrapper checksum is pinned.** `0005` R8 asks CI to verify the Gradle wrapper checksum, and
+   `gradle-wrapper.properties` still has no `distributionSha256Sum`. Adding the verified hash above is a
+   one-line follow-up; it was left out here so this branch changes one thing.
+2. **The wrapper and the CI pin can drift again.** CI runs `gradle` from setup-gradle, so the wrapper is not
+   what CI tests. Switching the workflows to `./gradlew` would make the wrapper the single source of truth, but
+   `gradlew` is committed non-executable (`100644`), so that change needs the exec bit set first.
+3. **Kotlin Gradle plugin range.** JetBrains' fully tested range tops out at Gradle 9.7.0, so 9.9.4 is newer
+   than what they test against. CI is green on it; if a future Kotlin upgrade starts failing, check this first.
+
+---
+
 ## 2026-12-18: review fixes, branch `review/2026-12-18-fixes`
 
 Base: `main` at `29be072`. The findings came from a code review of that commit. Each one was re-checked against
