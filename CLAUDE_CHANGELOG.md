@@ -100,8 +100,10 @@ Nothing builds `release` in CI yet, so the first real compile of this block is t
 
 - `.github/workflows/ci.yml`: `:app:lintDebug` now runs in the `build` job, right after
   `assembleDebug testDebugUnitTest`, reusing the SDK and the Gradle cache that job already set up. It appends
-  `app/build/reports/lint-results-debug.txt` to the step summary. This is what catches MissingTranslation,
-  RtlHardcoded, NewApi and SetTextI18n.
+  the first 80 lines of `app/build/reports/lint-results-debug.txt` to the step summary. This is what catches
+  MissingTranslation, RtlHardcoded, NewApi and SetTextI18n.
+- `app/build.gradle.kts`: `lint { textReport = true }`. AGP writes only the HTML and SARIF reports by default,
+  so the text report the summary step reads did not exist until this was set.
 - `.github/workflows/ci.yml`: the last emulator step used `${{ job.status }}` inside `run:`, where that context
   is not populated, so the condition was always true and the annotation step always ran. Split into a
   `Test summary` step (`if: always()`) and an `Annotate instrumented test failure` step (`if: failure()`).

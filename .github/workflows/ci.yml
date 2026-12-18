@@ -117,7 +117,7 @@ jobs:
         run: |
           report=app/build/reports/lint-results-debug.txt
           if [ -f "$report" ]; then
-            { echo '### Android lint'; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { echo '### Android lint'; echo '```'; head -80 "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Inspect generated LocaleConfig and APK locales (evidence, 0009)
