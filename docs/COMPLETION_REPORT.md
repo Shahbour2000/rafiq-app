@@ -19,5 +19,10 @@ Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and list
 - Local checks re-run this session: Python tests 50 OK; six repository checks 0 problems; pattern secret scan clean. Gradle/emulator results are read from CI, not run here.
 - Verdict: **A-0.2 NOT MET (manual S1-S7 pending on Honor X7b and on Android 8). Phase 0 is NOT complete.**
 
+## Update 2026-12-18 evening (base 07bde59)
+- `main` moved after delivery (e): PR #1 (review fixes: system bars, state hoisting, lint, release build type) and PR #2 (Gradle 9.9.4). Run [50327002822](https://github.com/Shahbour2000/rafiq-app/actions/runs/50327002822): five jobs green, including API 35 and lint. Job states read; test logs of this run not read.
+- Written, **not compiled and not run**: `LanguageSelectionUiTest` (taps the real options), `LanguagePersistenceInstrumentedTest` (two phases with `force-stop`, run by `tools/ci_emulator_test.sh`), dependency `ui-test-junit4` (BOM-managed). CI is their first compile.
+- Still **NOT MET**: A-0.2 (manual matrix), A-0.3, T-0.3, A-0.1. Phase 0 is NOT complete.
+
 ## Open for the owner
 Follow `docs/PHASE0_OWNER_ACTIONS.md`. Delete the paths in `docs/DELETION_LIST.md` (22, plus 2 proposed in section C); mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.

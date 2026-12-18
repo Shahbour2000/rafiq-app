@@ -12,6 +12,7 @@
 | [49786279677](https://github.com/Shahbour2000/rafiq-app/actions/runs/49786279677) (0c085b2) | repository checks **PASS** · build and unit tests **PASS** · API 26 **PASS** · API 34 **FAIL** — الفشل الآن مُشخَّص جزئيًا: `awaitSystemLocale(en)` بقي `ar` بعد 10.5 ث (لا سباق زمني)؛ واجهة الإنجليزية على API 34 **غير معروفة** (التأكيد فشل قبل الوصول إليها). السبب المرجّح: تصميم الاختبار (تبديل بلا Activity حيّة؛ AppCompat يتجاهل الاستدعاء صامتًا على API 33+) — **غير مُتحقَّق**، `DECISIONS/0009` |
 | [49790499545](https://github.com/Shahbour2000/rafiq-app/actions/runs/49790499545) (8677d4f، Update C) | repository checks **PASS** · build/unit/APK **PASS** · API 26 **FAIL** · API 34 **FAIL** — **تبديل اللغة نفسه نجح على الهدفين** (ar ثم en، وActivity جديدة بالإنجليزية) ثم فشل الاختبار بـ`NullPointerException: Cannot run onActivity since Activity has been destroyed already` (استخدام `ActivityScenario` الأول بعد إطلاق الثاني وإغلاقه)؛ عيب في الاختبار لا في التطبيق (`DECISIONS/0009` تحديث d) |
 | [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089) ([b505556](https://github.com/Shahbour2000/rafiq-app/commit/b5055561a8cc1616507e3351559415f1e5bf4331)، Update D) | repository checks **PASS** · build and unit tests **PASS** · language switch on API 26 **PASS** · language switch on API 34 **PASS**. على المهمتين: `1 test(s) executed, 0 failed, 0 skipped` — `LanguageSwitchInstrumentedTest#switchesToArabicWithRightToLeftLayoutAndBackToEnglish` (JUnit: `TEST-test(AVD) - 8.0.0.xml` و`TEST-test(AVD) - 14.xml`، أي Android 8.0.0 وAndroid 14؛ هدف `google_apis` وarch `x86_64`). قُرئ من سجلات المهام عبر `gh run view --log` بتاريخ 2026-12-18. artifacts `emulator-diagnostics-api-26/34` موجودة وغير منتهية **لكنها لم تُنزَّل في هذه الجلسة** (المضيف محظور) فلم تُقرأ سطور logcat `RafiqLangTest` ولا هويات الـActivity. |
+| [50327002822](https://github.com/Shahbour2000/rafiq-app/actions/runs/50327002822) (07bde59، دمج PR #1 و#2 من جلسة مراجعة أخرى) | **PASS** على المهام الخمس: repository checks · build and unit tests (يشمل lint الآن) · language switch على API 26 وAPI 34 وAPI 35. Gradle 9.9.4. قُرئت حالات المهام عبر `gh run view` بتاريخ 2026-12-18 مساءً؛ **لم أفحص سجلات الاختبارات التفصيلية لهذا التشغيل** (فحصتها للتشغيل 50296528089 فقط). |
 
 Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` على الخيط الرئيسي، وscenario واحد مع `recreate()`) **شُغِّل وأثبت** النتيجة أعلاه. الدليل لا يتعدى ما اختبره الاختبار (انظر الصف 4 والمعايير والقسم «تدقيق Update D» في `DECISIONS/0009`).
 
@@ -22,7 +23,7 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 | 1 | المستودع والمدخلات والقرارات و`README.md` | WRITTEN | 0004–0008 |
 | 2 | هيكل Gradle والوحدات وكتالوج الإصدارات | `check_modules` PASS؛ البناء وunit tests **PASS** في run 49781269153 | |
 | 3 | CI | **PASS** على HEAD b505556 (run 50296528089: أربع مهام خضراء)؛ تشخيصات المحاكي وartifacts دائمة. «التحقق من الاعتماديات» جزء من الخطوة 3 وما زال **معلّقًا** (صف `deps-verification` أدناه) | تشغيل واحد أخضر؛ لا تاريخ استقرار بعد |
-| 4 | الترجمة وتبديل اللغة | `check_strings` PASS؛ الاختبار الآلي **PASS على API 26 (Android 8.0.0) وAPI 34 (Android 14)** في run 50296528089: لغة النظام ← ar (RTL، «رفيق») ← en (LTR، «Rafiq») ← Activity جديدة بعد `recreate()` بالإنجليزية ← ar. **غير مغطّى آليًا:** النقر على خيارات `ShellScreen` (الاختبار يستدعي `LanguageSwitcher.apply` مباشرة)، «لغة النظام» وتغيّر لغة الجهاز (S4/S7)، البقاء بعد قتل العملية/إعادة التشغيل (S5/S6). لا دليل بعد على جهاز فعلي | S5 على Honor X7b (Android 14) NOT RUN |
+| 4 | الترجمة وتبديل اللغة | `check_strings` PASS؛ الاختبار الآلي **PASS على API 26 (Android 8.0.0) وAPI 34 (Android 14)** في run 50296528089: لغة النظام ← ar (RTL، «رفيق») ← en (LTR، «Rafiq») ← Activity جديدة بعد `recreate()` بالإنجليزية ← ar. **غير مغطّى آليًا على main الحالي:** النقر على خيارات `ShellScreen`، البقاء بعد قتل العملية (S5/S6)، تغيّر لغة الجهاز (S7). **كُتبت اختبارات تغطي الأوليين** (`LanguageSelectionUiTest`، `LanguagePersistenceInstrumentedTest` + خطوة في `tools/ci_emulator_test.sh`) في فرع التسليم 2026-12-18 (و): **لم تُترجَم ولم تُشغَّل** — CI أول مترجم لها (انظر `DECISIONS/0009` تحديث f). لا دليل بعد على جهاز فعلي | S5 على Honor X7b (Android 14) NOT RUN |
 | 5 | رموز التصميم والسمة | WRITTEN؛ `check_contrast` PASS | secondary المؤقت #826633 (4.91) |
 | 6 | شاشة عيّنة الخطوط (B3) | WRITTEN بخطوط النظام؛ التضمين **BLOCKED** بتأكيد الرخص: أُضيف workflow يدوي `fonts-fetch` (تنزيل من google/fonts عند commit مثبّت + SHA-256 + نص OFL) لم يُشغَّل بعد | المالك يحكم على الهاتف |
 | 7 | نماذج Today/Tasbeeh/Library/Settings (RTL/LTR) | **WRITTEN، بانتظار موافقة المالك (A-0.3)** | `docs/mockups/out/*.png` (8 صور) و`generate.py` |
@@ -52,10 +53,9 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 ## تعديل ترتيب التنفيذ (موثَّق)
 أُضيفت **بوابة حلّ المكوّنات** قبل البناء (تشخيص + `gradle help`)، وقُدِّمت العقود والنماذج على تضمين الخطوط/تحقق الاعتماديات لأن الأخيرين يتطلبان شبكة وبناءً أخضر. السبب: فشل CI لا يمنع العمل الذي لا يحتاج Gradle.
 
-## المهمة التالية (محدَّثة 2026-12-18)
-التفصيل والخطوات الدقيقة وما يُعاد لي كدليل: `docs/PHASE0_OWNER_ACTIONS.md`.
-1. المالك: يطبّق ZIP هذا التسليم، ويحذف مسارات `docs/DELETION_LIST.md` (22 + اثنان مقترحان في §C).
-2. المالك: يشغّل `fonts-fetch` ثم `deps-verification` من تبويب Actions ويرسل المخرجات؛ أراجع الرخص والفرق، ولا تُضمَّن خطوط ولا يُلتزَم `verification-metadata.xml` قبل موافقتك/مراجعتي.
-3. المالك: A-0.3 (8 صور)، T-0.3، A-0.1، ومصفوفة S1–S7 على Honor X7b وعلى Android 8.
-4. اختياري موصى به: إعادة تشغيل CI عدة مرات (Re-run) لقياس استقرار اختبار اللغة قبل الاعتماد عليه كبوابة.
+## المهمة التالية (محدَّثة 2026-12-18 مساءً، الأساس 07bde59)
+التفصيل: `docs/PHASE0_OWNER_ACTIONS.md` و`docs/MANUAL_LANGUAGE_VERIFICATION.md`.
+1. المالك: يطبّق ZIP التسليم (و) **ولا يضع ملف `.patch` ولا ملفات SHA256 في `docs/`** (حدث ذلك في تسليم (هـ): انظر `DELETION_LIST.md` §C)، ويدفع إلى فرع ويقرأ نتيجة CI: أول ترجمة فعلية لاختبارات UI والبقاء، وللاعتماد `ui-test-junit4`.
+2. إن فشل الترجمة أو أي اختبار جديد: أرسل السجل؛ لا يُعطَّل الاختبار لتمرير CI.
+3. المالك: `fonts-fetch`، `deps-verification`، A-0.3، T-0.3، A-0.1، مصفوفة S1–S7 (الدليل الجديد).
 **Phase 0 غير مكتمل.**

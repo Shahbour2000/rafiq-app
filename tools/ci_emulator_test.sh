@@ -4,6 +4,9 @@
 # Usage: ci_emulator_test.sh <logfile>      (the logfile is also kept for annotation)
 LOG="$1"
 DIAG="${DIAG:-emulator-diagnostics}"
+# One place for the ids: if a debug applicationIdSuffix is ever added (open decision), change APP_ID only.
+APP_ID="${APP_ID:-com.rafiq.app}"
+PERSIST_CLASS="com.rafiq.app.LanguagePersistenceInstrumentedTest"
 mkdir -p "$DIAG"
 {
   adb wait-for-device
@@ -17,13 +20,17 @@ mkdir -p "$DIAG"
 cat "$DIAG/adb-state-before.txt"
 adb logcat -c
 
-gradle --no-daemon --console=plain --stacktrace :app:connectedDebugAndroidTest > "$LOG" 2>&1
+# The persistence class needs adb force-stop between two runs, so it is run below, not by Gradle (which also
+# uninstalls the app afterwards). Its tests additionally skip themselves unless given -e persistencePhase.
+gradle --no-daemon --console=plain --stacktrace \
+  -Pandroid.testInstrumentationRunnerArguments.notClass="$PERSIST_CLASS" \
+  :app:connectedDebugAndroidTest > "$LOG" 2>&1
 STATUS=$?
 
 {
   echo "gradle exit status: $STATUS"
   echo "== adb devices =="; adb devices -l
-  echo "== app locales (system) =="; adb shell cmd locale get-app-locales com.rafiq.app 2>&1
+  echo "== app locales (system) =="; adb shell cmd locale get-app-locales "$APP_ID" 2>&1
   echo "== system locale =="; adb shell getprop persist.sys.locale
 } > "$DIAG/adb-state-after.txt" 2>&1
 adb logcat -d -v threadtime > "$DIAG/logcat.txt" 2>&1
@@ -33,4 +40,63 @@ cp "$LOG" "$DIAG/gradle.log"
 python3 tools/ci_junit_summary.py app/build/outputs/androidTest-results --title "Instrumented tests (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))" > "$DIAG/junit-summary.md" 2>&1
 cat "$DIAG/junit-summary.md"
 tail -n 40 "$LOG"
-exit $STATUS
+
+# ---- Language persistence across PROCESS DEATH (acceptance A-0.2, S5 on an emulator) -------------------------
+# Phase 1 taps Arabic in the UI on a clean install; the process is force-stopped; phase 2 starts a NEW process and
+# must already be Arabic without any tap. A phase counts only if instrumentation reports OK AND its marker line
+# is in logcat, so a skipped phase cannot pass. Not a physical-device result and not the device-reboot case (S6).
+PSUM="$DIAG/persistence-summary.md"
+APP_APK=$(find app/build/outputs/apk/debug -name '*.apk' 2>/dev/null | head -n 1)
+TEST_APK=$(find app/build/outputs/apk/androidTest/debug -name '*.apk' 2>/dev/null | head -n 1)
+PSTATUS=0
+{
+  echo "### Language persistence across process death (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"
+  echo
+} > "$PSUM"
+
+run_phase() { # $1 phase number, $2 test method, $3 marker expected in logcat
+  adb logcat -c
+  adb shell am instrument -w -e class "$PERSIST_CLASS#$2" -e persistencePhase "$1" \
+    "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > "$DIAG/persistence-phase$1.txt" 2>&1
+  adb logcat -d -v threadtime > "$DIAG/persistence-phase$1-logcat.txt" 2>&1
+  cat "$DIAG/persistence-phase$1.txt"
+  grep -q '^OK (' "$DIAG/persistence-phase$1.txt" && grep -q "$3" "$DIAG/persistence-phase$1-logcat.txt"
+}
+
+if [ -z "$APP_APK" ] || [ -z "$TEST_APK" ]; then
+  echo "FAIL: debug or androidTest APK not found; persistence not run" | tee -a "$PSUM"
+  PSTATUS=1
+else
+  adb uninstall "$APP_ID" > /dev/null 2>&1
+  adb uninstall "$APP_ID.test" > /dev/null 2>&1
+  if adb install -t "$APP_APK" > "$DIAG/persistence-install.txt" 2>&1 && adb install -t "$TEST_APK" >> "$DIAG/persistence-install.txt" 2>&1; then
+    if run_phase 1 phase1SelectArabicThroughUi PHASE1_DONE; then
+      echo "- phase 1 (tap Arabic in the UI): PASS" >> "$PSUM"
+      {
+        echo "== before force-stop =="; adb shell pidof "$APP_ID" 2>&1
+        adb shell am force-stop "$APP_ID" 2>&1
+        echo "== after force-stop (empty means the process is gone) =="; adb shell pidof "$APP_ID" 2>&1
+        echo "== system app locales =="; adb shell cmd locale get-app-locales "$APP_ID" 2>&1
+      } > "$DIAG/persistence-kill.txt" 2>&1
+      cat "$DIAG/persistence-kill.txt"
+      if run_phase 2 phase2ArabicSurvivesProcessDeath PHASE2_OK; then
+        echo "- phase 2 (new process, no tap, must be Arabic/RTL with Arabic selected): PASS" >> "$PSUM"
+      else
+        echo "- phase 2 (new process): **FAIL**, see persistence-phase2.txt and persistence-phase2-logcat.txt" >> "$PSUM"
+        PSTATUS=1
+      fi
+    else
+      echo "- phase 1 (tap Arabic in the UI): **FAIL**, see persistence-phase1.txt and persistence-phase1-logcat.txt" >> "$PSUM"
+      PSTATUS=1
+    fi
+  else
+    echo "- install failed, see persistence-install.txt" >> "$PSUM"
+    PSTATUS=1
+  fi
+  adb uninstall "$APP_ID" > /dev/null 2>&1
+  adb uninstall "$APP_ID.test" > /dev/null 2>&1
+fi
+cat "$PSUM"
+
+[ "$STATUS" -ne 0 ] && exit "$STATUS"
+exit "$PSTATUS"

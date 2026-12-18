@@ -55,4 +55,11 @@ Commit b505556 added two more delivery checksum files to `docs/`. They are the s
 ```powershell
 git rm docs/Rafiq-phase0-update-d-2026-12-16.files.sha256 docs/Rafiq-phase0-update-d-2026-12-16.zip.sha256
 ```
+| 25 | `docs/Rafiq-phase0-verify-update-d-2026-12-18.patch` | the delivery patch of 2026-12-18 (e), committed by mistake; the content is already in the tree |
+| 26 | `docs/SHA256SUMS (1).txt` | checksums of that delivery, committed by mistake |
+
+Rows 25-26 appeared on `main` after delivery (e) (commit 29be072). Rule going forward: the patch and the checksum file are for checking the ZIP and are **not** repository content.
+```powershell
+git rm "docs/Rafiq-phase0-verify-update-d-2026-12-18.patch" "docs/SHA256SUMS (1).txt"
+```
 Going forward keep checksum files next to the ZIP, outside the repository.

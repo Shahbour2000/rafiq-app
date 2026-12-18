@@ -111,3 +111,28 @@ Coverage gaps and risks (documented, not fixed - fixing needs scope or dependenc
 
 ### Status
 Automated part of A-0.2: **verified on Android 8.0.0 and Android 14 emulators (run 50296528089)**. A-0.2 as a whole: **NOT MET** until the manual matrix (S1-S7, including S5/S6) is recorded on the Honor X7b and on an Android 8 emulator.
+
+## Update 2026-12-18 (f): closing gaps G1, G2, G3 in code (WRITTEN, NOT COMPILED, NOT RUN)
+
+Base: `main` 07bde59 (after PR #1 and #2 by another session; CI run 50327002822 green on API 26, 34, 35 + lint). `ShellScreen` is now state-hoisted (`selected`, `onSelectLanguage`) and `MainActivity.Root` passes `LanguageSwitcher.current()` (read on every composition) and `LanguageSwitcher::apply`. That removes the old `remember { }` stale-selection risk and is covered by the new test, which drives the real `MainActivity`.
+
+### Decision: how to test the user flow
+| Option | Verdict |
+| --- | --- |
+| Espresso | cannot see Compose nodes |
+| UiAutomator | new dependency, coordinates/text over accessibility, no Compose synchronisation |
+| `createComposeRule` on `ShellScreen` with a fake callback | tests only the mapping; needs `ui-test-manifest` in debug; does not test `MainActivity` wiring, recreation or the real locale |
+| **`createAndroidComposeRule<MainActivity>()` + `ui-test-junit4`** | **chosen**: real activity, real `LanguageSwitcher`, real recreation; one androidTest-only dependency whose version is fixed by the Compose BOM already in use (no new version pin) |
+Maintenance/compatibility of `ui-test-junit4` was **not checked against release notes** (no network to them); it ships in the same BOM as the Compose libraries the app already uses. The dependency must be in place before `deps-verification` is run (the metadata must include it).
+
+### What was added
+1. `LanguageSelectionUiTest`: from a clean system state taps Arabic, English, Arabic, then "System default" (in Arabic). After each tap it waits for the localized title, asserts the tapped option is selected, and asserts the resumed activity's resource language, app label, configuration direction, **window decor-view direction** (G3) and the stored override ("" for system, the tag otherwise). A wrong mapping fails on the title wait; a stale selection fails on `assertIsSelected`. The reset rule runs *before* the activity launches (a reset with a live activity would recreate it mid-test).
+2. `LanguagePersistenceInstrumentedTest` + a new block in `tools/ci_emulator_test.sh` (G2): clean `adb install`; phase 1 taps Arabic in the UI; `adb shell am force-stop`; the script records `pidof` before/after; phase 2 is a NEW instrumentation process that must be Arabic/RTL with Arabic selected without any tap. Each phase counts only if instrumentation printed `OK (` **and** its logcat marker (`PHASE1_DONE`/`PHASE2_OK`) exists, so a skipped phase cannot pass. The Gradle run excludes the class (`notClass`), and the tests also skip themselves without `-e persistencePhase`. Control flow of the script was dry-run with stub `adb`/`gradle` (pass, skipped-phase, Gradle-failure scenarios); it has **not** run against an emulator.
+3. `LanguageTestSupport`: shared main-thread-safe observation helpers. The verified `LanguageSwitchInstrumentedTest` was deliberately left untouched (duplication of ~30 lines is cheaper than risking the one test with green evidence).
+
+### Known limits and assumptions (not hidden)
+- Nothing here was compiled. Likeliest failure classes: a Compose-test API/BOM mismatch, `waitUntil` behaviour while the activity is recreated, an assertion on `decorView.layoutDirection`. Treat the first CI run as the compile and the shakedown; fix the test or the code per the log, never by weakening an assertion.
+- The persistence flush uses a bounded 3 s wait because AppCompat (API 26-32) exposes no flush; if phase 2 fails only on API 26, check this first (it would also mean a user killing the app within 3 s of tapping can lose the choice).
+- Assumes English system language on the emulators (asserted with a message).
+- These are emulator results. They do not replace the manual S5/S6/S7 on the Honor X7b, nor S6 (reboot) anywhere. See `docs/MANUAL_LANGUAGE_VERIFICATION.md`.
+- API 35 is now in the matrix; `enableEdgeToEdge()` does not change what these tests assert, but that is untested until CI runs.

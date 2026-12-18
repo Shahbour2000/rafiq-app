@@ -26,6 +26,31 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-18 (و): اختبارات تبديل اللغة عبر الواجهة والبقاء بعد قتل العملية + دليل التحقق اليدوي
+
+- **الأساس:** `main` عند `07bde5970508a0354757a2723beb07651d332fc4` (دمج PR #1 و#2 من جلسة أخرى بعد التسليم هـ). CI على هذا الأساس أخضر: run [50327002822](https://github.com/Shahbour2000/rafiq-app/actions/runs/50327002822) (خمس مهام بينها API 35 وlint). الدفع إلى GitHub مرفوض في هذه الجلسة؛ التسليم ZIP.
+- **ملاحظة تطبيق:** في تسليم (هـ) وُضع ملف `.patch` وملف `SHA256SUMS (1).txt` داخل `docs/` وصارا في المستودع. **لا تضع هذين في المستودع هذه المرة**؛ هما للتحقق من الـZIP فقط. أُضيفا إلى `DELETION_LIST.md` §C (25 و26).
+- **كود جديد (لم يُترجَم ولم يُشغَّل؛ CI هو أول مترجم):** `LanguageSelectionUiTest` (ينقر خيارات الواجهة الفعلية ويتحقق من اللغة والاتجاه واتجاه النافذة والتحديد)، `LanguagePersistenceInstrumentedTest` (طوران مع `force-stop` بينهما)، `LanguageTestSupport`، تعديل `tools/ci_emulator_test.sh` (يستثني الصنف من Gradle ويشغّل الطورين بـadb، ويفشل إن غاب المؤشر) وخطوة في `ci.yml` تضيف الملخص. تبعية جديدة واحدة بإصدار تحدده الـBOM: `ui-test-junit4` (androidTest فقط).
+- **لماذا بلا سؤال لك:** الفجوتان G1 وG2 في `DECISIONS/0009` فجوتان في الدليل على متطلب موجود (A-0.2)، والتبعية أصغر خيار موثوق (جدول البدائل في 0009 تحديث f).
+- **لم يتغير:** كود الإنتاج، الخطة v0.3.10. لم يبدأ Phase 1.
+- **تنبيه ترتيب:** شغّل `deps-verification` **بعد** دمج هذا التسليم (وبعد أن يكون CI أخضر)، كي يشمل `ui-test-junit4`.
+- **دليل يدوي جديد:** `docs/MANUAL_LANGUAGE_VERIFICATION.md` + `tools/manual/language_evidence.sh` (لم يُشغَّل على جهاز).
+
+#### جديدة (NEW)
+- `app/src/androidTest/java/com/rafiq/app/LanguageSelectionUiTest.kt`
+- `app/src/androidTest/java/com/rafiq/app/LanguagePersistenceInstrumentedTest.kt`
+- `app/src/androidTest/java/com/rafiq/app/LanguageTestSupport.kt`
+- `docs/MANUAL_LANGUAGE_VERIFICATION.md`
+- `tools/manual/language_evidence.sh`
+- `docs/DELIVERY_MANIFEST_2026-12-18_f.md`
+
+#### معدّلة (UPDATED)
+- `app/build.gradle.kts`، `gradle/libs.versions.toml` (تبعية الاختبار)
+- `tools/ci_emulator_test.sh`، `.github/workflows/ci.yml` (سطر ملخص)
+- `docs/DECISIONS/0009-api34-language-switch-test-failure.md` (تحديث f)، `docs/PHASE0_PROGRESS.md`، `docs/COMPLETION_REPORT.md`، `docs/DELETION_LIST.md` (§C)، `docs/PHASE0_OWNER_ACTIONS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`
+
+---
+
 ### التسليم 2026-12-18 (هـ): التحقق المستقل من Update D وتحديث سجلات Phase 0 (توثيق فقط)
 
 - **الأساس:** `main` عند `b5055561a8cc1616507e3351559415f1e5bf4331` (تحقّقت من المستودع الحي ومن مطابقة اللقطة المرفوعة له بايتًا ببايت). الدفع إلى GitHub مرفوض في هذه الجلسة؛ التسليم ZIP + patch.

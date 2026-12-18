@@ -1,0 +1,2 @@
+5f783e28178824e1bffc16e7b9901f16b81f34b8af8174e6b9026c965a4722f7  Rafiq-phase0-ui-language-tests-2026-12-18.zip
+9eff05f01acdc43219ef1def9b8c263e033f2e60865c1bd8a8c0e2fa43e32237  DO-NOT-COMMIT-ui-language-tests.patch
