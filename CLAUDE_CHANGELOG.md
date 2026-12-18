@@ -99,11 +99,13 @@ Nothing builds `release` in CI yet, so the first real compile of this block is t
 ### 5. CI could not see lint, and one step's condition never worked
 
 - `.github/workflows/ci.yml`: `:app:lintDebug` now runs in the `build` job, right after
-  `assembleDebug testDebugUnitTest`, reusing the SDK and the Gradle cache that job already set up. It appends
-  the first 80 lines of `app/build/reports/lint-results-debug.txt` to the step summary. This is what catches
-  MissingTranslation, RtlHardcoded, NewApi and SetTextI18n.
-- `app/build.gradle.kts`: `lint { textReport = true }`. AGP writes only the HTML and SARIF reports by default,
-  so the text report the summary step reads did not exist until this was set.
+  `assembleDebug testDebugUnitTest`, reusing the SDK and the Gradle cache that job already set up. It fails the
+  job, which is what catches MissingTranslation, RtlHardcoded, NewApi and SetTextI18n. AGP writes its reports to
+  `app/build/reports/lint-results-debug.html` and `.sarif`; on a failure the existing "Annotate failure" step
+  already turns the messages in `build.log` into annotations, so there is no separate summary step.
+- Lint resolves the unit-test classpath a second time, so a Maven Central rate limit (HTTP 429) can fail this
+  step on an otherwise clean branch. It happened once on 2026-12-18 and a re-run cleared it: re-run the job
+  before looking for a code problem.
 - `.github/workflows/ci.yml`: the last emulator step used `${{ job.status }}` inside `run:`, where that context
   is not populated, so the condition was always true and the annotation step always ran. Split into a
   `Test summary` step (`if: always()`) and an `Annotate instrumented test failure` step (`if: failure()`).

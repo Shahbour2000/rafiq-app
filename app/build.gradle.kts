@@ -44,11 +44,6 @@ android {
         compose = true
     }
 
-    lint {
-        // AGP writes the HTML and SARIF reports only; the CI step summary reads the text one.
-        textReport = true
-    }
-
     androidResources {
         // locales_config is generated from the resource folders; no hand-written file (0005 R11).
         generateLocaleConfig = true

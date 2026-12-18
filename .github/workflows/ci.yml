@@ -112,14 +112,6 @@ jobs:
           set -o pipefail
           gradle --no-daemon --console=plain --stacktrace :app:lintDebug 2>&1 | tee -a build.log
 
-      - name: Lint report to step summary
-        if: always()
-        run: |
-          report=app/build/reports/lint-results-debug.txt
-          if [ -f "$report" ]; then
-            { echo '### Android lint'; echo '```'; head -80 "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       - name: Inspect generated LocaleConfig and APK locales (evidence, 0009)
         if: always()
         run: |
