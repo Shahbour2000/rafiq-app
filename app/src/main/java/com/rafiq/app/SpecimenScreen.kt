@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -21,12 +22,38 @@ import androidx.compose.ui.unit.sp
 import com.rafiq.app.core.designsystem.RafiqFonts
 import com.rafiq.app.core.designsystem.RafiqSpacing
 
+// Built once at class load. A TextStyle created inside the composition is allocated again on every recomposition,
+// and this screen has eleven of them.
+private val ArabicDhikrStyle = TextStyle(
+    fontFamily = RafiqFonts.dhikrArabic,
+    fontSize = 28.sp,
+    lineHeight = 52.sp,
+    textDirection = TextDirection.Rtl,
+)
+
+private val ArabicInterfaceStyle = TextStyle(
+    fontFamily = RafiqFonts.interfaceArabic,
+    fontSize = 18.sp,
+    lineHeight = 30.sp,
+    textDirection = TextDirection.Rtl,
+)
+
+private val ArabicSizeStyles: List<TextStyle> = listOf(14, 18, 22, 28, 36).map { size ->
+    TextStyle(
+        fontFamily = RafiqFonts.dhikrArabic,
+        fontSize = size.sp,
+        lineHeight = (size * 1.8f).sp,
+        textDirection = TextDirection.Rtl,
+    )
+}
+
 /** Font specimen (plan 30.4 step 6, decision B3): the owner judges Arabic rendering on a real phone. */
 @Composable
 fun SpecimenScreen(onBack: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
+                .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(RafiqSpacing.gutter),
             verticalArrangement = Arrangement.spacedBy(RafiqSpacing.medium),
@@ -41,16 +68,13 @@ fun SpecimenScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            val arabicDhikr = TextStyle(fontFamily = RafiqFonts.dhikrArabic, fontSize = 28.sp, lineHeight = 52.sp, textDirection = TextDirection.Rtl)
-            val arabicInterface = TextStyle(fontFamily = RafiqFonts.interfaceArabic, fontSize = 18.sp, lineHeight = 30.sp, textDirection = TextDirection.Rtl)
-
             Section(stringResource(R.string.specimen_section_arabic_plain)) {
-                Text(stringResource(R.string.sample_arabic_plain), style = arabicDhikr, modifier = Modifier.fillMaxWidth())
-                Text(stringResource(R.string.sample_arabic_plain), style = arabicInterface, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.sample_arabic_plain), style = ArabicDhikrStyle, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.sample_arabic_plain), style = ArabicInterfaceStyle, modifier = Modifier.fillMaxWidth())
             }
             Section(stringResource(R.string.specimen_section_arabic_diacritics)) {
-                Text(stringResource(R.string.sample_arabic_diacritics), style = arabicDhikr, modifier = Modifier.fillMaxWidth())
-                Text(stringResource(R.string.sample_arabic_diacritics), style = arabicInterface, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.sample_arabic_diacritics), style = ArabicDhikrStyle, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.sample_arabic_diacritics), style = ArabicInterfaceStyle, modifier = Modifier.fillMaxWidth())
             }
             Section(stringResource(R.string.specimen_section_mixed)) {
                 Text(stringResource(R.string.sample_mixed), style = MaterialTheme.typography.bodyLarge)
@@ -62,10 +86,10 @@ fun SpecimenScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.sample_latin), style = MaterialTheme.typography.bodyLarge)
             }
             Section(stringResource(R.string.specimen_section_sizes)) {
-                for (size in listOf(14, 18, 22, 28, 36)) {
+                for (style in ArabicSizeStyles) {
                     Text(
                         text = stringResource(R.string.sample_arabic_diacritics),
-                        style = TextStyle(fontFamily = RafiqFonts.dhikrArabic, fontSize = size.sp, lineHeight = (size * 1.8f).sp, textDirection = TextDirection.Rtl),
+                        style = style,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
