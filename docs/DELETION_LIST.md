@@ -1,6 +1,6 @@
 # DELETION_LIST (canonical; manual deletion on GitHub; not part of any ZIP)
 
-Verified against GitHub `main` at `0c085b22fb18f85d9fe5004b0521bb2f4a6d56f2` (listing via API on 2026-12-16). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
+Verified against GitHub `main` at `8677d4fcbbd20347aed05804018cea3b2e696b13` (listing via API on 2026-12-16). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
 
 ## A. Temporary toolchain probe (12 paths, still present)
 | # | Path | Reason |
@@ -18,7 +18,7 @@ Verified against GitHub `main` at `0c085b22fb18f85d9fe5004b0521bb2f4a6d56f2` (li
 | 11 | `tools/toolchain-probe/app/src/main/java/probe/toolchain/ProbeActivity.kt` | probe project |
 | 12 | `tools/toolchain-probe/app/src/test/java/probe/toolchain/ProbeTest.kt` | probe project |
 
-## B. Redundant or stale documents in `docs/` (present on `main`, created by copying delivery side files into the repository)
+## B. Redundant or stale documents in `docs/` (present on `main`: copies of delivery side files; keep the checksum files outside the repository)
 | # | Path | Reason |
 | --- | --- | --- |
 | 13 | `docs/COMPLETION_REPORT (1).md` | duplicate of the stale 2026-12-16 (b) report (says HEAD 4045407, API 34 unknown); the canonical report is `docs/COMPLETION_REPORT.md` |
@@ -27,6 +27,10 @@ Verified against GitHub `main` at `0c085b22fb18f85d9fe5004b0521bb2f4a6d56f2` (li
 | 16 | `docs/Rafiq-phase0-update-2026-12-16.zip.sha256` | same |
 | 17 | `docs/Rafiq-phase0-update-b-2026-12-16.files.sha256` | same |
 | 18 | `docs/Rafiq-phase0-update-b-2026-12-16.zip.sha256` | same |
+| 19 | `docs/COMPLETION_REPORT (2).md` | duplicate of an older report; canonical is `docs/COMPLETION_REPORT.md` |
+| 20 | `docs/DELETION_LIST (2).md` | duplicate of an older list; canonical is `docs/DELETION_LIST.md` |
+| 21 | `docs/Rafiq-phase0-update-c-2026-12-16.files.sha256` | checksum of an earlier ZIP that is not in the repository |
+| 22 | `docs/Rafiq-phase0-update-c-2026-12-16.zip.sha256` | same |
 
 Checksum files belong next to the ZIP, not in the repository. `docs/DELIVERY_MANIFEST_*.md` stay (historical evidence).
 
@@ -36,5 +40,7 @@ git rm .github/workflows/toolchain-probe.yml
 git rm "docs/COMPLETION_REPORT (1).md" "docs/DELETION_LIST (1).md"
 git rm docs/Rafiq-phase0-update-2026-12-16.files.sha256 docs/Rafiq-phase0-update-2026-12-16.zip.sha256
 git rm docs/Rafiq-phase0-update-b-2026-12-16.files.sha256 docs/Rafiq-phase0-update-b-2026-12-16.zip.sha256
+git rm "docs/COMPLETION_REPORT (2).md" "docs/DELETION_LIST (2).md"
+git rm docs/Rafiq-phase0-update-c-2026-12-16.files.sha256 docs/Rafiq-phase0-update-c-2026-12-16.zip.sha256
 ```
 No workflow or document depends on any of these files.

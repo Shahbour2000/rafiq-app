@@ -26,6 +26,27 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-16 (د): إصلاح دورة حياة اختبار تبديل اللغة (run 49790499545)
+
+- **الأساس:** `main` عند `8677d4fcbbd20347aed05804018cea3b2e696b13` (تحقّقت). لم أكتب على GitHub (403)؛ ZIP.
+- **ما أثبته run 49790499545:** تبديل اللغة نفسه يعمل على API 26 و34 (ar ثم en، وActivity جديدة بالإنجليزية، وAppCompat والنظام متطابقان على 34). الفشل الحالي في الاختبار: `Cannot run onActivity since Activity has been destroyed already` بعد استخدام `ActivityScenario` الأول بعد إطلاق الثاني وإغلاقه. لا تغيير في كود الإنتاج؛ لا مشكلة `en`/`en-US`.
+- **الإصلاح:** اختبار يعتمد `ActivityLifecycleMonitorRegistry` (RESUMED، خيط رئيسي)، لقطات ثابتة، scenario واحد مع `recreate()`، إثبات اختلاف هوية الـActivity الجديدة، والرجوع إلى العربية، وتنظيف لا يمس scenario.
+- **الحالة:** كُتب ولم يُترجَم ولم يُشغَّل في CI. A-0.2 غير مُحقَّق. Phase 0 غير مكتمل.
+- **حذف يدوي معلّق:** probe (12) + مستندات مكررة داخل `docs/` — 22 مسارًا في `docs/DELETION_LIST.md` وفي ملف الحذف المسلَّم.
+
+#### جديدة (NEW) — 1
+- `docs/DELIVERY_MANIFEST_2026-12-16_d.md` — قائمة تسليم هذا الـZIP
+
+#### معدّلة (UPDATED) — 6
+- `app/src/androidTest/java/com/rafiq/app/LanguageSwitchInstrumentedTest.kt` — إعادة كتابة لدورة حياة آمنة: سجل دورة الحياة على الخيط الرئيسي، لقطات ثابتة، scenario واحد + recreate، إثبات هوية الـActivity الجديدة، رجوع للعربية
+- `docs/CHANGES.md` — قسم هذا التسليم
+- `docs/COMPLETION_REPORT.md` — التقرير القانوني (تاريخ Updates a–d)
+- `docs/DECISIONS/0009-api34-language-switch-test-failure.md` — تحديث d: ما أثبته Update C، سبب Activity المدمّرة، الإصلاح
+- `docs/DELETION_LIST.md` — قائمة الحذف القانونية (22 مسارًا)
+- `docs/PHASE0_PROGRESS.md` — صف run 49790499545 وتحديث الحالة
+
+---
+
 ### التسليم 2026-12-16 (ج): إعادة كتابة اختبار تبديل اللغة بعد فشل API 34 (run 49786279677)
 
 - **الأساس:** `main` عند `0c085b22fb18f85d9fe5004b0521bb2f4a6d56f2` (تحقّقت). لم أكتب على GitHub (403)؛ ZIP.

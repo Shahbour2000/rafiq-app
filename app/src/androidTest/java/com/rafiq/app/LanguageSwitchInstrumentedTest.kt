@@ -17,6 +17,7 @@ import androidx.test.runner.lifecycle.Stage
 import com.rafiq.app.core.domain.LanguageChoice
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,13 +26,18 @@ import org.junit.runner.RunWith
  * Acceptance A-0.2 (plan 28): the runtime language switch works. Run on API 26 (AppCompat in-process path) and on
  * API 34 (system LocaleManager path) by CI. Persistence across process death is NOT tested here (manual S5).
  *
- * The switch is made from a LIVE activity, as the real app does (the language radio in ShellScreen). On API 33+
- * AppCompatDelegate.setApplicationLocales finds the system LocaleManager through an active activity delegate and
- * silently does nothing when none exists (androidx AppCompatDelegate.getLocaleManagerForApplication returns null),
- * so a switch issued with no live activity is not a valid test of the product. See docs/DECISIONS/0009.
+ * Lifecycle rules (docs/DECISIONS/0009):
+ *  - The switch goes through the product code path `LanguageSwitcher.apply`, issued from the LIVE resumed activity
+ *    (on API 33+ AppCompat ignores the call when no activity is alive).
+ *  - A locale change recreates the activity, so no Activity or ActivityScenario handle is used as the source of
+ *    truth. The lifecycle registry (main thread only) is asked for the currently RESUMED MainActivity every time;
+ *    an Activity reference never leaves the main-thread block that read it, only an immutable [Snapshot] does.
+ *  - ONE ActivityScenario keeps the app alive and provides `recreate()` for the genuinely new instance. A second
+ *    scenario is not launched: in update C the original scenario's activity was destroyed by that
+ *    ("Cannot run onActivity since Activity has been destroyed already").
  *
- * Every step logs, under tag RafiqLangTest, the requested tag and the four independent views of the state:
- * AppCompat, system LocaleManager (API 33+), the activity's resource configuration, and the localized label.
+ * Every step logs under tag RafiqLangTest: requested tag, AppCompat, system LocaleManager (API 33+), the
+ * activity's resource locales, layout direction, app label and the activity identity.
  */
 @RunWith(AndroidJUnit4::class)
 class LanguageSwitchInstrumentedTest {
@@ -39,94 +45,139 @@ class LanguageSwitchInstrumentedTest {
     private companion object {
         const val TAG = "RafiqLangTest"
         const val POLL_MS = 50L
-        const val MAX_POLLS = 200 // 10 s upper bound for the system to recreate the activity
+        const val TIMEOUT_MS = 10_000L
     }
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
 
-    /** Values read from one activity instance. */
-    private data class Snapshot(val language: String, val locales: String, val direction: Int, val appName: String)
+    /** Immutable values read on the main thread from one resumed activity instance. */
+    private data class Snapshot(
+        val identity: Int,
+        val language: String,
+        val locales: String,
+        val direction: Int,
+        val appName: String,
+        val appCompat: String,
+        val system: String,
+    )
 
-    private fun snapshot(activity: Activity): Snapshot {
-        val c = activity.resources.configuration
-        return Snapshot(c.locales[0].language, c.locales.toLanguageTags(), c.layoutDirection, activity.getString(R.string.app_name))
+    /** Identities (System.identityHashCode) of every MainActivity instance observed so far. Main thread only. */
+    private val seenIdentities = linkedSetOf<Int>()
+
+    /** Runs [block] on the main thread and returns its result; failures are rethrown, never swallowed. */
+    private fun <T> onMain(block: () -> T): T {
+        var result: Result<T>? = null
+        instrumentation.runOnMainSync { result = runCatching(block) }
+        return result!!.getOrThrow()
     }
 
-    private fun systemLocales(): String =
+    private fun systemLocalesOnMain(): String =
         if (Build.VERSION.SDK_INT >= 33) {
-            val manager = instrumentation.targetContext.getSystemService(Context.LOCALE_SERVICE) as LocaleManager
-            manager.applicationLocales.toLanguageTags()
+            (instrumentation.targetContext.getSystemService(Context.LOCALE_SERVICE) as LocaleManager)
+                .applicationLocales.toLanguageTags()
         } else {
             "n/a(sdk<33)"
         }
 
-    private fun liveActivities(): String {
+    /** The one authoritative live-activity lookup. MAIN THREAD ONLY (registry requirement). Null if none resumed. */
+    private fun resumedMainActivityOnMain(): MainActivity? =
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            .filterIsInstance<MainActivity>()
+            .firstOrNull { it.packageName == instrumentation.targetContext.packageName }
+
+    private fun snapshotOnMain(activity: Activity): Snapshot {
+        val c = activity.resources.configuration
+        val identity = System.identityHashCode(activity)
+        seenIdentities.add(identity)
+        return Snapshot(
+            identity = identity,
+            language = c.locales[0].language,
+            locales = c.locales.toLanguageTags(),
+            direction = c.layoutDirection,
+            appName = activity.getString(R.string.app_name),
+            appCompat = AppCompatDelegate.getApplicationLocales().toLanguageTags(),
+            system = systemLocalesOnMain(),
+        )
+    }
+
+    private fun stagesOnMain(): String {
         val registry = ActivityLifecycleMonitorRegistry.getInstance()
         return listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)
             .joinToString(" ") { "${it.name}=${registry.getActivitiesInStage(it).size}" }
     }
 
-    private fun log(step: String, requested: String, activity: Activity?) {
-        val snap = activity?.let { snapshot(it) }
+    private fun log(step: String, requested: String, snap: Snapshot?, extra: String = "") {
         Log.i(
             TAG,
-            "$step: sdk=${Build.VERSION.SDK_INT} requested='$requested' " +
-                "appCompat='${AppCompatDelegate.getApplicationLocales().toLanguageTags()}' system='${systemLocales()}' " +
+            "$step: sdk=${Build.VERSION.SDK_INT} requested='$requested' appCompat='${snap?.appCompat}' system='${snap?.system}' " +
                 "resourceLocales='${snap?.locales}' layoutDirection=${snap?.direction} appName='${snap?.appName}' " +
-                "activities[${liveActivities()}]"
+                "identity=${snap?.identity} $extra"
         )
     }
 
-    /** Issues the switch from the live activity, like the UI does. */
-    private fun switchFromActivity(scenario: ActivityScenario<MainActivity>, choice: LanguageChoice) {
-        scenario.onActivity { activity ->
-            log("before switch", choice.tag, activity)
+    /** Issues the switch through the product code path, from the currently resumed live activity. */
+    private fun switchFromResumedActivity(choice: LanguageChoice) {
+        onMain {
+            val activity = resumedMainActivityOnMain()
+                ?: throw AssertionError("no resumed MainActivity to switch to '${choice.tag}' from (stages: ${stagesOnMain()})")
+            log("before switch", choice.tag, snapshotOnMain(activity), "stages[${stagesOnMain()}]")
             LanguageSwitcher.apply(choice)
         }
     }
 
     /**
-     * The system recreates the activity after the locale change, asynchronously. Waits for a condition (the live
-     * activity reports the expected language), bounded, logs polls/elapsed, and returns the snapshot of the
-     * recreated activity. Not a fixed sleep: it returns as soon as the condition holds.
+     * Polls (bounded, monotonic deadline, short interval) for a resumed MainActivity whose snapshot satisfies
+     * [accept]. Returns that fresh snapshot. If none appears before the deadline the test fails with the last
+     * observation; a stale snapshot is never returned as a result.
      */
-    private fun awaitActivityLanguage(scenario: ActivityScenario<MainActivity>, expectedLanguage: String): Snapshot {
+    private fun awaitResumed(step: String, requested: String, accept: (Snapshot) -> Boolean): Snapshot {
         val start = System.nanoTime()
+        val deadline = start + TIMEOUT_MS * 1_000_000
         var polls = 0
-        var last: Snapshot? = null
-        while (polls <= MAX_POLLS) {
-            try {
-                scenario.onActivity { last = snapshot(it) }
-            } catch (e: RuntimeException) {
-                // activity between instances while it is being recreated: retry
+        var lastSeen: Snapshot? = null
+        while (true) {
+            val current = onMain { resumedMainActivityOnMain()?.let { snapshotOnMain(it) } }
+            if (current != null) lastSeen = current
+            if (current != null && accept(current)) {
+                val elapsed = (System.nanoTime() - start) / 1_000_000
+                log("$step (polls=$polls elapsedMs=$elapsed)", requested, current, "stages[${onMain { stagesOnMain() }}]")
+                return current
             }
-            if (last?.language == expectedLanguage) break
+            if (System.nanoTime() >= deadline) break
             Thread.sleep(POLL_MS)
             polls++
         }
-        val elapsed = (System.nanoTime() - start) / 1_000_000
-        scenario.onActivity { log("after switch (polls=$polls elapsedMs=$elapsed)", expectedLanguage, it) }
-        return last ?: error("no activity snapshot after switching to $expectedLanguage (polls=$polls)")
+        throw AssertionError("$step: no resumed MainActivity matched within ${TIMEOUT_MS}ms (polls=$polls); last observed (not a result): $lastSeen")
     }
 
+    private fun awaitActivityLanguage(step: String, language: String): Snapshot =
+        awaitResumed(step, language) { it.language == language }
+
     private fun assertLanguageUi(step: String, snap: Snapshot, language: String, direction: Int, appName: String) {
-        val state = "$step: $snap system='${systemLocales()}' appCompat='${AppCompatDelegate.getApplicationLocales().toLanguageTags()}'"
+        val state = "$step: $snap"
         assertEquals("language [$state]", language, snap.language)
         assertEquals("layout direction [$state]", direction, snap.direction)
         assertEquals("app name [$state]", appName, snap.appName)
+        assertEquals("AppCompat locales [$state]", language, snap.appCompat.substringBefore('-'))
         if (Build.VERSION.SDK_INT >= 33) {
-            assertEquals("system LocaleManager [$state]", language, systemLocales().substringBefore('-'))
+            assertEquals("system LocaleManager [$state]", language, snap.system.substringBefore('-'))
         }
-        assertEquals("AppCompat locales [$state]", language, AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-'))
     }
 
     @Before
     fun startFromSystemLanguage() = resetToSystem()
 
     @After
-    fun cleanUp() = resetToSystem()
+    fun cleanUp() {
+        // A cleanup failure must not hide the test's own failure; it is logged loudly instead.
+        try {
+            resetToSystem()
+        } catch (t: Throwable) {
+            Log.e(TAG, "cleanup failed, locale state may leak into the next run", t)
+        }
+    }
 
-    /** Never depends on a live activity: the system service is used directly on 33+, the in-process store below. */
+    /** Uses no activity or scenario: the system service directly on 33+, the in-process store below that. */
     private fun resetToSystem() {
         if (Build.VERSION.SDK_INT >= 33) {
             val manager = instrumentation.targetContext.getSystemService(Context.LOCALE_SERVICE) as LocaleManager
@@ -134,34 +185,42 @@ class LanguageSwitchInstrumentedTest {
         }
         instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList()) }
         instrumentation.waitForIdleSync()
-        Log.i(TAG, "reset: system='${systemLocales()}' appCompat='${AppCompatDelegate.getApplicationLocales().toLanguageTags()}'")
+        Log.i(TAG, "reset: sdk=${Build.VERSION.SDK_INT} system='${onMain { systemLocalesOnMain() }}'")
     }
 
     @Test
     fun switchesToArabicWithRightToLeftLayoutAndBackToEnglish() {
+        // The scenario only starts and keeps the app alive (and later recreates the activity); it is never asked
+        // for an Activity, so a recreated or destroyed instance cannot break the test.
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            // Arabic
-            switchFromActivity(scenario, LanguageChoice.ARABIC)
-            val arabic = awaitActivityLanguage(scenario, "ar")
+            // 1-3. initial activity, identity recorded
+            val initial = awaitResumed("initial activity", "-") { true }
+
+            // 4-5. Arabic
+            switchFromResumedActivity(LanguageChoice.ARABIC)
+            val arabic = awaitActivityLanguage("after switch to ar", "ar")
             assertLanguageUi("arabic", arabic, "ar", View.LAYOUT_DIRECTION_RTL, "رفيق")
 
-            // English (the step that failed on API 34 before: switch issued with no live activity)
-            switchFromActivity(scenario, LanguageChoice.ENGLISH)
-            val english = awaitActivityLanguage(scenario, "en")
+            // 6-7. English from the currently resumed live activity
+            switchFromResumedActivity(LanguageChoice.ENGLISH)
+            val english = awaitActivityLanguage("after switch to en", "en")
             assertLanguageUi("english", english, "en", View.LAYOUT_DIRECTION_LTR, "Rafiq")
 
-            // A freshly launched activity, while the first is still alive, must also get English.
-            ActivityScenario.launch(MainActivity::class.java).use { fresh ->
-                fresh.onActivity { log("fresh activity", "en", it) }
-                var snap: Snapshot? = null
-                fresh.onActivity { snap = snapshot(it) }
-                assertLanguageUi("fresh english", snap!!, "en", View.LAYOUT_DIRECTION_LTR, "Rafiq")
+            // 8-10. genuinely new activity instance that must start in English/LTR
+            val seenBefore = onMain { seenIdentities.toSet() }
+            scenario.recreate()
+            val fresh = awaitResumed("fresh activity after recreate", "en") {
+                it.identity !in seenBefore && it.language == "en"
             }
+            assertFalse("fresh activity must be a new instance; seen=$seenBefore fresh=${fresh.identity}", fresh.identity in seenBefore)
+            assertLanguageUi("fresh english", fresh, "en", View.LAYOUT_DIRECTION_LTR, "Rafiq")
+            Log.i(TAG, "identities: initial=${initial.identity} arabic=${arabic.identity} english=${english.identity} fresh=${fresh.identity}")
 
-            // Back to Arabic: no stale state after a round trip.
-            switchFromActivity(scenario, LanguageChoice.ARABIC)
-            val arabicAgain = awaitActivityLanguage(scenario, "ar")
+            // 11-12. round trip back to Arabic from the currently resumed activity
+            switchFromResumedActivity(LanguageChoice.ARABIC)
+            val arabicAgain = awaitActivityLanguage("after switch back to ar", "ar")
             assertLanguageUi("arabic again", arabicAgain, "ar", View.LAYOUT_DIRECTION_RTL, "رفيق")
         }
+        // 13. @After resets the locale state without touching the closed scenario.
     }
 }

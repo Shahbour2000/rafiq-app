@@ -59,3 +59,25 @@ If API 34 still fails, the log lines show the exact state per step; hypothesis 2
 
 ### Status
 Fix: **written, not compiled, not run**. Verification requires a CI run in which API 26 and API 34 both pass and the JUnit summary lists the test. Until then A-0.2 stays NOT MET.
+
+## Update 2026-12-16 (d): run 49790499545 (commit 8677d4f, Update C) - the locale switch works; the new test failed on a destroyed activity
+
+### What Update C proved (log lines supplied by the owner, both targets)
+- **API 26 and API 34:** Arabic then English both switch correctly. API 34: AppCompat and the system `LocaleManager` agree (`ar` -> `en`); resources `en,en-US`, layout direction 0 (LTR), label `Rafiq`; a fresh activity also starts in English. So the original API 34 failure (system locale stuck on `ar`) is explained and gone: the old test issued the English switch with no live activity (0009 section b). Production code was not changed and no product bug is indicated. `en` vs `en-US` is **not** a problem.
+
+### New failure (both targets, same exception)
+`java.lang.NullPointerException: Cannot run onActivity since Activity has been destroyed already` (`ActivityScenario.onActivity`), after the fresh-activity step and before the final Arabic-again switch was logged.
+- **Cause (strongly supported by the logs, exact framework mechanism not read from source):** the test used the first `ActivityScenario` for the final switch (`switchFromActivity(scenario, ARABIC)`) after it had launched and closed a second `ActivityScenario` (`fresh.use { }`). The first scenario's activity had been destroyed by then, so `scenario.onActivity` threw. This is a test lifecycle defect, not an app defect. (`ActivityScenario.launch` of a second instance and its `close()` - the test cannot rely on the first scenario afterwards.)
+
+### Fix (test only; no dependency or product change)
+`LanguageSwitchInstrumentedTest` rewritten around lifecycle-safe access:
+- One authoritative lookup: `ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)`, called only on the main thread (`runOnMainSync`), filtered to `MainActivity` of the app's package. An Activity reference never leaves the main-thread block; only an immutable `Snapshot` (identity hash, language, locales, direction, label, AppCompat, system locale) is returned.
+- `switchFromResumedActivity(choice)` calls the product path `LanguageSwitcher.apply(choice)` from the resumed activity; no `ActivityScenario` handle is used for switching or snapshots.
+- `awaitResumed`: bounded polling, monotonic deadline, 50 ms interval, returns only a snapshot taken from a resumed activity that satisfies the condition; on timeout it throws with the last observation labelled "not a result". Exceptions are not swallowed (`runCatching` + `getOrThrow`; no broad catch-and-retry).
+- A single `ActivityScenario` only starts and keeps the app alive; the genuinely new instance comes from `scenario.recreate()` and the test asserts that its identity is not in the set of identities observed before (`seenIdentities`) and that it displays English/LTR. A second scenario is no longer launched.
+- Sequence: reset -> launch -> record initial identity -> Arabic (ar, RTL, `رفيق`, AppCompat, system on 33+) -> English (en, LTR, `Rafiq`, AppCompat, system) -> recreate and fresh-instance proof (English/LTR) -> Arabic again (all assertions) -> `@After` reset.
+- `@Before`/`@After` reset through `LocaleManager` (33+) and AppCompat with no activity or scenario; a failing cleanup is logged and does not mask the test failure.
+- Identity uses `System.identityHashCode`; a hash collision could only cause a false failure, never a false pass.
+
+### Status
+Written, **not compiled and not run** (no Android SDK here). Verification requires a CI run with both emulator jobs green and the JUnit summary listing the test; then record the `RafiqLangTest` lines (identities initial/arabic/english/fresh) here. A-0.2 stays NOT MET until then, and also needs the manual Honor X7b check.
