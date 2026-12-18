@@ -17,7 +17,7 @@ Arabic-first, offline-first Android companion for adhkar and duas: reminders, a 
 | `.github/workflows/ci.yml` | Build, tests and checks; no signing, no secrets |
 
 ## Toolchain (verified by CI, `docs/DECISIONS/0005` R18)
-JDK 17, Gradle 9.6.0, AGP 9.4.1 (built-in Kotlin), Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1, minSdk 26. Versions live only in `gradle/libs.versions.toml`.
+JDK 17, Gradle 9.9.4, AGP 9.4.1 (built-in Kotlin), Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1, minSdk 26. Versions live only in `gradle/libs.versions.toml`.
 
 ## Checks without Android (Python 3, PyYAML)
 ```

@@ -2,7 +2,7 @@
 # Every library has a recorded reason. Toolchain verified by CI run 49520140476 (R18).
 
 [versions]
-agp = "9.4.1"                 # Android Gradle Plugin; Gradle 9.6.0, JDK 17, Build-Tools 36.0.0 (R3, R18)
+agp = "9.4.1"                 # Android Gradle Plugin; Gradle 9.9.4, JDK 17, Build-Tools 36.0.0 (R3, R18)
 kotlin = "2.5.0"              # also the version of the Compose compiler plugin (built-in Kotlin in AGP 9)
 composeBom = "2026.12.00"     # one place that fixes all Compose library versions
 activityCompose = "1.10.1"
