@@ -107,6 +107,19 @@ jobs:
           set -o pipefail
           gradle --no-daemon --console=plain --stacktrace assembleDebug testDebugUnitTest 2>&1 | tee -a build.log
 
+      - name: Android lint
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain --stacktrace :app:lintDebug 2>&1 | tee -a build.log
+
+      - name: Lint report to step summary
+        if: always()
+        run: |
+          report=app/build/reports/lint-results-debug.txt
+          if [ -f "$report" ]; then
+            { echo '### Android lint'; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Inspect generated LocaleConfig and APK locales (evidence, 0009)
         if: always()
         run: |
@@ -148,8 +161,10 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      # 35 is the first version where edge-to-edge is mandatory, so it is the only API level where an insets
+      # regression is visible. The google_apis x86_64 image for 35 exists in Google's SDK repository.
       matrix:
-        api: [26, 34]
+        api: [26, 34, 35]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -190,11 +205,16 @@ jobs:
           arch: x86_64
           script: sh tools/ci_emulator_test.sh emulator.log
 
-      - name: Test summary and annotations
+      - name: Test summary
         if: always()
         run: |
           python3 tools/ci_junit_summary.py emulator-diagnostics/androidTest-results --title "Instrumented tests API ${{ matrix.api }}" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "${{ job.status }}" != "success" ] && [ -f emulator.log ]; then python3 tools/ci_annotate.py emulator.log "Instrumented test API ${{ matrix.api }}"; fi
+
+      # job.status is only populated in an if: expression, never inside run:, where it used to expand to nothing.
+      - name: Annotate instrumented test failure
+        if: failure()
+        run: |
+          if [ -f emulator.log ]; then python3 tools/ci_annotate.py emulator.log "Instrumented test API ${{ matrix.api }}"; fi
 
       - name: Upload emulator diagnostics (always)
         if: always()
