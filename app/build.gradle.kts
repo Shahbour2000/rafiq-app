@@ -27,6 +27,12 @@ android {
             // Pseudo-locales (en-XA, ar-XB) expose truncation and hard-coded text (plan section 5).
             isPseudoLocalesEnabled = true
         }
+        release {
+            // No workflow builds release yet, so the first real compile of this block is the owner's first
+            // release build. Keep rules live next to this file in app/proguard-rules.pro.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
 
     compileOptions {
