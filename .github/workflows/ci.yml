@@ -201,10 +201,7 @@ jobs:
         if: always()
         run: |
           python3 tools/ci_junit_summary.py emulator-diagnostics/androidTest-results --title "Instrumented tests API ${{ matrix.api }}" | tee -a "$GITHUB_STEP_SUMMARY"
-<<<<<<< HEAD
-=======
           if [ -f emulator-diagnostics/persistence-summary.md ]; then cat emulator-diagnostics/persistence-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
->>>>>>> dcc78bd (Rafiq phase0 ui language tests 2026 12 18)
 
       # job.status is only populated in an if: expression, never inside run:, where it used to expand to nothing.
       - name: Annotate instrumented test failure

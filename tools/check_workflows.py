@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """CI workflow policy check (0005 R6, R8). Needs PyYAML (preinstalled on GitHub's ubuntu runners).
-Fails on: an action not pinned to a 40-hex commit; no top-level `permissions`; a write permission at the top
+Fails on: committed merge-conflict markers or YAML that does not parse (GitHub then starts NO jobs and the run shows
+as a 0-second failure named after the file path, see CLAUDE_CHANGELOG 2026-12-18 run 50383112683); an action not pinned to a 40-hex commit; no top-level `permissions`; a write permission at the top
 level; actions/checkout without persist-credentials: false; any `secrets.` reference (no secrets in CI);
 a job without timeout-minutes; no `concurrency`.
 Usage: check_workflows.py [repo_root]
@@ -12,13 +13,24 @@ from pathlib import Path
 import yaml
 
 PIN = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+CONFLICT = re.compile(r"^(<{7}( |$)|={7}$|>{7}( |$))", re.MULTILINE)
 
 
 def check_file(path: Path):
     problems = []
     raw = path.read_text(encoding="utf-8")
-    doc = yaml.safe_load(raw)
     name = path.name
+    for m in CONFLICT.finditer(raw):
+        line = raw.count("\n", 0, m.start()) + 1
+        problems.append(f"{name}:{line}: merge-conflict marker (GitHub rejects the file and starts no jobs)")
+    if problems:
+        return problems
+    try:
+        doc = yaml.safe_load(raw)
+    except yaml.YAMLError as e:
+        return [f"{name}: YAML does not parse: {str(e).splitlines()[0]}"]
+    if not isinstance(doc, dict):
+        return [f"{name}: not a YAML mapping"]
     if re.search(r"\$\{\{[^}]*\bsecrets\b", raw):
         problems.append(f"{name}: references secrets (no secrets in CI, 0005 R6)")
     perms = doc.get("permissions")

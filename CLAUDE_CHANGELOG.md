@@ -15,6 +15,61 @@ How to use this file:
 
 ---
 
+## 2026-12-19: CI never started on 28dc936 (conflict markers in ci.yml); language tests still unrun
+
+Base: `main` at `28dc936` (`Rafiq phase0 ui language tests 2026 12 18`, parent `07bde59`). One content fix plus a
+checker hardening. The 2026-12-18 entry about the UI-driven language tests that was drafted for this file did not
+land with the owner's merge, so its substance is recorded here once.
+
+**Failures investigated (original logs read, nothing re-run)**
+
+1. Run `50383112683`, commit `28dc936`, push, `failure`. Zero jobs, zero logs (`gh run view --log` says "log not
+   found"; the run name is the file path `.github/workflows/ci.yml`, not "CI"). `ci.yml` at that commit contains
+   `<<<<<<< HEAD` / `=======` / `>>>>>>> dcc78bd (...)` at lines 204-207, left by the manual merge of the language-test
+   commit; `yaml.safe_load` fails with "could not find expected ':'" at line 204. Classification: **workflow defect
+   introduced by the merge**, not a test, dependency or emulator failure. Consequence: `LanguageSelectionUiTest`,
+   `LanguagePersistenceInstrumentedTest`, `LanguageTestSupport`, `ui-test-junit4` and the persistence block of
+   `tools/ci_emulator_test.sh` have **still never been compiled or run by any CI**.
+2. Run `50322589554`, commit `11d073d`, pull_request, attempt 1: only `language switch on API 34` failed (API 26, 35,
+   repository checks, build and unit tests passed). First error in that job's log: `Could not GET
+   'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.pom'.
+   Received status code 429 from server: Too Many Requests`, while configuring the root project (script classpath),
+   before any test code existed. The push run `50322576630` on the same commit passed all five jobs. Attempt 2 was
+   cancelled by `concurrency: cancel-in-progress` when the next push (`16f0c84`) arrived. Classification: **external
+   availability (rate limiting)**, no evidence of a code defect.
+3. Older red runs on 2026-12-15/16 (`49647333950`, `49781269153`, `49786279677`, `49790499545`) are the Phase 0
+   failures already analysed in `docs/DECISIONS/0009` and earlier records; not re-investigated here.
+
+**Changed**
+- `.github/workflows/ci.yml`: markers removed; the line between them (append `persistence-summary.md` to the step
+  summary when it exists) kept. The HEAD side was empty.
+- `tools/check_workflows.py`: reports merge-conflict markers (with line numbers) and YAML that does not parse as
+  normal problems instead of a raw traceback. `tools/tests/test_checks.py`: 3 new tests.
+- Docs: `docs/CHANGES.md` (ز), `docs/COMPLETION_REPORT.md`, `docs/DELETION_LIST.md` (§C rows 27-28:
+  `docs/DO-NOT-COMMIT-*` were committed), `docs/PHASE0_PROGRESS.md`, `docs/DECISIONS/0009` (g),
+  `docs/DELIVERY_MANIFEST_2026-12-19.md`.
+
+**Substance of the unrun language-test delivery (for the record)**
+`LanguageSelectionUiTest` taps the real radio options in `MainActivity` and checks title, selected option, resource
+language, app label, configuration and window layout direction and the stored override;
+`LanguagePersistenceInstrumentedTest` runs two instrumentation phases around `adb shell am force-stop` and counts
+only with `OK (` plus a logcat marker; Gradle excludes it (`notClass`); `ui-test-junit4` comes from the Compose BOM;
+`docs/MANUAL_LANGUAGE_VERIFICATION.md` and `tools/manual/language_evidence.sh` cover the manual S1-S7.
+
+**Verified here:** `python3 -I -m unittest discover -s tools/tests` = 53 tests OK; the six `tools/check_*.py` = 0
+problems; `check_workflows` reports the real broken file (lines 204, 205, 207) and passes the fixed tree;
+`yaml.safe_load` of the fixed `ci.yml`; `dash -n` on both shell scripts. **Not verified (no Android SDK, Maven and
+Gradle hosts blocked in this session):** Gradle configuration, Kotlin compilation, unit tests, lint, any instrumented
+test on API 26/34/35. No CI run exists for the fix.
+
+**Open decisions (not closed):** the three from the Gradle 9.9.4 entry stay open. New: (a) whether to counter Maven
+Central 429s (options, none applied: re-run on failure, a second mirror repository, Gradle HTTP retry settings;
+a mirror is a supply-chain choice and should follow `deps-verification`); (b) whether CI's API 26 emulator may count as
+the Android 8 evidence for S2/S3/S5 (proposal in `docs/MANUAL_LANGUAGE_VERIFICATION.md` section 4); (c) deleting
+the stray delivery files listed in `docs/DELETION_LIST.md` section C.
+
+---
+
 ## 2026-12-18: Gradle 9.9.4, branch `build/gradle-9.9.4`
 
 Base: `main` at `9219465`. Moves the toolchain from Gradle 9.6.0 to 9.9.4, the current release

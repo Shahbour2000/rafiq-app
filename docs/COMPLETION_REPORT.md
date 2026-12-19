@@ -24,5 +24,11 @@ Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and list
 - Written, **not compiled and not run**: `LanguageSelectionUiTest` (taps the real options), `LanguagePersistenceInstrumentedTest` (two phases with `force-stop`, run by `tools/ci_emulator_test.sh`), dependency `ui-test-junit4` (BOM-managed). CI is their first compile.
 - Still **NOT MET**: A-0.2 (manual matrix), A-0.3, T-0.3, A-0.1. Phase 0 is NOT complete.
 
+## Update 2026-12-19 (base 28dc936)
+- Run [50383112683](https://github.com/Shahbour2000/rafiq-app/actions/runs/50383112683) on 28dc936 **failed to start**: committed merge-conflict markers in `ci.yml` (lines 204-207). Zero jobs, zero logs, so the new language tests have still never been compiled or run. Not a test or dependency failure.
+- Fixed in delivery (ز): `ci.yml` resolved; `tools/check_workflows.py` now names conflict markers and unparseable YAML instead of crashing (3 new unit tests, 53 total pass). CI on the fix has not run yet.
+- Earlier transient: run [50322589554](https://github.com/Shahbour2000/rafiq-app/actions/runs/50322589554) attempt 1, API 34 only, HTTP 429 from Maven Central; classified external (same commit passed in its push run).
+- Phase 0 remains NOT complete.
+
 ## Open for the owner
 Follow `docs/PHASE0_OWNER_ACTIONS.md`. Delete the paths in `docs/DELETION_LIST.md` (22, plus 2 proposed in section C); mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.

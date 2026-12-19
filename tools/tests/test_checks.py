@@ -130,6 +130,22 @@ jobs:
     def test_no_timeout_fails(self):
         self.assertTrue(any("timeout" in p for p in self.run_check(self.GOOD.replace("    timeout-minutes: 5\n", ""))))
 
+    def test_conflict_markers_fail_with_line_numbers(self):
+        # the exact shape committed in 28dc936: empty HEAD side, added line on the other side
+        bad = self.GOOD + "<<<<<<< HEAD\n=======\n      - run: echo x\n>>>>>>> dcc78bd (msg)\n"
+        problems = self.run_check(bad)
+        self.assertEqual(len(problems), 3)
+        self.assertTrue(all("merge-conflict marker" in p for p in problems))
+        self.assertIn("w.yml:16:", problems[0])
+
+    def test_unparseable_yaml_is_a_problem_not_a_crash(self):
+        problems = self.run_check(self.GOOD + "  : [unclosed\n")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("does not parse", problems[0])
+
+    def test_equals_line_inside_indented_script_is_not_a_marker(self):
+        self.assertEqual(self.run_check(self.GOOD + "      - run: |\n          echo\n          =======\n"), [])
+
 
 class Contrast(unittest.TestCase):
     def test_plan_values_reproduced(self):

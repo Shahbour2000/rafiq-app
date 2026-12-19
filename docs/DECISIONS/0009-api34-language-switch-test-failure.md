@@ -136,3 +136,6 @@ Maintenance/compatibility of `ui-test-junit4` was **not checked against release 
 - Assumes English system language on the emulators (asserted with a message).
 - These are emulator results. They do not replace the manual S5/S6/S7 on the Honor X7b, nor S6 (reboot) anywhere. See `docs/MANUAL_LANGUAGE_VERIFICATION.md`.
 - API 35 is now in the matrix; `enableEdgeToEdge()` does not change what these tests assert, but that is untested until CI runs.
+
+## Update 2026-12-19 (g): the tests of (f) still have never run
+Run [50383112683](https://github.com/Shahbour2000/rafiq-app/actions/runs/50383112683) (28dc936) started no jobs: `ci.yml` contained merge-conflict markers (lines 204-207). Nothing in update (f) was compiled or executed by it, so every statement in (f) about the new tests is still unverified. The break is fixed in delivery (ز); the next green or red run on a commit containing that fix is the first real evidence about the tests. Compose test API names/signatures used by (f) were not checked against the BOM from an authoritative source in this session (the source fetches were refused/failed).

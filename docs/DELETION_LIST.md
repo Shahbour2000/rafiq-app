@@ -62,4 +62,10 @@ Rows 25-26 appeared on `main` after delivery (e) (commit 29be072). Rule going fo
 ```powershell
 git rm "docs/Rafiq-phase0-verify-update-d-2026-12-18.patch" "docs/SHA256SUMS (1).txt"
 ```
-Going forward keep checksum files next to the ZIP, outside the repository.
+| 27 | `docs/DO-NOT-COMMIT-SHA256SUMS.txt` | checksums of delivery (f), committed by mistake in 28dc936 despite the file name |
+| 28 | `docs/DO-NOT-COMMIT-ui-language-tests.patch` | the 815-line delivery patch of (f), committed by mistake in 28dc936 |
+
+```powershell
+git rm docs/DO-NOT-COMMIT-SHA256SUMS.txt docs/DO-NOT-COMMIT-ui-language-tests.patch
+```
+Going forward keep checksum files next to the ZIP, outside the repository. The delivery of 2026-12-19 (ز) ships no patch or checksum file inside its ZIP.
