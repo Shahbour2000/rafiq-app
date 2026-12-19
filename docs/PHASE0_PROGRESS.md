@@ -14,6 +14,7 @@
 | [50296528089](https://github.com/Shahbour2000/rafiq-app/actions/runs/50296528089) ([b505556](https://github.com/Shahbour2000/rafiq-app/commit/b5055561a8cc1616507e3351559415f1e5bf4331)، Update D) | repository checks **PASS** · build and unit tests **PASS** · language switch on API 26 **PASS** · language switch on API 34 **PASS**. على المهمتين: `1 test(s) executed, 0 failed, 0 skipped` — `LanguageSwitchInstrumentedTest#switchesToArabicWithRightToLeftLayoutAndBackToEnglish` (JUnit: `TEST-test(AVD) - 8.0.0.xml` و`TEST-test(AVD) - 14.xml`، أي Android 8.0.0 وAndroid 14؛ هدف `google_apis` وarch `x86_64`). قُرئ من سجلات المهام عبر `gh run view --log` بتاريخ 2026-12-18. artifacts `emulator-diagnostics-api-26/34` موجودة وغير منتهية **لكنها لم تُنزَّل في هذه الجلسة** (المضيف محظور) فلم تُقرأ سطور logcat `RafiqLangTest` ولا هويات الـActivity. |
 | [50327002822](https://github.com/Shahbour2000/rafiq-app/actions/runs/50327002822) (07bde59، دمج PR #1 و#2 من جلسة مراجعة أخرى) | **PASS** على المهام الخمس: repository checks · build and unit tests (يشمل lint الآن) · language switch على API 26 وAPI 34 وAPI 35. Gradle 9.9.4. قُرئت حالات المهام عبر `gh run view` بتاريخ 2026-12-18 مساءً؛ **لم أفحص سجلات الاختبارات التفصيلية لهذا التشغيل** (فحصتها للتشغيل 50296528089 فقط). |
 | [50383112683](https://github.com/Shahbour2000/rafiq-app/actions/runs/50383112683) (28dc936، تسليم اختبارات اللغة بعد الدمج اليدوي) | **FAIL — startup failure: صفر وظائف، لا سجلات.** السبب الجذري: `ci.yml` يحوي علامات تعارض دمج (`<<<<<<< HEAD` … `>>>>>>> dcc78bd`) في السطور 204–207، فرفضه GitHub. **لم يُترجَم ولم يُشغَّل أي اختبار جديد.** ليس فشل اختبار ولا اعتماديات. أُصلح في تسليم 2026-12-19 (ز) (لم يُشغَّل CI عليه بعد). |
+| [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343) (4343dbf، main، يحوي إصلاح ci.yml واختبارات اللغة) | **PASS على المهام الخمس** (repository checks، build and unit tests + lint، API 26/34/35). كل مهمة محاكٍ نفّذت **اختبارين، 0 فشل، 0 تخطٍّ**: `LanguageSwitchInstrumentedTest` و`LanguageSelectionUiTest` (أول ترجمة وتشغيل لهذا الأخير). وخطوة الاستمرار (قتل العملية بـ`force-stop`): المرحلة 1 PASS والمرحلة 2 PASS على API 26 وAPI 34 وAPI 35 (علامة logcat و`OK (1 test)` لكل مرحلة). تحذير ترجمة غير مانع: `createAndroidComposeRule` المهجور (v2 متاح). تشغيل واحد فقط |
 
 Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` على الخيط الرئيسي، وscenario واحد مع `recreate()`) **شُغِّل وأثبت** النتيجة أعلاه. الدليل لا يتعدى ما اختبره الاختبار (انظر الصف 4 والمعايير والقسم «تدقيق Update D» في `DECISIONS/0009`).
 
@@ -24,7 +25,7 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 | 1 | المستودع والمدخلات والقرارات و`README.md` | WRITTEN | 0004–0008 |
 | 2 | هيكل Gradle والوحدات وكتالوج الإصدارات | `check_modules` PASS؛ البناء وunit tests **PASS** في run 49781269153 | |
 | 3 | CI | **PASS** على HEAD b505556 (run 50296528089: أربع مهام خضراء)؛ تشخيصات المحاكي وartifacts دائمة. «التحقق من الاعتماديات» جزء من الخطوة 3 وما زال **معلّقًا** (صف `deps-verification` أدناه) | تشغيل واحد أخضر؛ لا تاريخ استقرار بعد |
-| 4 | الترجمة وتبديل اللغة | `check_strings` PASS؛ الاختبار الآلي **PASS على API 26 (Android 8.0.0) وAPI 34 (Android 14)** في run 50296528089: لغة النظام ← ar (RTL، «رفيق») ← en (LTR، «Rafiq») ← Activity جديدة بعد `recreate()` بالإنجليزية ← ar. **غير مغطّى آليًا على main الحالي:** النقر على خيارات `ShellScreen`، البقاء بعد قتل العملية (S5/S6)، تغيّر لغة الجهاز (S7). **كُتبت اختبارات تغطي الأوليين** (`LanguageSelectionUiTest`، `LanguagePersistenceInstrumentedTest` + خطوة في `tools/ci_emulator_test.sh`) في فرع التسليم 2026-12-18 (و): **لم تُترجَم ولم تُشغَّل** — CI أول مترجم لها (انظر `DECISIONS/0009` تحديث f). لا دليل بعد على جهاز فعلي | S5 على Honor X7b (Android 14) NOT RUN |
+| 4 | الترجمة وتبديل اللغة | `check_strings` PASS؛ الاختبار الآلي **PASS على API 26 (Android 8.0.0) وAPI 34 (Android 14)** في run 50296528089: لغة النظام ← ar (RTL، «رفيق») ← en (LTR، «Rafiq») ← Activity جديدة بعد `recreate()` بالإنجليزية ← ar. **غير مغطّى آليًا على main الحالي:** النقر على خيارات `ShellScreen`، البقاء بعد قتل العملية (S5/S6)، تغيّر لغة الجهاز (S7). **الأوليان مغطّاتان الآن آليًا:** `LanguageSelectionUiTest` (نقر خيارات `ShellScreen`) و`LanguagePersistenceInstrumentedTest` (البقاء بعد قتل العملية) **PASS على API 26 وAPI 34 وAPI 35** في run [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343) (4343dbf). تغيّر لغة الجهاز (S7) غير مغطّى آليًا. لا دليل بعد على جهاز فعلي | S5 اليدوي على Honor X7b (Android 14) NOT RUN |
 | 5 | رموز التصميم والسمة | WRITTEN؛ `check_contrast` PASS | secondary المؤقت #826633 (4.91) |
 | 6 | شاشة عيّنة الخطوط (B3) | WRITTEN بخطوط النظام؛ التضمين **BLOCKED** بتأكيد الرخص: أُضيف workflow يدوي `fonts-fetch` (تنزيل من google/fonts عند commit مثبّت + SHA-256 + نص OFL) لم يُشغَّل بعد | المالك يحكم على الهاتف |
 | 7 | نماذج Today/Tasbeeh/Library/Settings (RTL/LTR) | **WRITTEN، بانتظار موافقة المالك (A-0.3)** | `docs/mockups/out/*.png` (8 صور) و`generate.py` |
@@ -36,11 +37,11 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 ## معايير القبول (28)
 | المعيار | الحالة |
 | --- | --- |
-| T-0.1 CI runs | **PASS**: تشغيل أخضر كامل (أربع مهام) على b505556 — run 50296528089. ملاحظة: تشغيل واحد؛ لا قياس لاستقرار الاختبار عبر تشغيلات متكررة |
+| T-0.1 CI runs | **PASS**: تشغيل أخضر كامل (خمس مهام) على 4343dbf (main) — run [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343)، وسابقًا على b505556 (run 50296528089). ملاحظة: تشغيل واحد لكل SHA؛ لا قياس لاستقرار الاختبارات عبر تشغيلات متكررة |
 | T-0.2 string check works | **PASS** في CI (repository checks، run 49781269153) |
 | T-0.3 signing backup verified | NOT MET (المالك) |
 | A-0.1 baselines | NOT MET (المالك) |
-| A-0.2 language switch Android 8 and 13+ | **جزئي — NOT MET**: الجزء الآلي (التبديل ar/en/ar + RTL/LTR + Activity جديدة) **PASS** على API 26 وAPI 34 في run 50296528089. ينقص: مصفوفة S1–S7 اليدوية على Honor X7b (Android 14) **وعلى** Android 8 (محاكٍ) بما فيها S5 (البقاء بعد قتل العملية) وS6؛ كلها NOT RUN. محاكي CI ليس جهازًا فعليًا |
+| A-0.2 language switch Android 8 and 13+ | **جزئي — NOT MET**: الجزء الآلي (التبديل ar/en/ar + RTL/LTR + Activity جديدة + النقر عبر واجهة ShellScreen + البقاء بعد قتل العملية) **PASS** على API 26 وAPI 34 وAPI 35 في run [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343). ينقص: مصفوفة S1–S7 اليدوية على Honor X7b (Android 14) **وعلى** Android 8 (محاكٍ) بما فيها S5 (البقاء بعد قتل العملية) وS6؛ كلها NOT RUN. محاكي CI ليس جهازًا فعليًا |
 | A-0.3 mockups approved | NOT MET (الصور جاهزة للمراجعة) |
 **Phase 0 غير مكتمل.**
 
@@ -54,7 +55,7 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 ## تعديل ترتيب التنفيذ (موثَّق)
 أُضيفت **بوابة حلّ المكوّنات** قبل البناء (تشخيص + `gradle help`)، وقُدِّمت العقود والنماذج على تضمين الخطوط/تحقق الاعتماديات لأن الأخيرين يتطلبان شبكة وبناءً أخضر. السبب: فشل CI لا يمنع العمل الذي لا يحتاج Gradle.
 
-## المهمة التالية (محدَّثة 2026-12-18 مساءً، الأساس 07bde59)
+## المهمة التالية (محدَّثة 2026-12-19، الأساس 4343dbf — CI أخضر؛ البندان 1 و2 أدناه تحققا؛ المتبقي أعمال المالك فقط)
 التفصيل: `docs/PHASE0_OWNER_ACTIONS.md` و`docs/MANUAL_LANGUAGE_VERIFICATION.md`.
 1. المالك: يطبّق ZIP التسليم (و) **ولا يضع ملف `.patch` ولا ملفات SHA256 في `docs/`** (حدث ذلك في تسليم (هـ): انظر `DELETION_LIST.md` §C)، ويدفع إلى فرع ويقرأ نتيجة CI: أول ترجمة فعلية لاختبارات UI والبقاء، وللاعتماد `ui-test-junit4`.
 2. إن فشل الترجمة أو أي اختبار جديد: أرسل السجل؛ لا يُعطَّل الاختبار لتمرير CI.

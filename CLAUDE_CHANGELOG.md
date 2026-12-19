@@ -15,6 +15,22 @@ How to use this file:
 
 ---
 
+## 2026-12-19 (later): CI verified green on 4343dbf; records only
+
+No code change. `main` is `4343dbf` (tree equals the earlier conflict-marker fix). Run `50484078343` (push, success):
+repository checks, build and unit tests (lint step included), and the emulator jobs on API 26, 34, 35 all passed.
+Read from the job logs: each emulator job `2 test(s) executed, 0 failed, 0 skipped`
+(`LanguageSwitchInstrumentedTest`, `LanguageSelectionUiTest`), and the persistence summary reports phase 1 PASS and
+phase 2 PASS on all three. This closes the open point of the entry below: the new tests compile and pass in CI.
+Compile warning seen, not acted on: `createAndroidComposeRule` is deprecated in favour of the `v2` variant (its
+dispatcher semantics differ; changing it is a test change, not needed for Phase 0).
+Changed: `docs/PHASE0_PROGRESS.md`, `docs/COMPLETION_REPORT.md` and this file. Verified here: Python tests and the six
+checkers (see delivery notes); nothing else ran locally. Open decisions: unchanged (see entry below). Still not done by
+anyone: manual S1-S7 on Honor X7b, A-0.3, T-0.3, A-0.1, `fonts-fetch`, `deps-verification`, the manual deletions.
+One run per SHA is not flakiness evidence.
+
+---
+
 ## 2026-12-19: CI never started on 28dc936 (conflict markers in ci.yml); language tests still unrun
 
 Base: `main` at `28dc936` (`Rafiq phase0 ui language tests 2026 12 18`, parent `07bde59`). One content fix plus a

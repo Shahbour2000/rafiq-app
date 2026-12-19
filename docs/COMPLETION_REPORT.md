@@ -32,3 +32,8 @@ Replaces the stale copies (`docs/COMPLETION_REPORT (1).md` is redundant and list
 
 ## Open for the owner
 Follow `docs/PHASE0_OWNER_ACTIONS.md`. Delete the paths in `docs/DELETION_LIST.md` (22, plus 2 proposed in section C); mockup approval (A-0.3); signing backup (T-0.3); device baselines (A-0.1); manual check on the Honor X7b (S5); run `fonts-fetch` and `deps-verification` from the Actions tab.
+
+## Update 2026-12-19 (CI on the fix; base 4343dbf)
+- `main` = `4343dbf`, whose tree equals the previously delivered fix (no difference to local commit `0d31257`). Run [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343): all five jobs green. API 26/34/35 each executed 2 instrumented tests, 0 failed, 0 skipped (`LanguageSwitchInstrumentedTest`, `LanguageSelectionUiTest`); persistence phase 1 and phase 2 PASS on all three (read from job logs).
+- Evidence limits: one run per SHA; emulators, not physical devices; compile warning that `createAndroidComposeRule` is deprecated (v2 exists), not acted on.
+- Still **NOT MET**: A-0.2 manual matrix (Honor X7b), A-0.3, T-0.3, A-0.1; pending owner actions: `fonts-fetch`, `deps-verification`, manual deletions (`docs/DELETION_LIST.md` rows 1-28 are all still present on main). Phase 0 is NOT complete.
