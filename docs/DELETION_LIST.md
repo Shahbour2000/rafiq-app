@@ -2,6 +2,8 @@
 
 Originally verified against GitHub `main` at `8677d4fcbbd20347aed05804018cea3b2e696b13` (2026-12-16). Re-verified 2026-12-18 at `b5055561a8cc1616507e3351559415f1e5bf4331` (live clone): all 22 paths below are still tracked; no workflow or document depends on them (the only references are to the files themselves, history notes, or the probe project's own files). Replaces `docs/DELETION_LIST (1).md`, which refers to the older state 17d7647.
 
+**Status 2026-12-19:** rows 1-22 were removed in branch `phase0/closure` (base `524d41b`; 22 files deleted, nothing else). The removal counts as done on `main` only after that branch is merged and CI is green. Rows 23-28 (section C) are not executed: they need the owner's confirmation.
+
 ## A. Temporary toolchain probe (12 paths, still present)
 | # | Path | Reason |
 | --- | --- | --- |

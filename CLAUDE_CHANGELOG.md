@@ -15,6 +15,17 @@ How to use this file:
 
 ---
 
+## 2026-12-19 (closure branch): approved deletions 1-22 executed
+
+Branch `phase0/closure` on `main` `524d41b` (CI run `50485394353` green on that SHA). Removed exactly the 22 paths of
+`docs/DELETION_LIST.md` rows 1-22 (toolchain-probe workflow and project, duplicate report/list copies, old checksum
+files). Rows 23-28 (stray patch/checksum files) left for the owner. No code, dependency or workflow other than the
+probe changed; `check_workflows` now sees 3 workflow files. Verified locally: 53 Python tests, six checkers, no
+reference to `toolchain-probe` outside history notes. `fonts-fetch` and `deps-verification` could not be dispatched from
+the Claude session (`HTTP 403 Resource not accessible by integration`): owner task. No CI run on the branch yet.
+
+---
+
 ## 2026-12-19 (later): CI verified green on 4343dbf; records only
 
 No code change. `main` is `4343dbf` (tree equals the earlier conflict-marker fix). Run `50484078343` (push, success):
