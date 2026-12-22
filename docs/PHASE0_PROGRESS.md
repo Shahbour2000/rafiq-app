@@ -1,4 +1,4 @@
-# Phase 0 — سجل التقدم والاستمرار (تحديث 2026-12-18، الأساس b505556)
+# Phase 0 — سجل التقدم والاستمرار (تحديث 2026-12-22، الأساس 757499c)
 
 > الخطة v0.3.10 لم تُعدَّل. التفويض: رسالة المالك 2026-12-15 («ابدأ Phase 0»).
 > **حالة:** PASS (نُفِّذ وأُثبت) | FAIL | BLOCKED (يمنعه شرط خارجي) | NOT RUN (لم يُشغَّل) | WRITTEN (كُتب فقط). كُتب ≠ بُني ≠ اختُبر ≠ تُحقِّق.
@@ -16,6 +16,9 @@
 | [50383112683](https://github.com/Shahbour2000/rafiq-app/actions/runs/50383112683) (28dc936، تسليم اختبارات اللغة بعد الدمج اليدوي) | **FAIL — startup failure: صفر وظائف، لا سجلات.** السبب الجذري: `ci.yml` يحوي علامات تعارض دمج (`<<<<<<< HEAD` … `>>>>>>> dcc78bd`) في السطور 204–207، فرفضه GitHub. **لم يُترجَم ولم يُشغَّل أي اختبار جديد.** ليس فشل اختبار ولا اعتماديات. أُصلح في تسليم 2026-12-19 (ز) (لم يُشغَّل CI عليه بعد). |
 | [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343) (4343dbf، main، يحوي إصلاح ci.yml واختبارات اللغة) | **PASS على المهام الخمس** (repository checks، build and unit tests + lint، API 26/34/35). كل مهمة محاكٍ نفّذت **اختبارين، 0 فشل، 0 تخطٍّ**: `LanguageSwitchInstrumentedTest` و`LanguageSelectionUiTest` (أول ترجمة وتشغيل لهذا الأخير). وخطوة الاستمرار (قتل العملية بـ`force-stop`): المرحلة 1 PASS والمرحلة 2 PASS على API 26 وAPI 34 وAPI 35 (علامة logcat و`OK (1 test)` لكل مرحلة). تحذير ترجمة غير مانع: `createAndroidComposeRule` المهجور (v2 متاح). تشغيل واحد فقط |
 
+| [51139198306](https://github.com/Shahbour2000/rafiq-app/actions/runs/51139198306) (e57b08e، الفرع `phase0-deps`) | **PASS على المهام الخمس** مع `strict` فعّالًا: repository checks · build and unit tests (بوابة المكوّنات + assembleDebug + unit tests + lint) · language switch على API 26 و34 و35. هذه هي حالة القبول الموجبة. |
+| [51142733799](https://github.com/Shahbour2000/rafiq-app/actions/runs/51142733799) (1ab0bca، فرع مؤقت من e57b08e بمكوّن واحد محذوف: `org.jetbrains.kotlin:kotlin-stdlib:2.5.0`) | **FAIL مقصود** في المحاولة الثانية: `Dependency verification failed for configuration ':core:data:androidApis'` و`:core:designsystem:androidApis` و`:core:domain:detachedConfiguration1`، مع `kotlin-stdlib-2.5.0.jar` و`.module`، وrepository checks **PASS** في التشغيل نفسه. هذه هي حالة القبول السالبة؛ الفرع حُذف بعدها. المحاولة الأولى فشلت بسبب عطل مؤقت في حلّ plugin `kotlin.plugin.compose` لا علاقة له بالتحقق. |
+| [51153757552](https://github.com/Shahbour2000/rafiq-app/actions/runs/51153757552) (757499c، `main` بعد دمج PR #5) | repository checks **PASS** · build and unit tests **PASS** · مهام المحاكي الثلاث كانت قيد التشغيل وقت كتابة هذا السطر. |
 Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` على الخيط الرئيسي، وscenario واحد مع `recreate()`) **شُغِّل وأثبت** النتيجة أعلاه. الدليل لا يتعدى ما اختبره الاختبار (انظر الصف 4 والمعايير والقسم «تدقيق Update D» في `DECISIONS/0009`).
 
 ## نطاق Phase 0 (الخطة 28 و30.4)
@@ -24,7 +27,7 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 | 0 | التحقق من probe وإزالته | التحقق PASS (run 49520140476، مستوى المهمة/الخطوة)؛ **الإزالة نُفِّذت (الصفوف 1–22 من `DELETION_LIST.md`)** في فرع `phase0/closure` فوق 524d41b؛ تُعدّ منجزة على `main` فقط بعد دمجها وخضرة CI | `DELETION_LIST.md`؛ بعد الحذف: `check_workflows` على 3 ملفات 0 مشكلة، و53 اختبارًا OK |
 | 1 | المستودع والمدخلات والقرارات و`README.md` | WRITTEN | 0004–0008 |
 | 2 | هيكل Gradle والوحدات وكتالوج الإصدارات | `check_modules` PASS؛ البناء وunit tests **PASS** في run 49781269153 | |
-| 3 | CI | **PASS** على HEAD b505556 (run 50296528089: أربع مهام خضراء)؛ تشخيصات المحاكي وartifacts دائمة. «التحقق من الاعتماديات» جزء من الخطوة 3 وما زال **معلّقًا** (صف `deps-verification` أدناه) | تشغيل واحد أخضر؛ لا تاريخ استقرار بعد |
+| 3 | CI | **PASS** على HEAD b505556 (run 50296528089: أربع مهام خضراء)؛ تشخيصات المحاكي وartifacts دائمة. «التحقق من الاعتماديات» جزء من الخطوة 3 و**أُنجز** (صف `deps-verification` أدناه) | تشغيل واحد أخضر؛ لا تاريخ استقرار بعد |
 | 4 | الترجمة وتبديل اللغة | `check_strings` PASS؛ الاختبار الآلي **PASS على API 26 (Android 8.0.0) وAPI 34 (Android 14)** في run 50296528089: لغة النظام ← ar (RTL، «رفيق») ← en (LTR، «Rafiq») ← Activity جديدة بعد `recreate()` بالإنجليزية ← ar. **غير مغطّى آليًا على main الحالي:** النقر على خيارات `ShellScreen`، البقاء بعد قتل العملية (S5/S6)، تغيّر لغة الجهاز (S7). **الأوليان مغطّاتان الآن آليًا:** `LanguageSelectionUiTest` (نقر خيارات `ShellScreen`) و`LanguagePersistenceInstrumentedTest` (البقاء بعد قتل العملية) **PASS على API 26 وAPI 34 وAPI 35** في run [50484078343](https://github.com/Shahbour2000/rafiq-app/actions/runs/50484078343) (4343dbf). تغيّر لغة الجهاز (S7) غير مغطّى آليًا. لا دليل بعد على جهاز فعلي | S5 اليدوي على Honor X7b (Android 14) NOT RUN |
 | 5 | رموز التصميم والسمة | WRITTEN؛ `check_contrast` PASS | secondary المؤقت #826633 (4.91) |
 | 6 | شاشة عيّنة الخطوط (B3) | WRITTEN بخطوط النظام؛ التضمين **BLOCKED** بتأكيد الرخص: أُضيف workflow يدوي `fonts-fetch` (تنزيل من google/fonts عند commit مثبّت + SHA-256 + نص OFL) لم يُشغَّل بعد | المالك يحكم على الهاتف |
@@ -32,7 +35,7 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 | 8 | العقود: مخطط المحتوى، AiProvider/Mock، digest/answer وحدود الحجم، الحرّاس و`digest_id`، عقد الخلفية وSupabase (وثائق فقط)، MN-11، B22 | WRITTEN + `check_contracts` PASS محليًا (انظر الأسفل) | `content/schema/`، `shared/contracts/`، `backend/`، `DECISIONS/0007` |
 | 9 | التوقيع | BLOCKED (المالك) | خارج المستودع |
 | 10 | خطوط الأساس على أجهزة | BLOCKED (المالك) | إجراء في الدليل |
-| — | بيانات التحقق من الاعتماديات | BLOCKED في بيئتي (لا شبكة)؛ أُضيف workflow يدوي `deps-verification` يولّد الملف من التنزيل الفعلي ويرفعه artifact؛ لم يُشغَّل بعد | لا sha256 مُختلَقة |
+| — | بيانات التحقق من الاعتماديات | **PASS** — وُلِّدت من تشغيل حقيقي ثم دُمجت | workflow `deps-verification` run [51119299093](https://github.com/Shahbour2000/rafiq-app/actions/runs/51119299093) أنتج artifact `gradle-verification-metadata` (17571224741)؛ بصمة الـZIP `cbf692ed…83e1b` تطابق digest GitHub. الملف: 416 مكوّنًا و676 أداة و676 sha256، وصفر `trusted-artifacts`/`trusted-key`/`ignored-keys`، و676/676 مطابقة لـsha256 المنشور في المستودع المصدر. أُضيفت أربع أدوات لاحقًا لأن CI طلبها بالاسم (guava-parent-33.4.0-jre.pom، junit-bom-5.10.2.module، junit-bom-5.11.0-M2.module، kotlinx-coroutines-bom-1.8.0.pom) ثم groovy-bom-4.0.29.pom وkotlinx-coroutines-bom-1.6.4.pom ثم junit-bom-5.13.3.pom، وكل sha256 مأخوذ من repo.maven.apache.org ومطابق لملف `.sha256` المنشور. النتيجة النهائية: 419 مكوّنًا و683 أداة، بلا تكرار. `gradle.properties` يحمل `org.gradle.dependency.verification=strict` |
 
 ## معايير القبول (28)
 | المعيار | الحالة |
@@ -55,9 +58,8 @@ Update D (وصول للـActivity عبر `ActivityLifecycleMonitorRegistry` عل
 ## تعديل ترتيب التنفيذ (موثَّق)
 أُضيفت **بوابة حلّ المكوّنات** قبل البناء (تشخيص + `gradle help`)، وقُدِّمت العقود والنماذج على تضمين الخطوط/تحقق الاعتماديات لأن الأخيرين يتطلبان شبكة وبناءً أخضر. السبب: فشل CI لا يمنع العمل الذي لا يحتاج Gradle.
 
-## المهمة التالية (محدَّثة 2026-12-19، الأساس 4343dbf — CI أخضر؛ البندان 1 و2 أدناه تحققا؛ المتبقي أعمال المالك فقط)
-التفصيل: `docs/PHASE0_OWNER_ACTIONS.md` و`docs/MANUAL_LANGUAGE_VERIFICATION.md`.
-1. المالك: يطبّق ZIP التسليم (و) **ولا يضع ملف `.patch` ولا ملفات SHA256 في `docs/`** (حدث ذلك في تسليم (هـ): انظر `DELETION_LIST.md` §C)، ويدفع إلى فرع ويقرأ نتيجة CI: أول ترجمة فعلية لاختبارات UI والبقاء، وللاعتماد `ui-test-junit4`.
-2. إن فشل الترجمة أو أي اختبار جديد: أرسل السجل؛ لا يُعطَّل الاختبار لتمرير CI.
-3. المالك: `fonts-fetch`، `deps-verification`، A-0.3، T-0.3، A-0.1، مصفوفة S1–S7 (الدليل الجديد).
+## المهمة التالية (محدَّثة 2026-12-22، الأساس 757499c — التحقق من الاعتماديات مدموج)
+1. البند 6 (شاشة عيّنة الخطوط B3): تشغيل `fonts-fetch` عند commit مثبَّت للتحقق من الرخص وsha256، ثم بناء العيّنة بالخطوط المضمَّنة وقياسها على الهاتف. **قرار B3 (اقتران الخطوط ونمط الأرقام العربية) للمالك** ولا يُحسم هنا؛ التوصية في الخطة: IBM Plex Sans Arabic وIBM Plex Sans مع خط نسخ، وأرقام غربية مع مفتاح تبديل.
+2. تصحيح مدخل `CLAUDE_CHANGELOG.md` الذي يقول إن ملف التحقق غير موجود وغير مفعّل؛ الملف موجود ومفعّل الآن.
+3. البنود التي تنتظر المالك كما هي: التوقيع (9)، خطوط الأساس على أجهزة (10)، A-0.3، ومصفوفة S1–S7.
 **Phase 0 غير مكتمل.**
