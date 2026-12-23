@@ -13,11 +13,6 @@ private val Amiri = FontFamily(
     Font(R.font.amiri_bold, FontWeight.Bold),
 )
 
-private val PlexSansArabic = FontFamily(
-    Font(R.font.plex_sans_arabic_regular, FontWeight.Normal),
-    Font(R.font.plex_sans_arabic_bold, FontWeight.Bold),
-)
-
 /** One entry per weight used: a variable file only changes weight when the variation is set explicitly. */
 private fun sourceSerif(weight: FontWeight) = Font(
     resId = R.font.source_serif_4,
@@ -32,15 +27,14 @@ private val SourceSerif = FontFamily(
 )
 
 /**
- * The only place that names font families (plan sections 5 and 16). Direction of decision B3
- * (docs/DECISIONS/0010), final sign-off pending on the owner's phone: Amiri (Naskh) for Arabic text,
- * Source Serif 4 for Latin. Small Arabic UI labels use IBM Plex Sans Arabic for legibility.
+ * The only place that names font families (plan sections 5 and 16). Decision B3 is signed off
+ * (docs/DECISIONS/0010, 2026-12-23): Amiri (Naskh) for all Arabic, body, titles, adhkar and the small
+ * Arabic labels, and Source Serif 4 for Latin.
  *
- * Amiri and Plex Sans Arabic have no Medium file, so a Medium request renders their Regular.
+ * Amiri has no Medium file, so a Medium request renders its Regular.
  */
 object RafiqFonts {
     val interfaceArabic: FontFamily = Amiri
-    val labelArabic: FontFamily = PlexSansArabic
     val interfaceLatin: FontFamily = SourceSerif
     val dhikrArabic: FontFamily = Amiri
 }

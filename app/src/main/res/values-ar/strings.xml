@@ -20,7 +20,6 @@
     <string name="specimen_direction_rtl">من اليمين إلى اليسار</string>
     <string name="specimen_direction_ltr">من اليسار إلى اليمين</string>
     <string name="specimen_face_amiri">خط أميري</string>
-    <string name="specimen_face_plex">خط IBM Plex Sans Arabic (المستخدم للعناوين الصغيرة)</string>
     <string name="specimen_face_source_serif">خط Source Serif 4</string>
     <string name="specimen_digits_arabic">تظهر عندما يكون التطبيق بالعربية</string>
     <string name="specimen_digits_english">تظهر عندما يكون التطبيق بالإنجليزية</string>

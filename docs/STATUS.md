@@ -2,11 +2,13 @@
 
 Current state of this repository. Written to be checked, not believed: every "done" line names the file that carries it and the check that proves it. Anything that exists only as a claim in an older document is listed under "Not in the repo".
 
-Last verified: 2026-12-22 against `main` at `44e4dd8`.
+Last verified: 2026-12-23 against `main` at `4ca6aa8`.
 
 ## Current phase
 
-Phase 0, written but not closed. The plan, the decisions and the Phase 0 records exist as documents; the three engineering items below are what stands between this and a closed Phase 0. Phase 1 has not started.
+**Phase 0 is closed.** The owner closed it on 2026-12-23: he signed off decision B3, dropped the build gate that item 2 below used to ask for, and gave the specimen sign-off from his phone. Phase 1 has not started; it waits on his answers to B1, B2, B18 and B24 (content reviewers, translation source, review rigor).
+
+What that closure does not prove: the owner-side items below (signing-key backup, baselines on named devices, mockup approval, the manual S1–S7 matrix) have no artefact in this repository. They are his to hold, and nothing here claims otherwise.
 
 ## Done, with the artefact that proves it
 
@@ -22,27 +24,29 @@ Phase 0, written but not closed. The plan, the decisions and the Phase 0 records
 
 ## Not in the repo, needs doing
 
-- **B3 is not signed off.** Fonts and digit style are wired per `docs/DECISIONS/0010`; the build does not yet fail when the decision is absent (item 2 below).
 - **Hardcoded-literal coverage of the string check** is as described in `tools/check_strings.py`. (An earlier line here reported two missing Arabic keys; both are `translatable="false"` and `check_strings` passes.)
 
 ## Next items, in order, each as an acceptance test
 
 1. **Dependency verification enforced by the build.** Done (`757499c`).
    - Acceptance: `gradle/verification-metadata.xml` exists in the repo, and `./gradlew --offline :app:dependencies` or the CI build fails when a dependency checksum is not in it. A test that passes today and must pass after: the CI build job runs with `--dependency-verification=strict` and still succeeds on a clean checkout.
-2. **Fonts actually shipped, with the B3 choice as a required input.**
-   - Acceptance: with the B3 input unset, the build fails with a message naming it; with it set, the chosen font files and their licence files are in the APK's assets and `Fonts.kt` references them instead of a platform family. Machine-checkable form: a Gradle task that fails when the property is absent, and `tools/check_manifest.py` extended to assert the font assets and licences are present.
+2. **Fonts actually shipped.** Done (`4ca6aa8`), with B3 signed off on 2026-12-23.
+   - The fonts and their licence files are bundled and `Fonts.kt` references them instead of a platform family.
+   - There is no build gate: the owner dropped that requirement on 2026-12-23. No Gradle property has to be set and no build fails when the decision is absent. The decision is carried by `docs/DECISIONS/0010` and `Fonts.kt`.
 3. **Arabic and English strings complete and in step.**
    - Acceptance: `python3 tools/check_strings.py .` fails today on the two missing Arabic keys and passes after they are added; the same check must also flag hardcoded literals in the Compose screens.
 
 ## Open decisions
 
-- B3: the owner gave the direction on 2026-12-22 (`docs/DECISIONS/0010`); final sign-off after he sees the specimen on his phone.
-- Whether instrumented tests (`app/src/androidTest`) are part of the definition of done, or whether CI-only checks are enough for Phase 0.
+- B3: closed. Signed off by the owner on 2026-12-23: Amiri for all Arabic including the small labels, Source Serif 4 for Latin, numerals follow the app language. Record: `docs/DECISIONS/0010`.
+- B1, B2, B18, B24 (before Phase 1): who reviews Arabic content and English translations, the translation source and starter hadith set, review rigor, content licences. No religious content ships without a named reviewer, so Phase 1 cannot start before these.
+- The IBM Plex Sans Arabic files and their licence text are now unused. Removing them is a separate decision.
+- Whether instrumented tests (`app/src/androidTest`) are part of the definition of done. They run and pass in CI on API 26, 34 and 35; the question is whether that counts, or only the owner's own phone does.
 
 ## Constraints that must not be broken
 
 - Claude never pushes. Work is delivered as a branch or a patch and is reviewed before it reaches `main`.
-- Phase 1 does not start until Phase 0 is closed by the owner.
+- Phase 1 does not start until Phase 0 is closed by the owner (closed 2026-12-23) and B1, B2, B18 and B24 are answered.
 - Nothing is deployed.
 - The model for delivery work is Sonnet 5.6.
 

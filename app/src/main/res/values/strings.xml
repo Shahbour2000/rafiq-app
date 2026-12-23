@@ -22,7 +22,6 @@
     <string name="specimen_direction_rtl">Right to left</string>
     <string name="specimen_direction_ltr">Left to right</string>
     <string name="specimen_face_amiri">Amiri</string>
-    <string name="specimen_face_plex">IBM Plex Sans Arabic (used for labels)</string>
     <string name="specimen_face_source_serif">Source Serif 4</string>
     <string name="specimen_digits_arabic">Shown when the app is Arabic</string>
     <string name="specimen_digits_english">Shown when the app is English</string>
