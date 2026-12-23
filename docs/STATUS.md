@@ -6,7 +6,7 @@ Last verified: 2026-12-23 against `main` at `4ca6aa8`.
 
 ## Current phase
 
-**Phase 0 is closed.** The owner closed it on 2026-12-23: he signed off decision B3, dropped the build gate that item 2 below used to ask for, and gave the specimen sign-off from his phone. Phase 1 has not started; it waits on his answers to B1, B2, B18 and B24 (content reviewers, translation source, review rigor).
+**Phase 0 is closed.** The owner closed it on 2026-12-23: he signed off decision B3, dropped the build gate that item 2 below used to ask for, and then installed the debug APK built from `main` at `78f129c` and approved the specimen on his phone. Phase 1 has started: the content build tool is the first item. The rest of Phase 1 waits on his answers to B1, B2, B18 and B24 (content reviewers, translation source, review rigor).
 
 What that closure does not prove: the owner-side items below (signing-key backup, baselines on named devices, mockup approval, the manual S1–S7 matrix) have no artefact in this repository. They are his to hold, and nothing here claims otherwise.
 
@@ -17,7 +17,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 | Multi-module Gradle project that builds | `settings.gradle.kts` (`:app`, `:core:domain`, `:core:data`, `:core:designsystem`, `:shared:contracts`), `build.gradle.kts`, `gradle/libs.versions.toml` | `.github/workflows/ci.yml` build job | `44e4dd8` |
 | Repository-shape checks wired into CI | `tools/check_strings.py`, `tools/check_modules.py`, `tools/check_manifest.py`, `tools/check_workflows.py`, `tools/check_contrast.py`, `tools/check_contracts.py` | `ci.yml` runs each one, plus `python3 -m unittest discover -s tools/tests` | `44e4dd8` |
 | Language choice and persistence | `core/domain/src/test/kotlin/com/rafiq/app/core/domain/LanguageChoiceTest.kt`, `app/src/androidTest/java/com/rafiq/app/LanguageSwitchInstrumentedTest.kt` | the unit test runs in CI; the instrumented tests need a device | `44e4dd8` |
-| Design system with a single font entry point, bundled fonts | `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Fonts.kt`, `docs/DECISIONS/0010`, `docs/FONT_LICENSES.md` | needs a green CI build and the owner's sign-off on the specimen | patch on `de122fd` |
+| Design system with a single font entry point, bundled fonts | `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Fonts.kt`, `docs/DECISIONS/0010`, `docs/FONT_LICENSES.md` | green CI build, and the owner's sign-off on the specimen on his phone, 2026-12-23 | `4ca6aa8`, `78f129c` |
 | Dependency verification enforced by the build | `gradle/verification-metadata.xml`, `gradle.properties` (`strict`), `.github/workflows/deps-verification.yml` | CI green on all five jobs, PR #5 | `757499c` |
 | Font-fetch workflow (manual) | `.github/workflows/fonts-fetch.yml`, `docs/FONT_SPECIMEN.md` | downloads candidates and licences as an artifact; bundles nothing | `44e4dd8` |
 | Phase 0 documentation set | `docs/PHASE0_PROGRESS.md`, `docs/PHASE0_OWNER_ACTIONS.md`, `docs/EXECUTION_GUIDE.md`, `docs/DECISIONS/` | documents only, no build effect | `44e4dd8` |
@@ -38,6 +38,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 ## Settled by the owner on 2026-12-23
 
+- **B3 on hardware** (2026-12-23): the owner installed the debug APK from `main` at `78f129c` (CI run 51342666812) and approved the specimen on the device. The specimen item is closed; see `docs/DECISIONS/0010`.
 - **Mood vocabulary** (`docs/DECISIONS/0011`): five states and a skip - مرتاح (content), شاكر (grateful), حزين (sad), قلق (anxious), مضغوط (overwhelmed). No "other". The same five codes serve the stored answer, the histogram, the content tags and the digest (`shared/contracts/docs/MOOD_STATES.md`).
 - **The calm principle** (`docs/DECISIONS/0012`): Rafiq is a dhikr companion, not a nagging app you have to keep opening. No streaks, badges, points or "you missed"; few notifications, quiet by default; nothing requires opening the app to stay on top of it; personalization works quietly in the background. Written into plan section 1 and carried into every later item.
 

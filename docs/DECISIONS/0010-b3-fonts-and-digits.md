@@ -1,6 +1,6 @@
 # 0010 - B3 direction: fonts and digit style
 
-Status (2026-12-23): **signed off by the owner.** He saw the specimen and answered: drop the build gate, and everything Arabic is Amiri. The label face below is therefore Amiri, not IBM Plex Sans Arabic. Phase 0 is closed with this choice locked.
+Status (2026-12-23): **signed off by the owner, and signed off again on the device.** He answered on the direction first: drop the build gate, and everything Arabic is Amiri. He then installed the debug APK built from `main` at `78f129c` (CI run 51342666812) and approved the specimen on his phone. The label face below is therefore Amiri, not IBM Plex Sans Arabic. Phase 0 is closed with this choice locked.
 
 ## Owner's direction (2026-12-22)
 

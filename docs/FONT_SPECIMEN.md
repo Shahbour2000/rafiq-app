@@ -1,6 +1,6 @@
 # Font specimen (decision B3)
 
-**Where:** debug app, Shell → "Font specimen". The decision is `docs/DECISIONS/0010`, **signed off by the owner on 2026-12-23** (one Arabic face, Amiri, everywhere; Source Serif 4 for Latin). Layout and colours are provisional.
+**Where:** debug app, Shell → "Font specimen". The decision is `docs/DECISIONS/0010`, **signed off by the owner on 2026-12-23**: first on the direction (one Arabic face, Amiri, everywhere; Source Serif 4 for Latin), then on the device, from the debug APK built from `main` at `78f129c` (CI run 51342666812). Layout and colours are provisional.
 
 **Faces:** Amiri for all Arabic, body, adhkar and the small labels; Source Serif 4 for English. Files, licences and hashes: `docs/FONT_LICENSES.md`.
 
@@ -10,6 +10,6 @@
 
 **Digits:** they follow the app language, Arabic-Indic in Arabic and Western in English. There is no switch.
 
-**Screenshots:** the CI emulator jobs upload `specimen-png-api-26`, `-34` and `-35` (`SpecimenScreenshotTest`), pages `specimen-<ar|en>-<n>.png` at 1080x2412, 480 dpi. They are Android rendering on an emulator, not the phone.
+**Screenshots:** the CI emulator jobs upload `specimen-png-api-26`, `-34` and `-35` (`SpecimenScreenshotTest`), pages `specimen-<ar|en>-<n>.png` at 1080x2412, 480 dpi. They are Android rendering on an emulator; the sign-off that counts is the owner's on his own phone, given on 2026-12-23.
 
 **What was checked on the phone:** readability indoors and in sunlight; diacritics not clipped or colliding; labels in Amiri (the owner's answer, 2026-12-23); Arabic inside an English line, where Source Serif falls back to the phone's own Arabic font.
