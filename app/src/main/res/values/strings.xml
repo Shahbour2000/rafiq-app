@@ -17,7 +17,7 @@
     <string name="specimen_section_digits">Digits</string>
     <string name="specimen_section_latin">Latin text</string>
     <string name="specimen_section_sizes">Sizes (sp)</string>
-    <string name="specimen_section_labels">Small Arabic labels: two faces</string>
+    <string name="specimen_section_labels">Small Arabic labels</string>
     <string name="specimen_section_directions">Layout direction</string>
     <string name="specimen_direction_rtl">Right to left</string>
     <string name="specimen_direction_ltr">Left to right</string>

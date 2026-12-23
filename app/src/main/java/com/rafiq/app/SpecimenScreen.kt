@@ -51,13 +51,11 @@ private val ArabicBodyStyle = TextStyle(
 )
 
 private val ArabicLabelStyle = TextStyle(
-    fontFamily = RafiqFonts.labelArabic,
+    fontFamily = RafiqFonts.interfaceArabic,
     fontSize = 16.sp,
     lineHeight = 26.sp,
     textDirection = TextDirection.Rtl,
 )
-
-private val ArabicLabelInAmiriStyle = ArabicLabelStyle.copy(fontFamily = RafiqFonts.interfaceArabic)
 
 private val LatinStyle = TextStyle(
     fontFamily = RafiqFonts.interfaceLatin,
@@ -117,10 +115,8 @@ fun SpecimenScreen(onBack: () -> Unit) {
                 Sample(stringResource(R.string.sample_arabic_diacritics), ArabicBodyStyle)
             }
             Section(stringResource(R.string.specimen_section_labels)) {
-                Face(R.string.specimen_face_plex)
-                Sample(stringResource(R.string.sample_arabic_diacritics), ArabicLabelStyle)
                 Face(R.string.specimen_face_amiri)
-                Sample(stringResource(R.string.sample_arabic_diacritics), ArabicLabelInAmiriStyle)
+                Sample(stringResource(R.string.sample_arabic_diacritics), ArabicLabelStyle)
             }
             Section(stringResource(R.string.specimen_section_latin)) {
                 Sample(stringResource(R.string.sample_latin), LatinStyle)

@@ -33,7 +33,7 @@ object RafiqTypography {
         bodySecondary = TextStyle(fontFamily = RafiqFonts.interfaceArabic, fontSize = 16.sp, lineHeight = 26.sp),
         title = TextStyle(fontFamily = RafiqFonts.interfaceArabic, fontSize = 24.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium),
         titleSecondary = TextStyle(fontFamily = RafiqFonts.interfaceArabic, fontSize = 20.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium),
-        label = TextStyle(fontFamily = RafiqFonts.labelArabic, fontSize = 16.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+        label = TextStyle(fontFamily = RafiqFonts.interfaceArabic, fontSize = 16.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
     )
 
     val latin = ScriptTypography(

@@ -15,7 +15,7 @@
     <string name="specimen_section_digits">الأرقام</string>
     <string name="specimen_section_latin">نص لاتيني</string>
     <string name="specimen_section_sizes">الأحجام (sp)</string>
-    <string name="specimen_section_labels">العناوين الصغيرة: خطّان</string>
+    <string name="specimen_section_labels">العناوين الصغيرة</string>
     <string name="specimen_section_directions">اتجاه التخطيط</string>
     <string name="specimen_direction_rtl">من اليمين إلى اليسار</string>
     <string name="specimen_direction_ltr">من اليسار إلى اليمين</string>
