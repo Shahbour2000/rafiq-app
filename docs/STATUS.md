@@ -36,6 +36,15 @@ What that closure does not prove: the owner-side items below (signing-key backup
 3. **Arabic and English strings complete and in step.**
    - Acceptance: `python3 tools/check_strings.py .` fails today on the two missing Arabic keys and passes after they are added; the same check must also flag hardcoded literals in the Compose screens.
 
+## Settled by the owner on 2026-12-23
+
+- **Mood vocabulary** (`docs/DECISIONS/0011`): five states and a skip - مرتاح (content), شاكر (grateful), حزين (sad), قلق (anxious), مضغوط (overwhelmed). No "other". The same five codes serve the stored answer, the histogram, the content tags and the digest (`shared/contracts/docs/MOOD_STATES.md`).
+- **The calm principle** (`docs/DECISIONS/0012`): Rafiq is a dhikr companion, not a nagging app you have to keep opening. No streaks, badges, points or "you missed"; few notifications, quiet by default; nothing requires opening the app to stay on top of it; personalization works quietly in the background. Written into plan section 1 and carried into every later item.
+
+## Plan items that contradict the calm principle and need his decision
+
+Recorded in `docs/DECISIONS/0012`, not changed by it: the mood question's re-offer after repeated skips (12.4); the notification defaults of eight a day and two an hour (19); the time-anchored morning, evening and before-sleep occasions starting on (19, P3); the Level 2 approval queue and suggestions history (11, 6d); the "not delivered" list on the Today screen (19.1); in-app battery guidance (19.1); the backup reminder (22.7); tasbeeh totals reaching a screen (13); the size of the settings surface (6, 16).
+
 ## Open decisions
 
 - B3: closed. Signed off by the owner on 2026-12-23: Amiri for all Arabic including the small labels, Source Serif 4 for Latin, numerals follow the app language. Record: `docs/DECISIONS/0010`.
