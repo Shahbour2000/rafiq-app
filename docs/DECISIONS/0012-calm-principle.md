@@ -29,7 +29,7 @@ Rafiq is a dhikr companion, very calm and as dynamic as possible, part of the us
 
 ## Where the plan would produce the nagging he does not want
 
-These are the items to change or re-decide. None of them is changed by this record; each needs the owner or a phase decision.
+These are the items to change or re-decide. None of them is changed by this record; each needs the owner or a phase decision. Two of them - the mood question's re-offer and the notification defaults - were answered by the owner on 2026-12-23 in `docs/DECISIONS/0013`, which supersedes those two entries below.
 
 - **The daily mood question's re-offer rule (12.4).** After three skips it comes back in three days, after six in seven. That is the app returning to a user who said nothing. Under this principle it should be offered, never re-solicited: the question appears when the user is in the app anyway, and stops for good if he stops answering.
 - **The notification defaults (19).** Eight a day and two an hour are a scheduler's defaults, not a companion's. A calm default is nearer three a day and one an hour, with the user raising it.

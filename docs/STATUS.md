@@ -38,13 +38,14 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 ## Settled by the owner on 2026-12-23
 
+- **Cadence and quiet defaults** (`docs/DECISIONS/0013`): the daily question re-offers itself calmly, inside the app only, never as a notification, with no counts and no reference to a skip; the three essential occasions (morning, evening, before sleep) are the baseline and sit outside the AI's allowance, which defaults to three a day and one an hour; and the cadence follows consistency - 3, then 5, then up to 8 essential occasions a day - one level per 14 days on explicit ratios, easing off rather than pushing, with the level never shown and no return message ever. Contract: `shared/contracts/docs/NOTIFICATION_POLICY.md`.
 - **B3 on hardware** (2026-12-23): the owner installed the debug APK from `main` at `78f129c` (CI run 51342666812) and approved the specimen on the device. The specimen item is closed; see `docs/DECISIONS/0010`.
 - **Mood vocabulary** (`docs/DECISIONS/0011`): five states and a skip - مرتاح (content), شاكر (grateful), حزين (sad), قلق (anxious), مضغوط (overwhelmed). No "other". The same five codes serve the stored answer, the histogram, the content tags and the digest (`shared/contracts/docs/MOOD_STATES.md`).
 - **The calm principle** (`docs/DECISIONS/0012`): Rafiq is a dhikr companion, not a nagging app you have to keep opening. No streaks, badges, points or "you missed"; few notifications, quiet by default; nothing requires opening the app to stay on top of it; personalization works quietly in the background. Written into plan section 1 and carried into every later item.
 
 ## Plan items that contradict the calm principle and need his decision
 
-Recorded in `docs/DECISIONS/0012`, not changed by it: the mood question's re-offer after repeated skips (12.4); the notification defaults of eight a day and two an hour (19); the time-anchored morning, evening and before-sleep occasions starting on (19, P3); the Level 2 approval queue and suggestions history (11, 6d); the "not delivered" list on the Today screen (19.1); in-app battery guidance (19.1); the backup reminder (22.7); tasbeeh totals reaching a screen (13); the size of the settings surface (6, 16).
+Recorded in `docs/DECISIONS/0012`. Two of these are now answered in `docs/DECISIONS/0013` (the mood question's re-offer and the notification defaults). Still open: the time-anchored morning, evening and before-sleep occasions starting on (19, P3); the Level 2 approval queue and suggestions history (11, 6d); the "not delivered" list on the Today screen (19.1); in-app battery guidance (19.1); the backup reminder (22.7); tasbeeh totals reaching a screen (13); the size of the settings surface (6, 16).
 
 ## Open decisions
 
