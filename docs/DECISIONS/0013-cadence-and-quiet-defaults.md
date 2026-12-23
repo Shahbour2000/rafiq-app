@@ -28,8 +28,14 @@ The app may show more of the essential occasions to a user who keeps up, and few
 
 - `completion` = reminders marked done divided by reminders shown, for the essential occasions, over the window.
 - `dismissal` = reminders dismissed or ignored divided by reminders shown, same set, same window.
-- `answers` = the daily question answered divided by the days it was offered, same window.
 - Only windows with at least ten essential reminders shown count. A quiet week is not evidence of anything.
+
+**The daily question is not a signal at all.** Its answers, its skips and its unanswered days are excluded from the
+computation entirely. Section 1 says a skip is a complete answer that is never referenced, and a signal that reads
+the answer rate would contradict that: skipping an optional question would quietly lower a cadence, which is the
+punishment this whole record exists to prevent. Skipped and unanswered are both neutral, they are not counted, they
+are not stored as a cadence input, and a user who skips the question every single day never moves a level in either
+direction. The final signal set is exactly two ratios: `completion` and `dismissal`, both over reminders only.
 
 **The levels** (internal; never shown to the user in any form):
 
@@ -39,11 +45,19 @@ The app may show more of the essential occasions to a user who keeps up, and few
 | 1 | 5: adds two prayer-anchored occasions |
 | 2 (ceiling) | up to 8: adds adhkar after each prayer |
 
-**Raising.** One level, at most once every 14 days, when over the last 14 days with at least ten essential reminders shown: `completion` is at least 70%, `dismissal` is at most 15%, and the daily question was answered at least twice in the last seven days when it was offered.
+**Raising.** One level, at most once every 14 days, when over the last 14 days with at least ten essential reminders shown: `completion` is at least 70% and `dismissal` is at most 15%. Nothing about the daily question enters this test.
 
 **Easing.** One level, at most once every 14 days, when over the last 14 days with at least ten essential reminders shown: `completion` is below 35% or `dismissal` is above 40%. Never below level 0. After an easing, the raise window doubles to 28 days, so the app cannot oscillate around a threshold.
 
 **Absence is not a signal.** If nothing was shown for 21 days, the level stays where it is. A phone left alone for a month is not a user who fell away.
+
+### The numbers are proposed defaults, not his decisions
+
+Every number above - the 14-day window, the 28-day window after an easing, 70% completion, 15% and 40% dismissal,
+35% completion, the ten-show minimum and the 21 days of silence - is **an implementation proposal by the engineer,
+not a decision by the owner.** What he decided is the shape: gradual up when the user is consistent, gentle down
+when it drops, never punitive, never visible. The numbers are starting values to be tuned against real use, and
+they are recorded here as adjustable so that no later document cites them as something he chose.
 
 **Prohibitions, absolute:**
 - The level is never surfaced: no streak, no score, no level number, no progress ring, no "best week".
@@ -61,4 +75,5 @@ The owner's principle is that the best deeds are the steadiest. A cadence that g
 - The essential occasions are not charged to the AI allowance: with the AI allowance at zero, morning, evening and before sleep still appear.
 - The AI allowance defaults to three a day and one an hour and is raisable by the user.
 - The cadence rule moves at most one level per window, never below 0 or above 2, and does not move on a window with fewer than ten shown reminders or after 21 days of silence.
+- A user who skips the daily question every day, while completing or dismissing reminders as usual, moves levels exactly as a user who answers every day would: the question contributes nothing to the signal, and a test asserts the two produce identical levels from identical reminder data.
 - No UI string exists for a level, a streak or a return message; a UI test enumerates the screens and fails if one appears.
