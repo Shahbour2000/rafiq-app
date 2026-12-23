@@ -15,6 +15,27 @@ How to use this file:
 
 ---
 
+## 2026-12-23: Phase 0 item 6, font specimen with the B3 direction
+
+Base: `main` at `de122fd`. Delivered as a patch.
+
+**Font mapping.** Amiri for Arabic body, titles and adhkar (the owner asked for a Naskh face); IBM Plex Sans Arabic only for the small Arabic `label` style, because at label sizes it was clearly easier to read than Amiri when both were rendered from the bundled files on a desktop (not on Android); Source Serif 4 for all Latin (the owner's choice). Amiri and Plex Sans Arabic have no Medium file, so Medium styles render Regular. `plex_sans_variable.ttf` is now unused.
+
+**Changed**
+- `Fonts.kt`, `Type.kt`: bundled families; new `RafiqFonts.labelArabic`.
+- `core/domain` `Digits.kt` + `DigitsTest.kt`: `localizeDigits`; digits follow the app language (`docs/DECISIONS/0010`).
+- `SpecimenScreen.kt`, strings: the specimen described in `docs/FONT_SPECIMEN.md`.
+- `SpecimenScreenshotTest.kt`, `tools/ci_emulator_test.sh`, `ci.yml`: PNG pages of the specimen on API 26, 34, 35, uploaded as `specimen-png-api-<n>`. No new dependency. A missing capture fails the emulator job.
+- `docs/DECISIONS/0010`, `FONT_SPECIMEN.md`, `STATUS.md`, `PHASE0_PROGRESS.md`, `CHANGES.md`.
+
+**Correction.** `gradle/verification-metadata.xml` exists and is enforced on `main` (`org.gradle.dependency.verification=strict`, PR #5, merge `757499c`). Text saying it does not exist or is not enforced is out of date; that text was in `docs/STATUS.md` and is corrected there.
+
+**Verified here:** 53 Python tests; the six `tools/check_*.py`, 0 problems; `DigitsTest` and `LanguageChoiceTest`, 9 tests, compiled with Kotlin 2.0.21 (the project uses 2.5.0) and run with JUnit 4.13.2. **Not verified:** Gradle build, Compose compilation, lint, any instrumented test, the screenshot capture, rendering on a device.
+
+**Open:** owner's B3 sign-off; `STATUS.md` item 2 also asks for a build that fails when the B3 input is unset, which this does not add.
+
+---
+
 ## 2026-12-19 (closure branch): approved deletions 1-22 executed
 
 Branch `phase0/closure` on `main` `524d41b` (CI run `50485394353` green on that SHA). Removed exactly the 22 paths of

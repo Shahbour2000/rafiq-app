@@ -7,6 +7,7 @@ DIAG="${DIAG:-emulator-diagnostics}"
 # One place for the ids: if a debug applicationIdSuffix is ever added (open decision), change APP_ID only.
 APP_ID="${APP_ID:-com.rafiq.app}"
 PERSIST_CLASS="com.rafiq.app.LanguagePersistenceInstrumentedTest"
+SHOT_CLASS="com.rafiq.app.SpecimenScreenshotTest"
 mkdir -p "$DIAG"
 {
   adb wait-for-device
@@ -20,10 +21,11 @@ mkdir -p "$DIAG"
 cat "$DIAG/adb-state-before.txt"
 adb logcat -c
 
-# The persistence class needs adb force-stop between two runs, so it is run below, not by Gradle (which also
-# uninstalls the app afterwards). Its tests additionally skip themselves unless given -e persistencePhase.
+# The persistence class needs adb force-stop between two runs, and the screenshot class writes files that must be
+# copied out before the app is uninstalled, so both are run below, not by Gradle (which uninstalls the app
+# afterwards). They additionally skip themselves unless given their -e argument.
 gradle --no-daemon --console=plain --stacktrace \
-  -Pandroid.testInstrumentationRunnerArguments.notClass="$PERSIST_CLASS" \
+  -Pandroid.testInstrumentationRunnerArguments.notClass="$PERSIST_CLASS,$SHOT_CLASS" \
   :app:connectedDebugAndroidTest > "$LOG" 2>&1
 STATUS=$?
 
@@ -98,5 +100,41 @@ else
 fi
 cat "$PSUM"
 
+# ---- Font specimen screenshots rendered by Android (decision B3) ---------------------------------------------
+# The display is set to 1080x2412 at 480 dpi (360 dp wide) to be close to a phone. It is still an emulator: the
+# test phone's screen, system font settings and vendor rendering are not reproduced.
+SHOTS="$DIAG/specimen"
+SSTATUS=1
+mkdir -p "$SHOTS"
+adb shell wm size 1080x2412
+adb shell wm density 480
+if [ -n "$APP_APK" ] && [ -n "$TEST_APK" ] \
+  && adb install -t "$APP_APK" > "$DIAG/specimen-install.txt" 2>&1 \
+  && adb install -t "$TEST_APK" >> "$DIAG/specimen-install.txt" 2>&1; then
+  adb shell am instrument -w -e class "$SHOT_CLASS" -e specimenCapture true \
+    "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > "$DIAG/specimen-instrument.txt" 2>&1
+  cat "$DIAG/specimen-instrument.txt"
+  # exec-out keeps the bytes unchanged; run-as reads the debug app's private folder without any permission.
+  for name in $(adb exec-out run-as "$APP_ID" ls files/specimen 2>/dev/null | tr -d '\r'); do
+    case "$name" in
+      *.png) adb exec-out run-as "$APP_ID" cat "files/specimen/$name" > "$SHOTS/$name" ;;
+    esac
+  done
+  if grep -q '^OK (' "$DIAG/specimen-instrument.txt" \
+    && [ -s "$SHOTS/specimen-ar-1.png" ] && [ -s "$SHOTS/specimen-en-1.png" ]; then
+    SSTATUS=0
+  fi
+fi
+adb shell wm size reset
+adb shell wm density reset
+adb uninstall "$APP_ID" > /dev/null 2>&1
+adb uninstall "$APP_ID.test" > /dev/null 2>&1
+if [ "$SSTATUS" -eq 0 ]; then
+  echo "specimen screenshots: PASS"; ls -l "$SHOTS"
+else
+  echo "specimen screenshots: FAIL, see specimen-instrument.txt and specimen-install.txt"
+fi
+
 [ "$STATUS" -ne 0 ] && exit "$STATUS"
-exit "$PSTATUS"
+[ "$PSTATUS" -ne 0 ] && exit "$PSTATUS"
+exit "$SSTATUS"

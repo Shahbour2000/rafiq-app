@@ -209,6 +209,15 @@ jobs:
         run: |
           if [ -f emulator.log ]; then python3 tools/ci_annotate.py emulator.log "Instrumented test API ${{ matrix.api }}"; fi
 
+      - name: Upload specimen screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: specimen-png-api-${{ matrix.api }}
+          path: emulator-diagnostics/specimen/*.png
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Upload emulator diagnostics (always)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

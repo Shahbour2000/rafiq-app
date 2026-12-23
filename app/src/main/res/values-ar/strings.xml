@@ -8,11 +8,21 @@
     <string name="open_specimen">عيّنة الخطوط</string>
     <string name="back">رجوع</string>
     <string name="specimen_title">عيّنة الخطوط</string>
-    <string name="specimen_note">تُعرض خطوط النظام إلى أن تُضمَّن الخطوط المرشحة. احكم على وضوح القراءة على هاتفك داخل البيت وتحت الشمس.</string>
+    <string name="specimen_note">العربية بخط أميري والإنجليزية بخط Source Serif 4. احكم على وضوح القراءة على هاتفك داخل البيت وتحت الشمس. التخطيط والألوان مؤقتة.</string>
     <string name="specimen_section_arabic_plain">عربي بلا تشكيل</string>
     <string name="specimen_section_arabic_diacritics">عربي بالتشكيل</string>
     <string name="specimen_section_mixed">نص مختلط عربي ولاتيني</string>
     <string name="specimen_section_digits">الأرقام</string>
     <string name="specimen_section_latin">نص لاتيني</string>
     <string name="specimen_section_sizes">الأحجام (sp)</string>
+    <string name="specimen_section_labels">العناوين الصغيرة: خطّان</string>
+    <string name="specimen_section_directions">اتجاه التخطيط</string>
+    <string name="specimen_direction_rtl">من اليمين إلى اليسار</string>
+    <string name="specimen_direction_ltr">من اليسار إلى اليمين</string>
+    <string name="specimen_face_amiri">خط أميري</string>
+    <string name="specimen_face_plex">خط IBM Plex Sans Arabic (المستخدم للعناوين الصغيرة)</string>
+    <string name="specimen_face_source_serif">خط Source Serif 4</string>
+    <string name="specimen_digits_arabic">تظهر عندما يكون التطبيق بالعربية</string>
+    <string name="specimen_digits_english">تظهر عندما يكون التطبيق بالإنجليزية</string>
+    <string name="specimen_digits_current">لغة التطبيق الحالية</string>
 </resources>

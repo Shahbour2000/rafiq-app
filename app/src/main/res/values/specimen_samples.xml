@@ -4,6 +4,6 @@
     <string name="sample_arabic_plain" translatable="false">اللغة العربية جميلة وغنية بالمعاني</string>
     <string name="sample_arabic_diacritics" translatable="false">اللُّغَةُ العَرَبِيَّةُ جَمِيلَةٌ وَغَنِيَّةٌ بِالمَعَانِي</string>
     <string name="sample_mixed" translatable="false">Rafiq رفيق version 1.0 يعمل على Android 8 و 14</string>
-    <string name="sample_digits" translatable="false">0123456789 ٠١٢٣٤٥٦٧٨٩</string>
+    <string name="sample_digits" translatable="false">0123456789</string>
     <string name="sample_latin" translatable="false">The quick brown fox jumps over the lazy dog</string>
 </resources>

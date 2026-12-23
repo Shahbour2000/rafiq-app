@@ -26,6 +26,14 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-23: البند 6، عيّنة الخطوط وقرار B3 المبدئي (patch على `de122fd`)
+
+**جديدة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/Digits.kt`، `core/domain/src/test/kotlin/com/rafiq/app/core/domain/DigitsTest.kt`، `app/src/androidTest/java/com/rafiq/app/SpecimenScreenshotTest.kt`، `docs/DECISIONS/0010-b3-fonts-and-digits.md`.
+**معدّلة:** `Fonts.kt`، `Type.kt`، `SpecimenScreen.kt`، ملفات النصوص الثلاثة، `ci.yml`، `tools/ci_emulator_test.sh`، `CLAUDE_CHANGELOG.md`، ووثائق `docs/`.
+**محذوفة:** لا شيء.
+**التطبيق:** `git switch -c apply/item6` ثم `git am <ملف الـpatch>` (بدل خطوات ZIP).
+**لم يُتحقق منه:** البناء، وlint، واختبارات المحاكي، وشكل الخطوط على أي جهاز.
+
 ### التسليم 2026-12-19 (ز): إصلاح فشل بدء CI (علامات تعارض دمج في ci.yml)
 
 - **الأساس:** `main` عند `28dc936` (لم يتغير على GitHub منذ الفحص؛ الدفع إلى GitHub مرفوض في هذه الجلسة؛ التسليم ZIP).

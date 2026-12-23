@@ -10,11 +10,21 @@
     <string name="open_specimen">Font specimen</string>
     <string name="back">Back</string>
     <string name="specimen_title">Font specimen</string>
-    <string name="specimen_note">Platform fonts are shown until the candidate fonts are bundled. Judge readability on your phone, indoors and in sunlight.</string>
+    <string name="specimen_note">Arabic in Amiri, English in Source Serif 4. Judge readability on your phone, indoors and in sunlight. Layout and colours are provisional.</string>
     <string name="specimen_section_arabic_plain">Arabic without diacritics</string>
     <string name="specimen_section_arabic_diacritics">Arabic with diacritics</string>
     <string name="specimen_section_mixed">Mixed Arabic and Latin text</string>
     <string name="specimen_section_digits">Digits</string>
     <string name="specimen_section_latin">Latin text</string>
     <string name="specimen_section_sizes">Sizes (sp)</string>
+    <string name="specimen_section_labels">Small Arabic labels: two faces</string>
+    <string name="specimen_section_directions">Layout direction</string>
+    <string name="specimen_direction_rtl">Right to left</string>
+    <string name="specimen_direction_ltr">Left to right</string>
+    <string name="specimen_face_amiri">Amiri</string>
+    <string name="specimen_face_plex">IBM Plex Sans Arabic (used for labels)</string>
+    <string name="specimen_face_source_serif">Source Serif 4</string>
+    <string name="specimen_digits_arabic">Shown when the app is Arabic</string>
+    <string name="specimen_digits_english">Shown when the app is English</string>
+    <string name="specimen_digits_current">Current app language</string>
 </resources>

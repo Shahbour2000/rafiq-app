@@ -1,8 +1,15 @@
 # Font specimen (decision B3)
 
-**What exists now:** a screen in the debug app (Shell → "Font specimen") showing Arabic without and with diacritics, mixed Arabic/Latin text, digits and five sizes. It uses the platform serif/sans families because the candidate font files cannot be fetched from the build environment used so far.
+**Where:** debug app, Shell → "Font specimen". The direction is in `docs/DECISIONS/0010`; **final sign-off is the owner's, on his phone.** Layout and colours are provisional.
+
+**Faces:** Amiri (Arabic body and adhkar), IBM Plex Sans Arabic (small Arabic labels, shown beside Amiri for comparison), Source Serif 4 (English). Files, licences and hashes: `docs/FONT_LICENSES.md`.
+
+**The screen shows:** Arabic without and with diacritics; the two label faces; Latin; mixed Arabic and Latin in each face; digits in both styles and in the current app language; five sizes (14, 18, 22, 28, 36 sp) in Arabic and English; right-to-left and left-to-right layout.
+
 **Sample text** is a neutral sentence, never religious text (plan 9: religious text is not typed by hand).
 
-**Candidates (plan 5, provisional):** interface: IBM Plex Sans Arabic + IBM Plex Sans; adhkar/hadith: Amiri; Quran: Amiri Quran; fallback: Noto Sans Arabic + Noto Naskh Arabic. All believed to be SIL OFL; **each licence file must be confirmed before bundling** (not yet done).
+**Digits:** they follow the app language, Arabic-Indic in Arabic and Western in English. There is no switch.
 
-**Not done / blocked:** bundling the font files in `app/src/main/res/font/` and switching `RafiqFonts` (core/designsystem) to them; judging on the Honor X7b (owner). Next step is a manual CI job that downloads the files from their official repositories and records the licence text and SHA-256 (see `docs/PHASE0_PROGRESS.md`).
+**Screenshots:** the CI emulator jobs upload `specimen-png-api-26`, `-34` and `-35` (`SpecimenScreenshotTest`), pages `specimen-<ar|en>-<n>.png` at 1080x2412, 480 dpi. They are Android rendering on an emulator, not the phone.
+
+**What to check on the phone:** readability indoors and in sunlight; diacritics not clipped or colliding; whether labels look right in Plex or should be Amiri; Arabic inside an English line (in Source Serif it falls back to the phone's own Arabic font).
