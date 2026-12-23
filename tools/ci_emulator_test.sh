@@ -23,11 +23,26 @@ adb logcat -c
 
 # The persistence class needs adb force-stop between two runs, and the screenshot class writes files that must be
 # copied out before the app is uninstalled, so both are run below, not by Gradle (which uninstalls the app
-# afterwards). They additionally skip themselves unless given their -e argument.
-gradle --no-daemon --console=plain --stacktrace \
-  -Pandroid.testInstrumentationRunnerArguments.notClass="$PERSIST_CLASS,$SHOT_CLASS" \
-  :app:connectedDebugAndroidTest > "$LOG" 2>&1
-STATUS=$?
+# afterwards).
+#
+# The classes Gradle runs are named POSITIVELY, from the source tree, rather than excluded by name: a negative
+# `notClass` gate is silently lost when the runner argument is not delivered, and then the screenshot class runs
+# without its `-e specimenCapture true` and fails on its own assumption instead of skipping. That happened on
+# API 35 in run 51352359057. tools/androidtest_classes.py lists every class that declares @Test, minus the two
+# handled below, and exits non-zero when the list would be empty, so a new test class cannot be dropped silently.
+GRADLE_CLASSES=$(python3 tools/androidtest_classes.py . --exclude "$PERSIST_CLASS" --exclude "$SHOT_CLASS") || {
+  echo "could not determine the instrumented test classes to run" > "$LOG"
+  STATUS=1
+}
+if [ -n "${GRADLE_CLASSES:-}" ]; then
+  gradle --no-daemon --console=plain --stacktrace \
+    -Pandroid.testInstrumentationRunnerArguments.class="$GRADLE_CLASSES" \
+    :app:connectedDebugAndroidTest > "$LOG" 2>&1
+  STATUS=$?
+else
+  echo "no instrumented test classes to run under Gradle" >> "$LOG"
+  STATUS=${STATUS:-1}
+fi
 
 {
   echo "gradle exit status: $STATUS"
