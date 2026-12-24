@@ -19,6 +19,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 | Language choice and persistence | `core/domain/src/test/kotlin/com/rafiq/app/core/domain/LanguageChoiceTest.kt`, `app/src/androidTest/java/com/rafiq/app/LanguageSwitchInstrumentedTest.kt` | the unit test runs in CI; the instrumented tests need a device | `44e4dd8` |
 | Design system with a single font entry point, bundled fonts | `core/designsystem/src/main/kotlin/com/rafiq/app/core/designsystem/Fonts.kt`, `docs/DECISIONS/0010`, `docs/FONT_LICENSES.md` | green CI build, and the owner's sign-off on the specimen on his phone, 2026-12-23 | `4ca6aa8`, `78f129c` |
 | Dependency verification enforced by the build | `gradle/verification-metadata.xml`, `gradle.properties` (`strict`), `.github/workflows/deps-verification.yml` | CI green on all five jobs, PR #5 | `757499c` |
+| Content build tool (Phase 1, item 1): validates content files and writes `content.db` | `tools/build_content.py`, `docs/DATABASE.md`, `docs/SPIKE_ROOM_PREBUILT_DB.md` | `tools/tests/test_build_content.py` and the "Content build" step in `ci.yml`. Run on fixtures only; no real content exists | this patch |
 | Font-fetch workflow (manual) | `.github/workflows/fonts-fetch.yml`, `docs/FONT_SPECIMEN.md` | downloads candidates and licences as an artifact; bundles nothing | `44e4dd8` |
 | Phase 0 documentation set | `docs/PHASE0_PROGRESS.md`, `docs/PHASE0_OWNER_ACTIONS.md`, `docs/EXECUTION_GUIDE.md`, `docs/DECISIONS/` | documents only, no build effect | `44e4dd8` |
 
@@ -72,4 +73,5 @@ python3 tools/check_manifest.py .
 python3 tools/check_workflows.py .
 python3 tools/check_contrast.py .
 python3 tools/check_contracts.py .
+python3 tools/build_content.py content/schema/fixtures/valid/minimal.json --check
 ```

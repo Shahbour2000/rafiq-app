@@ -48,6 +48,14 @@ jobs:
       - name: Contracts (schemas, fixtures, derived size limits)
         run: python3 tools/check_contracts.py .
 
+      - name: Content build (valid fixture, twice, byte-identical)
+        run: |
+          set -eu
+          for out in a b; do
+            python3 tools/build_content.py content/schema/fixtures/valid/minimal.json --out "$RUNNER_TEMP/content-$out.db"
+          done
+          cmp "$RUNNER_TEMP/content-a.db" "$RUNNER_TEMP/content-b.db"
+
   build:
     name: build and unit tests
     runs-on: ubuntu-24.04

@@ -15,6 +15,20 @@ How to use this file:
 
 ---
 
+## 2026-12-24: Phase 1 item 1, content build tool
+
+Base: `main` at `0e05940`. Delivered as a patch.
+
+**Added:** `tools/build_content.py` (content files to `content.db`), `tools/tests/test_build_content.py`, `docs/DATABASE.md`, `docs/SPIKE_ROOM_PREBUILT_DB.md`, a CI step that builds the valid fixture twice and compares the bytes.
+
+**Changed:** `check_contracts.content_semantics` now calls the build tool, so the content rules live in one place. It replaced a smaller copy of those rules. The two `tools/check_content.py` mentions in `content.schema.json` (no such file existed) now name the build tool. The schema itself is unchanged.
+
+**Verified:** 95 Python tests on 3.13 and 3.12, the six `tools/check_*.py`, two byte-identical builds. **Not verified:** the CI run itself, anything with Room or on a device (no Gradle file changed).
+
+**Open:** see "Gaps between the plan and the schema" in `docs/DATABASE.md`.
+
+---
+
 ## 2026-12-23: Phase 0 item 6, font specimen with the B3 direction
 
 Base: `main` at `de122fd`. Delivered as a patch.
