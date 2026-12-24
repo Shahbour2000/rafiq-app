@@ -4,7 +4,6 @@ their valid and invalid fixtures, the semantic content rules JSON Schema cannot 
 in shared/contracts/limits.json are derived from the schemas and reachable by a generated worst-case instance.
 Needs `jsonschema` (pinned in CI). Usage: check_contracts.py <repo-root>
 """
-import hashlib
 import json
 import re
 import sys
@@ -14,6 +13,7 @@ import jsonschema
 from jsonschema import Draft202012Validator
 
 sys.path.insert(0, str(Path(__file__).parent))
+import build_content  # noqa: E402
 import derive_limits  # noqa: E402
 
 CHECKER = jsonschema.FormatChecker()
@@ -36,44 +36,12 @@ def validator(schema):
 
 
 def content_semantics(doc):
-    """Rules from plan section 9 that need more than structure. Returns a list of problem strings."""
-    problems = []
-    units = {u["key"]: u for u in doc.get("textUnits", [])}
-    refs = {r["key"]: r for r in doc.get("references", [])}
-    licences = {l["key"]: l for l in doc.get("licences", [])}
-    sources = {s["key"]: s for s in doc.get("sources", [])}
-    for s in sources.values():
-        if s["licenceKey"] not in licences:
-            problems.append(f"source {s['key']}: unknown licence {s['licenceKey']}")
-    for u in units.values():
-        digest = "sha256:" + hashlib.sha256(u["arabicText"].encode("utf-8")).hexdigest()
-        if u["contentHash"] != digest:
-            problems.append(f"text unit {u['key']}: contentHash does not match arabicText (verbatim UTF-8)")
-        src = sources.get(u["arabicSourceKey"])
-        if src is None:
-            problems.append(f"text unit {u['key']}: unknown source {u['arabicSourceKey']}")
-        elif u["reviewStatus"] == "reviewed" and licences.get(src["licenceKey"], {}).get("permissionStatus") != "cleared":
-            problems.append(f"text unit {u['key']}: reviewed but licence of {src['key']} is not cleared")
-        if u["kind"] == "hadith" and u["reviewStatus"] == "reviewed" and u.get("hadithGrade") not in ("sahih", "hasan"):
-            problems.append(f"text unit {u['key']}: hadith ships only as sahih or hasan")
-    for r in refs.values():
-        if r["unitKey"] not in units:
-            problems.append(f"reference {r['key']}: unknown unit {r['unitKey']}")
-    for c in doc.get("unitContexts", []):
-        if c["unitKey"] not in units:
-            problems.append(f"unit context: unknown unit {c['unitKey']}")
-        if c["relation"] == "prescribed":
-            ref = refs.get(c.get("referenceKey", ""))
-            if ref is None or ref["unitKey"] != c["unitKey"]:
-                problems.append(f"unit context {c['unitKey']}/{c['tagKey']}: prescribed needs a reference of the same unit")
-    for col in doc.get("collections", []):
-        positions = [i["position"] for i in col["items"]]
-        if positions != sorted(set(positions)):
-            problems.append(f"collection {col['key']}: positions must be unique and ascending")
-        for i in col["items"]:
-            if i["unitKey"] not in units:
-                problems.append(f"collection {col['key']}: unknown unit {i['unitKey']}")
-    return problems
+    """Plan section 9 rules, as the content build tool enforces them. Returns a list of problem strings."""
+    try:
+        merged = build_content.merge([("content", doc)], load(build_content.SCHEMA_PATH))
+    except build_content.ContentError as e:
+        return [str(p) for p in e.problems]
+    return [str(p) for p in build_content.rule_problems(merged)]
 
 
 def digest_semantics(doc):

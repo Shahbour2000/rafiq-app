@@ -26,6 +26,14 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-24: Phase 1 البند 1، أداة بناء المحتوى (patch على `0e05940`)
+
+- **الطريقة:** `git format-patch`، تُطبَّق بـ`git am`.
+- **جديدة (4):** `tools/build_content.py`، `tools/tests/test_build_content.py`، `docs/DATABASE.md`، `docs/SPIKE_ROOM_PREBUILT_DB.md`.
+- **معدّلة (6):** `tools/check_contracts.py`، `content/schema/content.schema.json` (اسم الأداة في وصفين فقط)، `.github/workflows/ci.yml`، `docs/STATUS.md`، `CLAUDE_CHANGELOG.md`، `docs/CHANGES.md`.
+- **محذوفة (0):** لا شيء.
+- **التحقق:** 95 اختبار Python والفحوص الستة على لينكس. **لم يُنفَّذ:** CI، ولا أي شيء على Room أو على جهاز.
+
 ### التسليم 2026-12-23: البند 6، عيّنة الخطوط وقرار B3 المبدئي (patch على `de122fd`)
 
 **جديدة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/Digits.kt`، `core/domain/src/test/kotlin/com/rafiq/app/core/domain/DigitsTest.kt`، `app/src/androidTest/java/com/rafiq/app/SpecimenScreenshotTest.kt`، `docs/DECISIONS/0010-b3-fonts-and-digits.md`.
