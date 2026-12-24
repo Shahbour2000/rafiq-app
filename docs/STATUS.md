@@ -6,7 +6,7 @@ Last verified: 2026-12-23 against `main` at `4ca6aa8`.
 
 ## Current phase
 
-**Phase 0 is closed.** The owner closed it on 2026-12-23: he signed off decision B3, dropped the build gate that item 2 below used to ask for, and then installed the debug APK built from `main` at `78f129c` and approved the specimen on his phone. Phase 1 has started: the content build tool is the first item. The rest of Phase 1 waits on his answers to B1, B2, B18 and B24 (content reviewers, translation source, review rigor).
+**Phase 0 is closed.** The owner closed it on 2026-12-23: he signed off decision B3, dropped the build gate that item 2 below used to ask for, and then installed the debug APK built from `main` at `78f129c` and approved the specimen on his phone. Phase 1 has started: the content build tool is the first item, the tasbeeh counter the second. B1, B2, B18 and B24 were closed by the owner on 2026-12-24 (`docs/DECISIONS/0014`), so Phase 1 is not waiting on him for content decisions.
 
 What that closure does not prove: the owner-side items below (signing-key backup, baselines on named devices, mockup approval, the manual S1–S7 matrix) have no artefact in this repository. They are his to hold, and nothing here claims otherwise.
 
@@ -51,14 +51,14 @@ Recorded in `docs/DECISIONS/0012`. Two of these are now answered in `docs/DECISI
 ## Open decisions
 
 - B3: closed. Signed off by the owner on 2026-12-23: Amiri for all Arabic including the small labels, Source Serif 4 for Latin, numerals follow the app language. Record: `docs/DECISIONS/0010`.
-- B1, B2, B18, B24 (before Phase 1): who reviews Arabic content and English translations, the translation source and starter hadith set, review rigor, content licences. No religious content ships without a named reviewer, so Phase 1 cannot start before these.
+- B1, B2, B18, B24: **closed by the owner on 2026-12-24** (`docs/DECISIONS/0014`). He reviews the content himself, one reviewer plus the automated checks; sources are Tanzil for the Arabic Quran and sunnah.com for hadith and the English translation; every text is stored with its own source and version so a source swap is a change in one place.
 - The IBM Plex Sans Arabic files and their licence text are now unused. Removing them is a separate decision.
 - Whether instrumented tests (`app/src/androidTest`) are part of the definition of done. They run and pass in CI on API 26, 34 and 35; the question is whether that counts, or only the owner's own phone does.
 
 ## Constraints that must not be broken
 
 - Claude never pushes. Work is delivered as a branch or a patch and is reviewed before it reaches `main`.
-- Phase 1 does not start until Phase 0 is closed by the owner (closed 2026-12-23) and B1, B2, B18 and B24 are answered.
+- Phase 1 does not start until Phase 0 is closed by the owner (closed 2026-12-23) and B1, B2, B18 and B24 are answered (both done: 2026-12-23 and 2026-12-24).
 - Nothing is deployed.
 - The model for delivery work is Sonnet 5.6.
 
