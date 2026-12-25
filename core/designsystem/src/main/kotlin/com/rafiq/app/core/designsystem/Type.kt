@@ -45,6 +45,12 @@ object RafiqTypography {
     )
 
     fun materialTypography(script: ScriptTypography): Typography = Typography(
+        // The counter's number. Material's own display size, so no size is invented here; only the face changes,
+        // and the line height is left to the font because Amiri is taller than the platform face.
+        displayLarge = Typography().displayLarge.copy(
+            fontFamily = script.body.fontFamily,
+            lineHeight = TextUnit.Unspecified,
+        ),
         titleLarge = script.title,
         titleMedium = script.titleSecondary,
         bodyLarge = script.body,

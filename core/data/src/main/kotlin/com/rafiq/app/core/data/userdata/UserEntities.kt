@@ -1,0 +1,50 @@
+package com.rafiq.app.core.data.userdata
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+// One entity per table of UserSchema (core/domain), which stays the registry of names and retention classes.
+// UserSchemaInstrumentedTest compares the columns and keys Room creates with the SQL declared there.
+
+@Entity(tableName = "tasbeeh_counter", indices = [Index(value = ["dhikr_key"], unique = true)])
+data class CounterEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "dhikr_key") val dhikrKey: String,
+    val count: Long,
+    val target: Int?,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+@Entity(tableName = "tasbeeh_selection")
+data class SelectionEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "dhikr_key") val dhikrKey: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+@Entity(tableName = "tasbeeh_session")
+data class SessionEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "dhikr_key") val dhikrKey: String,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "last_tap_at") val lastTapAt: Long,
+    @ColumnInfo(name = "ended_at") val endedAt: Long?,
+    val taps: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+@Entity(tableName = "completion")
+data class CompletionEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "dhikr_key") val dhikrKey: String,
+    @ColumnInfo(name = "session_id") val sessionId: String,
+    val target: Int,
+    @ColumnInfo(name = "reached_at") val reachedAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)

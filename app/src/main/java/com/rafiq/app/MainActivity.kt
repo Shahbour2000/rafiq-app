@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.rafiq.app.core.designsystem.RafiqTheme
 
 /** AppCompatActivity is required for the runtime language switch on Android 8 to 12 (0005 R11). */
@@ -26,12 +27,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** Leaving the foreground is the last moment the process is sure to be alive: write what is pending. */
+    override fun onStop() {
+        (application as RafiqApplication).flushTasbeeh()
+        super.onStop()
+    }
 }
 
 /** One case per screen: a new screen adds a case instead of another flag next to the existing one. */
 private sealed interface Destination {
     data object Shell : Destination
     data object Specimen : Destination
+    data object Tasbeeh : Destination
 }
 
 /** Survives activity recreation, which the language switch causes on every supported version. */
@@ -40,9 +48,16 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
         when (destination) {
             Destination.Shell -> "shell"
             Destination.Specimen -> "specimen"
+            Destination.Tasbeeh -> "tasbeeh"
         }
     },
-    restore = { name -> if (name == "specimen") Destination.Specimen else Destination.Shell },
+    restore = { name ->
+        when (name) {
+            "specimen" -> Destination.Specimen
+            "tasbeeh" -> Destination.Tasbeeh
+            else -> Destination.Shell
+        }
+    },
 )
 
 @Composable
@@ -57,11 +72,18 @@ private fun Root() {
             selected = LanguageSwitcher.current(),
             onSelectLanguage = LanguageSwitcher::apply,
             onOpenSpecimen = { destination = Destination.Specimen },
+            onOpenTasbeeh = { destination = Destination.Tasbeeh },
         )
 
         Destination.Specimen -> {
             BackHandler { destination = Destination.Shell }
             SpecimenScreen(onBack = { destination = Destination.Shell })
+        }
+
+        // No back button on the screen: the system back gesture is the way out.
+        Destination.Tasbeeh -> {
+            BackHandler { destination = Destination.Shell }
+            TasbeehScreen((LocalContext.current.applicationContext as RafiqApplication).tasbeeh)
         }
     }
 }

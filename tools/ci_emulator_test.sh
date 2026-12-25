@@ -8,6 +8,7 @@ DIAG="${DIAG:-emulator-diagnostics}"
 APP_ID="${APP_ID:-com.rafiq.app}"
 PERSIST_CLASS="com.rafiq.app.LanguagePersistenceInstrumentedTest"
 SHOT_CLASS="com.rafiq.app.SpecimenScreenshotTest"
+COUNT_CLASS="com.rafiq.app.TasbeehPersistenceInstrumentedTest"
 mkdir -p "$DIAG"
 {
   adb wait-for-device
@@ -30,7 +31,7 @@ adb logcat -c
 # without its `-e specimenCapture true` and fails on its own assumption instead of skipping. That happened on
 # API 35 in run 51352359057. tools/androidtest_classes.py lists every class that declares @Test, minus the two
 # handled below, and exits non-zero when the list would be empty, so a new test class cannot be dropped silently.
-GRADLE_CLASSES=$(python3 tools/androidtest_classes.py . --exclude "$PERSIST_CLASS" --exclude "$SHOT_CLASS") || {
+GRADLE_CLASSES=$(python3 tools/androidtest_classes.py . --exclude "$PERSIST_CLASS" --exclude "$SHOT_CLASS" --exclude "$COUNT_CLASS") || {
   echo "could not determine the instrumented test classes to run" > "$LOG"
   STATUS=1
 }
@@ -115,6 +116,40 @@ else
 fi
 cat "$PSUM"
 
+# ---- The tasbeeh count across PROCESS DEATH ------------------------------------------------------------------
+# Phase 1 counts on the screen and waits for the row in user.db; the process is force-stopped; phase 2 starts a new
+# process and must show the same number. Same rule as above: OK from instrumentation AND the marker in logcat.
+CSUM="$DIAG/tasbeeh-persistence-summary.md"
+CSTATUS=1
+echo "### Tasbeeh count across process death" > "$CSUM"
+
+count_phase() { # $1 phase number, $2 test method, $3 marker expected in logcat
+  adb logcat -c
+  adb shell am instrument -w -e class "$COUNT_CLASS#$2" -e tasbeehPhase "$1" \
+    "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > "$DIAG/tasbeeh-phase$1.txt" 2>&1
+  adb logcat -d -v threadtime > "$DIAG/tasbeeh-phase$1-logcat.txt" 2>&1
+  cat "$DIAG/tasbeeh-phase$1.txt"
+  grep -q '^OK (' "$DIAG/tasbeeh-phase$1.txt" && grep -q "$3" "$DIAG/tasbeeh-phase$1-logcat.txt"
+}
+
+if [ -n "$APP_APK" ] && [ -n "$TEST_APK" ] \
+  && adb install -t "$APP_APK" > "$DIAG/tasbeeh-install.txt" 2>&1 \
+  && adb install -t "$TEST_APK" >> "$DIAG/tasbeeh-install.txt" 2>&1; then
+  if count_phase 1 phase1CountOnScreen COUNT_PHASE1_DONE; then
+    adb shell am force-stop "$APP_ID"
+    echo "pid after force-stop (empty means gone): $(adb shell pidof "$APP_ID")" > "$DIAG/tasbeeh-kill.txt"
+    count_phase 2 phase2CountSurvivesProcessDeath COUNT_PHASE2_OK && CSTATUS=0
+  fi
+fi
+adb uninstall "$APP_ID" > /dev/null 2>&1
+adb uninstall "$APP_ID.test" > /dev/null 2>&1
+if [ "$CSTATUS" -eq 0 ]; then
+  echo "- count survived process death: PASS" >> "$CSUM"
+else
+  echo "- **FAIL**, see tasbeeh-phase*.txt and tasbeeh-phase*-logcat.txt" >> "$CSUM"
+fi
+cat "$CSUM"
+
 # ---- Font specimen screenshots rendered by Android (decision B3) ---------------------------------------------
 # The display is set to 1080x2412 at 480 dpi (360 dp wide) to be close to a phone. It is still an emulator: the
 # test phone's screen, system font settings and vendor rendering are not reproduced.
@@ -152,4 +187,5 @@ fi
 
 [ "$STATUS" -ne 0 ] && exit "$STATUS"
 [ "$PSTATUS" -ne 0 ] && exit "$PSTATUS"
+[ "$CSTATUS" -ne 0 ] && exit "$CSTATUS"
 exit "$SSTATUS"

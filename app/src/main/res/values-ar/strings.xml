@@ -7,6 +7,8 @@
     <string name="language_system">لغة النظام</string>
     <string name="open_specimen">عيّنة الخطوط</string>
     <string name="back">رجوع</string>
+    <string name="tasbeeh_title">المسبحة</string>
+    <string name="tasbeeh_tap">المس للعدّ</string>
     <string name="specimen_title">عيّنة الخطوط</string>
     <string name="specimen_note">العربية بخط أميري والإنجليزية بخط Source Serif 4. احكم على وضوح القراءة على هاتفك داخل البيت وتحت الشمس. التخطيط والألوان مؤقتة.</string>
     <string name="specimen_section_arabic_plain">عربي بلا تشكيل</string>

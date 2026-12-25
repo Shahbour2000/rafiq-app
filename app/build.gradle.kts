@@ -63,6 +63,9 @@ dependencies {
 
     testImplementation(libs.junit)
 
+    // The store tests open the Room database directly; production code in app sees only the domain interface.
+    androidTestImplementation(libs.androidx.room.runtime)
+
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(platform(libs.compose.bom))

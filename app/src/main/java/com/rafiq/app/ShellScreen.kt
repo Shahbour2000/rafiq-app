@@ -36,6 +36,7 @@ fun ShellScreen(
     selected: LanguageChoice,
     onSelectLanguage: (LanguageChoice) -> Unit,
     onOpenSpecimen: () -> Unit,
+    onOpenTasbeeh: () -> Unit,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -74,6 +75,16 @@ fun ShellScreen(
                     selected = selected == LanguageChoice.ENGLISH,
                     onSelect = { onSelectLanguage(LanguageChoice.ENGLISH) },
                 )
+            }
+
+            Button(
+                onClick = onOpenTasbeeh,
+                shape = RafiqShapes.interactive,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = RafiqSpacing.minTouchTarget),
+            ) {
+                Text(text = stringResource(R.string.tasbeeh_title))
             }
 
             Button(

@@ -36,7 +36,7 @@ jobs:
       - name: Write verification metadata for every task CI uses
         run: |
           gradle --no-daemon --console=plain --write-verification-metadata sha256 \
-            help assembleDebug testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest
+            help assembleDebug testDebugUnitTest :core:domain:test :app:lintDebug :app:assembleDebugAndroidTest
           test -s gradle/verification-metadata.xml
           grep -c '<component ' gradle/verification-metadata.xml | tee -a "$GITHUB_STEP_SUMMARY"
 
