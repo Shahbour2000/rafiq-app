@@ -37,6 +37,12 @@ What that closure does not prove: the owner-side items below (signing-key backup
 3. **Arabic and English strings complete and in step.**
    - Acceptance: `python3 tools/check_strings.py .` fails today on the two missing Arabic keys and passes after they are added; the same check must also flag hardcoded literals in the Compose screens.
 
+## Owner's items of 2026-12-25, in order
+
+1. **user.db on Room, with the counter (one screen, one number, one button).** Written, **not built**: `gradle/verification-metadata.xml` has no entry for Room or KSP, so CI fails until the `deps-verification` workflow has run on the branch and its file is committed. Also commit the generated `core/data/schemas/`. Record: `docs/DECISIONS/0015`.
+2. **Floating counter over other apps.** Not started. A report of what Android and Honor will not allow comes before any code.
+3. **Design tokens file and theme layer; no literal colour, font size or dp in screens.** Not started.
+
 ## Settled by the owner on 2026-12-23
 
 - **Cadence and quiet defaults** (`docs/DECISIONS/0013`): the daily question re-offers itself calmly, inside the app only, never as a notification, with no counts and no reference to a skip, and it is **not a cadence signal at all** - its answers and skips are excluded, so skipping can never move a level; the three essential occasions (morning, evening, before sleep) are the baseline and sit outside the AI's allowance, which defaults to three a day and one an hour; and the cadence follows consistency - 3, then 5, then up to 8 essential occasions a day - one level per 14 days on two explicit ratios (completion and dismissal of reminders only), easing off rather than pushing, with the level never shown and no return message ever. The window lengths and percentages are proposed implementation defaults, open to tuning; the shape is his. Contract: `shared/contracts/docs/NOTIFICATION_POLICY.md`.

@@ -15,6 +15,20 @@ How to use this file:
 
 ---
 
+## 2026-12-25: user.db on Room and the one-button tasbeeh counter
+
+Base: `main` at `bbab480`. Delivered as a patch.
+
+**Added:** the five domain files of `docs/handoffs/2026-12-25-tasbeeh-domain-source.md`, unchanged; `TasbeehController` (pure Kotlin); Room entities, DAO, database and store in `core/data`; `RafiqApplication`; `TasbeehScreen`; unit and instrumented tests; a process-death phase for the count in `tools/ci_emulator_test.sh`; decision 0015.
+
+**Changed:** version catalog (Room 2.8.5, KSP 2.3.13); a display style for the number in `Type.kt`; a shell button and the route to the counter. **CI now runs `:core:domain:test`:** `testDebugUnitTest` never included the plain Kotlin module, so its earlier tests were not running.
+
+**Verified:** 95 Python tests, the six `tools/check_*.py`, and the 22 `core/domain` tests compiled with Kotlin 2.0.21 (the compiler inside a local Gradle), not the project's 2.5.0. **Not verified:** any Gradle build, KSP, Room, lint, or instrumented test. No dependency checksum was written.
+
+**Open:** the key `free` for the plain counter was chosen by Claude; the session idle time and save delays are the handover's proposed defaults.
+
+---
+
 ## 2026-12-24: Phase 1 item 1, content build tool
 
 Base: `main` at `0e05940`. Delivered as a patch.

@@ -1,6 +1,22 @@
 # Database
 
-Two databases (plan 8). Only `content.db` exists so far, as the output of a build tool; the app does not open it yet. `user.db` arrives with later items.
+Two databases (plan 8). `content.db` is the output of a build tool; the app does not open it yet. `user.db` is a Room database (decision 0015).
+
+## user.db
+
+Version 1, in `core/data` (`userdata/`). Tables and retention classes are declared in `UserSchema` (`core/domain`).
+
+| Table | Class (13.2) | Holds |
+| --- | --- | --- |
+| `tasbeeh_counter` | B | count and target per dhikr key; one row per key |
+| `tasbeeh_selection` | B | the chosen dhikr key, one row |
+| `tasbeeh_session` | A1 | a run of taps |
+| `completion` | A1 | a target reached |
+
+- Ids are UUIDs; every table has `updated_at` and `deleted_at`.
+- The exported schema is written to `core/data/schemas/` by the build and must be committed: migration tests need it.
+- No destructive fallback. A version bump needs a tested migration.
+- The retention job for A1 rows does not exist yet.
 
 ## content.db
 
