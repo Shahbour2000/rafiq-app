@@ -29,8 +29,8 @@ jobs:
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/17831779839/zip" -o /tmp/a.zip
           rm -rf /tmp/a && mkdir -p /tmp/a && unzip -o /tmp/a.zip -d /tmp/a
-          test -s /tmp/a/gradle/verification-metadata.xml
-          cp /tmp/a/gradle/verification-metadata.xml gradle/verification-metadata.xml
+          test -s /tmp/a/verification-metadata.xml
+          cp /tmp/a/verification-metadata.xml gradle/verification-metadata.xml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add gradle/verification-metadata.xml
