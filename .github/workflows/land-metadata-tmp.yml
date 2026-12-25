@@ -3,7 +3,8 @@
 name: land-metadata-tmp
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [room-conversion]
 
 permissions:
   contents: write
