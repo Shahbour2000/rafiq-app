@@ -13,7 +13,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,9 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import com.rafiq.app.core.designsystem.RafiqShapes
-import com.rafiq.app.core.designsystem.RafiqSpacing
+import com.rafiq.app.core.designsystem.RafiqTheme
 import com.rafiq.app.core.domain.LanguageChoice
 
 /**
@@ -38,27 +35,27 @@ fun ShellScreen(
     onOpenSpecimen: () -> Unit,
     onOpenTasbeeh: () -> Unit,
 ) {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = Modifier.fillMaxSize(), color = RafiqTheme.colors.background) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(RafiqSpacing.gutter),
-            verticalArrangement = Arrangement.spacedBy(RafiqSpacing.medium),
+                .padding(RafiqTheme.spacing.gutter),
+            verticalArrangement = Arrangement.spacedBy(RafiqTheme.spacing.medium),
         ) {
-            Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-            Text(text = stringResource(R.string.shell_tagline), style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(R.string.app_name), style = RafiqTheme.typography.titleLarge)
+            Text(text = stringResource(R.string.shell_tagline), style = RafiqTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.shell_status),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = RafiqTheme.typography.bodyMedium,
+                color = RafiqTheme.colors.onSurfaceVariant,
             )
 
-            Text(text = stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(R.string.language_title), style = RafiqTheme.typography.titleMedium)
             // selectableGroup is what makes TalkBack announce "1 of 3" for the three radio buttons.
             Column(
                 modifier = Modifier.selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(RafiqSpacing.medium),
+                verticalArrangement = Arrangement.spacedBy(RafiqTheme.spacing.medium),
             ) {
                 LanguageOption(
                     label = stringResource(R.string.language_system),
@@ -79,20 +76,20 @@ fun ShellScreen(
 
             Button(
                 onClick = onOpenTasbeeh,
-                shape = RafiqShapes.interactive,
+                shape = RafiqTheme.shapes.interactive,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = RafiqSpacing.minTouchTarget),
+                    .heightIn(min = RafiqTheme.spacing.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.tasbeeh_title))
             }
 
             Button(
                 onClick = onOpenSpecimen,
-                shape = RafiqShapes.interactive,
+                shape = RafiqTheme.shapes.interactive,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = RafiqSpacing.minTouchTarget),
+                    .heightIn(min = RafiqTheme.spacing.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.open_specimen))
             }
@@ -105,12 +102,12 @@ private fun LanguageOption(label: String, selected: Boolean, onSelect: () -> Uni
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = RafiqSpacing.minTouchTarget)
+            .heightIn(min = RafiqTheme.spacing.minTouchTarget)
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RafiqSpacing.small),
+        horizontalArrangement = Arrangement.spacedBy(RafiqTheme.spacing.small),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        Text(text = label, style = RafiqTheme.typography.bodyLarge)
     }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the Phase 0 mockups (A-0.3): Today, Tasbeeh, Library, Settings, each in Arabic RTL and English LTR.
-One template + the design tokens of core/designsystem/Colors.kt; no religious text (placeholders only).
+One template + the design tokens of core/designsystem/.../Tokens.kt; no religious text (placeholders only).
 Usage: generate.py <out-dir>   (needs Playwright with Chromium; writes <screen>-<lang>.html and .png)
 Mockups are proposals to approve, not the implementation.
 """

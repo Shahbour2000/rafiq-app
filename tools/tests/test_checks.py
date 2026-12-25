@@ -153,14 +153,14 @@ class Contrast(unittest.TestCase):
         self.assertAlmostEqual(cc.ratio("1F2A27", "F7F4EE"), 13.48, places=2)
 
     def test_real_tokens_pass(self):
-        kt = next(REPO.glob("core/designsystem/src/main/kotlin/**/Colors.kt"))
+        kt = next(REPO.glob("core/designsystem/src/main/kotlin/**/Tokens.kt"))
         problems, _ = cc.check(kt)
         self.assertEqual(problems, [])
 
     def test_low_contrast_fails(self):
         with tempfile.TemporaryDirectory() as d:
-            kt = Path(d) / "Colors.kt"
-            text = next(REPO.glob("core/designsystem/src/main/kotlin/**/Colors.kt")).read_text()
+            kt = Path(d) / "Tokens.kt"
+            text = next(REPO.glob("core/designsystem/src/main/kotlin/**/Tokens.kt")).read_text()
             kt.write_text(text.replace("0xFF826633", "0xFF8A6D3B"))
             problems, _ = cc.check(kt)
             self.assertTrue(any("LightSecondary" in p for p in problems))

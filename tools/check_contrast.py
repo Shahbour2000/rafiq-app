@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WCAG contrast check of the design tokens (plan section 16). Reads core/designsystem/.../Colors.kt.
+"""WCAG contrast check of the design tokens (plan section 16). Reads core/designsystem/.../Tokens.kt.
 Text pairs must reach 4.5:1 on background and on surface (AA, normal text); error text and primary
 (as text) too. Usage: check_contrast.py [repo_root]
 """
@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-COLOR_LINE = re.compile(r"^val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)", re.M)
+COLOR_LINE = re.compile(r"^(?:internal )?val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)", re.M)
 TEXT_COLORS = ["Text", "TextMuted", "Primary", "Secondary", "Error"]
 
 
@@ -24,8 +24,8 @@ def ratio(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-def check(colors_kt: Path):
-    tokens = dict(COLOR_LINE.findall(colors_kt.read_text(encoding="utf-8")))
+def check(tokens_kt: Path):
+    tokens = dict(COLOR_LINE.findall(tokens_kt.read_text(encoding="utf-8")))
     problems, rows = [], []
     for theme in ("Light", "Dark"):
         for bg in ("Background", "Surface"):
@@ -50,7 +50,7 @@ def check(colors_kt: Path):
 
 def main(argv):
     root = Path(argv[1]).resolve() if len(argv) > 1 else Path.cwd()
-    kt = next(root.glob("core/designsystem/src/main/kotlin/**/Colors.kt"))
+    kt = next(root.glob("core/designsystem/src/main/kotlin/**/Tokens.kt"))
     problems, rows = check(kt)
     for theme, t, bg, r in rows:
         print(f"{theme:5} {t:10} on {bg:10} {r:5.2f}:1")

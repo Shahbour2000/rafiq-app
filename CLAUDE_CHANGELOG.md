@@ -15,6 +15,18 @@ How to use this file:
 
 ---
 
+## 2026-12-25: design tokens and theme layer
+
+Base: `main` at `ff6660b`. Delivered as a patch.
+
+**Changed:** `Colors.kt`, `Fonts.kt`, `Spacing.kt` and `Type.kt` are merged into one `Tokens.kt`; raw tokens are `internal` and screens use `RafiqTheme.*`. `RafiqFonts`, `RafiqTypography` and `LocalScriptTypography` are gone. `tools/check_contrast.py` reads `Tokens.kt`. Decision 0016.
+
+**Added:** `tools/check_design_tokens.py`, its tests and a CI step.
+
+**Verified:** the Python tests and every `tools/check_*.py`; a type-check of the design system, the three screens and `core/domain` with Kotlin 2.0.21 against hand-written Compose stubs. **Not verified:** no real compile against Compose, no Gradle build, lint or device test.
+
+---
+
 ## 2026-12-25: user.db on Room and the one-button tasbeeh counter
 
 Base: `main` at `bbab480`. Delivered as a patch.

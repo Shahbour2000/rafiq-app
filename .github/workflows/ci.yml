@@ -45,6 +45,9 @@ jobs:
       - name: Contrast of design tokens
         run: python3 tools/check_contrast.py .
 
+      - name: Design tokens (no literal colour, size or dp in screens)
+        run: python3 tools/check_design_tokens.py .
+
       - name: Contracts (schemas, fixtures, derived size limits)
         run: python3 tools/check_contracts.py .
 

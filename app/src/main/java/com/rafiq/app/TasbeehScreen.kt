@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,8 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.rafiq.app.core.designsystem.RafiqShapes
-import com.rafiq.app.core.designsystem.RafiqSpacing
+import com.rafiq.app.core.designsystem.RafiqTheme
 import com.rafiq.app.core.domain.localizeDigits
 import com.rafiq.app.core.domain.tasbeeh.TasbeehController
 
@@ -47,12 +45,12 @@ fun TasbeehScreen(controller: TasbeehController) {
     val locales = LocalConfiguration.current.locales
     val language = if (locales.isEmpty) "" else locales[0].language
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = Modifier.fillMaxSize(), color = RafiqTheme.colors.background) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
-                .padding(RafiqSpacing.gutter),
-            verticalArrangement = Arrangement.spacedBy(RafiqSpacing.medium),
+                .padding(RafiqTheme.spacing.gutter),
+            verticalArrangement = Arrangement.spacedBy(RafiqTheme.spacing.medium),
         ) {
             // Number and button share the height equally, so the button is easy to hit without looking.
             Box(
@@ -64,7 +62,7 @@ fun TasbeehScreen(controller: TasbeehController) {
                 // Blank while the stored count is being read; a zero there would look like a lost count.
                 Text(
                     text = count?.let { localizeDigits(it.toString(), language) }.orEmpty(),
-                    style = MaterialTheme.typography.displayLarge,
+                    style = RafiqTheme.typography.displayLarge,
                     modifier = Modifier
                         .testTag(TASBEEH_COUNT_TAG)
                         .semantics { liveRegion = LiveRegionMode.Polite },
@@ -73,13 +71,13 @@ fun TasbeehScreen(controller: TasbeehController) {
             Button(
                 onClick = controller::tap,
                 enabled = count != null,
-                shape = RafiqShapes.interactive,
+                shape = RafiqTheme.shapes.interactive,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .testTag(TASBEEH_BUTTON_TAG),
             ) {
-                Text(text = stringResource(R.string.tasbeeh_tap), style = MaterialTheme.typography.titleLarge)
+                Text(text = stringResource(R.string.tasbeeh_tap), style = RafiqTheme.typography.titleLarge)
             }
         }
     }
