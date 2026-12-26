@@ -2,7 +2,7 @@
 
 Current state of this repository. Written to be checked, not believed: every "done" line names the file that carries it and the check that proves it. Anything that exists only as a claim in an older document is listed under "Not in the repo".
 
-Last verified: 2026-12-26 against `main` at `3acc9b0` (design tokens and theme layer landed; CI green).
+Last verified: 2026-12-26 against `main` at `625bc95` (floating counter and Quick Settings tile landed; CI green; the owner's device test on the Honor X7b is recorded under his items below).
 
 ## Current phase
 
@@ -40,7 +40,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 ## Owner's items of 2026-12-25, in order
 
 1. **user.db on Room, with the counter (one screen, one number, one button).** Done (`ff6660b`, PR #7; CI green on every job, as reported by the owner). Record: `docs/DECISIONS/0015`.
-2. **Floating counter over other apps.** The report was given on 2026-12-26 and the owner chose both an overlay and a Quick Settings tile. Written, **not yet built by Gradle and not tried on a device**: this patch. Record: `docs/DECISIONS/0017`.
+2. **Floating counter over other apps.** The report was given on 2026-12-26 and the owner chose both an overlay and a Quick Settings tile. Built and landed as `625bc95` (CI green on every job). **Tried by the owner on his Honor X7b (Android 14) on 2026-12-26: the tasbeeh counter, the floating bubble over other apps and the Quick Settings tile all work.** He called the design provisional on that date ("the designs will change later"), so no design work is done on it now. Record: `docs/DECISIONS/0017`.
 3. **Design tokens file and theme layer; no literal colour, font size or dp in screens.** Written and compiled: landed as `3acc9b0`, CI green on it. Taken before item 2 on the owner's instruction of 2026-12-24, so that the floating counter is built on the tokens. `tools/check_design_tokens.py` guards it. Record: `docs/DECISIONS/0016`.
 
 ## Settled by the owner on 2026-12-23
