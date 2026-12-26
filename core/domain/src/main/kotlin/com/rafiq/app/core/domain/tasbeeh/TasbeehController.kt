@@ -18,7 +18,10 @@ class TasbeehController(
     private val onError: (Exception) -> Unit,
 ) {
     private var counter: TasbeehCounter? = null
-    private var listener: ((Long?) -> Unit)? = null
+    private val observers = mutableListOf<(Long?) -> Unit>()
+
+    /** Tile taps that arrived while the stored count was still being read. */
+    private var queuedTaps = 0
     private var dirtySince: Long? = null
     private var cancelTimer: (() -> Unit)? = null
 
@@ -29,16 +32,34 @@ class TasbeehController(
         load()
     }
 
-    /** Null stops observing. A new observer is told the current value at once. */
-    fun observe(observer: ((Long?) -> Unit)?) {
-        listener = observer
-        observer?.invoke(count)
+    /**
+     * The screen, the floating window and the tile can all watch at once. A new observer is told the current value
+     * at once; the returned function stops it.
+     */
+    fun observe(observer: (Long?) -> Unit): () -> Unit {
+        observers += observer
+        observer(count)
+        return { observers -= observer }
+    }
+
+    /**
+     * A tap from the Quick Settings tile. The tile may have just started the process, so a tap that beats the
+     * first read is kept rather than dropped, and each one is written at once because the process may be
+     * short-lived.
+     */
+    fun tapAndSave() {
+        if (counter == null) {
+            queuedTaps++
+            return
+        }
+        tap()
+        flush()
     }
 
     fun tap() {
         val current = counter ?: return
         current.tap()
-        listener?.invoke(current.count)
+        notifyObservers()
         val now = clock()
         val since = dirtySince ?: now.also { dirtySince = it }
         schedule(SaveTiming.delayMillis(since, now))
@@ -66,6 +87,11 @@ class TasbeehController(
         }
     }
 
+    private fun notifyObservers() {
+        // A copy: an observer may stop watching from inside its own call.
+        observers.toList().forEach { it(count) }
+    }
+
     private fun schedule(delayMillis: Long) {
         cancelTimer?.invoke()
         cancelTimer = postMain(delayMillis) { flush() }
@@ -77,8 +103,13 @@ class TasbeehController(
             try {
                 val stored = store.load(defaultKey)
                 postMain(0) {
-                    counter = TasbeehCounter(stored, clock, newId)
-                    listener?.invoke(count)
+                    val loaded = TasbeehCounter(stored, clock, newId)
+                    counter = loaded
+                    val queued = queuedTaps
+                    queuedTaps = 0
+                    repeat(queued) { loaded.tap() }
+                    notifyObservers()
+                    if (queued > 0) flush()
                 }
             } catch (e: Exception) {
                 postMain(0) {

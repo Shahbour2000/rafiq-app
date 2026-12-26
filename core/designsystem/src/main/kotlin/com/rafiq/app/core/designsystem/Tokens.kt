@@ -181,6 +181,8 @@ class RafiqSpacing internal constructor(
     val large: Dp,
     val gutter: Dp,
     val minTouchTarget: Dp,
+    /** The floating counter's tap area: large enough to hit without looking, small enough to leave the app under it. */
+    val floatingCounter: Dp,
 )
 
 internal val Spacing = RafiqSpacing(
@@ -189,6 +191,7 @@ internal val Spacing = RafiqSpacing(
     large = 24.dp,
     gutter = 16.dp,
     minTouchTarget = 48.dp,
+    floatingCounter = 72.dp,
 )
 
 /** One corner radius for interactive surfaces (plan section 16). */

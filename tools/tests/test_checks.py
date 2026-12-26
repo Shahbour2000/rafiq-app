@@ -1,3 +1,4 @@
+import re
 import shutil
 import sys
 import tempfile
@@ -83,6 +84,38 @@ class Manifest(unittest.TestCase):
     def test_exported_receiver_fails(self):
         self.manifest.write_text(self.manifest.read_text().replace("</application>", '<receiver android:name=".R" android:exported="true" /></application>'))
         self.assertTrue(any("exported component" in p for p in cm.check(self.manifest)))
+
+    def edit(self, old, new):
+        text = self.manifest.read_text()
+        self.assertIn(old, text)
+        self.manifest.write_text(text.replace(old, new, 1))
+
+    def add_permission(self, name):
+        self.edit("<application", f'<uses-permission android:name="{name}" />\n<application')
+
+    def test_the_three_allowed_permissions_are_the_ones_declared(self):
+        declared = sorted(re.findall(r'<uses-permission android:name="android\.permission\.(\w+)"', self.manifest.read_text()))
+        self.assertEqual(declared, ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "SYSTEM_ALERT_WINDOW"])
+
+    def test_post_notifications_is_rejected(self):
+        self.add_permission("android.permission.POST_NOTIFICATIONS")
+        self.assertTrue(any("POST_NOTIFICATIONS" in p for p in cm.check(self.manifest)))
+
+    def test_sdk23_permission_form_is_rejected_even_for_an_allowed_name(self):
+        self.edit("<application", '<uses-permission-sdk-23 android:name="android.permission.FOREGROUND_SERVICE" />\n<application')
+        self.assertTrue(any("uses-permission-sdk-23" in p for p in cm.check(self.manifest)))
+
+    def test_tile_service_without_the_system_bind_permission_is_rejected(self):
+        self.edit('android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"', "")
+        self.assertTrue(any("exported component" in p for p in cm.check(self.manifest)))
+
+    def test_another_exported_service_with_the_bind_permission_is_rejected(self):
+        self.edit("</application>", '<service android:name=".Other" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" /></application>')
+        self.assertTrue(any(".Other" in p for p in cm.check(self.manifest)))
+
+    def test_special_use_service_must_say_why(self):
+        self.edit("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE", "something.else")
+        self.assertTrue(any("specialUse" in p for p in cm.check(self.manifest)))
 
 
 class Workflows(unittest.TestCase):

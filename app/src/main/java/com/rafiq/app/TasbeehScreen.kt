@@ -36,9 +36,9 @@ const val TASBEEH_BUTTON_TAG = "tasbeeh_button"
 fun TasbeehScreen(controller: TasbeehController) {
     var count by remember(controller) { mutableStateOf(controller.count) }
     DisposableEffect(controller) {
-        controller.observe { count = it }
+        val stopObserving = controller.observe { count = it }
         onDispose {
-            controller.observe(null)
+            stopObserving()
             controller.flush()
         }
     }

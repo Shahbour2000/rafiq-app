@@ -34,6 +34,7 @@ fun ShellScreen(
     onSelectLanguage: (LanguageChoice) -> Unit,
     onOpenSpecimen: () -> Unit,
     onOpenTasbeeh: () -> Unit,
+    onStartFloatingCounter: () -> Unit,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = RafiqTheme.colors.background) {
         Column(
@@ -82,6 +83,17 @@ fun ShellScreen(
                     .heightIn(min = RafiqTheme.spacing.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.tasbeeh_title))
+            }
+
+            // Here and not on the counter screen, which stays one number and one button.
+            Button(
+                onClick = onStartFloatingCounter,
+                shape = RafiqTheme.shapes.interactive,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = RafiqTheme.spacing.minTouchTarget),
+            ) {
+                Text(text = stringResource(R.string.floating_counter))
             }
 
             Button(

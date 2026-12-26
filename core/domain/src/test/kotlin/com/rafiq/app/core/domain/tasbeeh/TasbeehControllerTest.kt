@@ -83,10 +83,10 @@ class TasbeehControllerTest {
     fun anObserverHearsTheCurrentValueAndEveryTap() {
         val heard = mutableListOf<Long?>()
         val controller = env.controller()
-        controller.observe { heard += it }
+        val stop = controller.observe { heard += it }
         env.advance(0)
         controller.tap()
-        controller.observe(null)
+        stop()
         controller.tap()
         assertEquals(listOf(null, 0L, 1L), heard)
     }

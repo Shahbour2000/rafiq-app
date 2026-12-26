@@ -9,6 +9,10 @@
     <string name="back">رجوع</string>
     <string name="tasbeeh_title">المسبحة</string>
     <string name="tasbeeh_tap">المس للعدّ</string>
+    <string name="floating_counter">العداد العائم</string>
+    <string name="floating_close">إغلاق</string>
+    <string name="floating_explain">ليظهر العداد فوق التطبيقات الأخرى، فعّل «العرض فوق التطبيقات الأخرى» لرفيق ثم ارجع.</string>
+    <string name="floating_explain_restricted">إن لم تستطع تفعيله: الإعدادات، التطبيقات، رفيق، ⋮، «السماح بالإعدادات المحظورة»، ثم أعد المحاولة.</string>
     <string name="specimen_title">عيّنة الخطوط</string>
     <string name="specimen_note">العربية بخط أميري والإنجليزية بخط Source Serif 4. احكم على وضوح القراءة على هاتفك داخل البيت وتحت الشمس. التخطيط والألوان مؤقتة.</string>
     <string name="specimen_section_arabic_plain">عربي بلا تشكيل</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Phase 0 requests no permissions (0005 R12). Each later permission needs a documented reason. -->
+    <!-- Only the floating counter asks for anything (docs/DECISIONS/0017); tools/check_manifest.py holds the
+         allowlist. POST_NOTIFICATIONS is deliberately not requested. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
         android:name=".RafiqApplication"
@@ -23,6 +27,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The floating counter. Runs only while its window is on screen: started from Rafiq's own button,
+             never at boot, never restarted by the system. -->
+        <service
+            android:name=".FloatingCounterService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="A dhikr (tasbeeh) counter in a small window that the user opens from the app to count while using other apps. It runs only while that window is shown and stops when the user closes it." />
+        </service>
+
+        <!-- Counting from Quick Settings: needs no permission and no running service. -->
+        <service
+            android:name=".CounterTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_counter"
+            android:label="@string/tasbeeh_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!-- Keeps the chosen app language across restarts on Android 8 to 12 (0005 R11). -->
         <service

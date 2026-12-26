@@ -1,6 +1,11 @@
 package com.rafiq.app
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,18 +18,64 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.rafiq.app.core.designsystem.RafiqTheme
+import com.rafiq.app.core.domain.floating.FloatingCounterFlow
+import com.rafiq.app.core.domain.floating.FloatingEffect
+import com.rafiq.app.core.domain.floating.FloatingStep
+import com.rafiq.app.core.domain.floating.FloatingTransition
 
 /** AppCompatActivity is required for the runtime language switch on Android 8 to 12 (0005 R11). */
 class MainActivity : AppCompatActivity() {
+    private var floatingStep by mutableStateOf(FloatingStep.IDLE)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15 (API 35) draws every app edge to edge whether or not it asks. Calling this keeps the same
         // behaviour on older versions and lets the screens pad for the system bars themselves.
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // The activity can be recreated while the user is in system settings.
+        savedInstanceState?.getString(FLOATING_STEP)?.let { floatingStep = FloatingStep.valueOf(it) }
         setContent {
             RafiqTheme {
-                Root()
+                Root(onStartFloatingCounter = { apply(FloatingCounterFlow.request(overlayGranted())) })
+                if (floatingStep == FloatingStep.EXPLAINING) {
+                    FloatingExplanation(
+                        onAccept = { apply(FloatingCounterFlow.accept(floatingStep)) },
+                        onDecline = { apply(FloatingCounterFlow.decline()) },
+                    )
+                }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        apply(FloatingCounterFlow.resume(floatingStep, overlayGranted()))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(FLOATING_STEP, floatingStep.name)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun overlayGranted() = Settings.canDrawOverlays(this)
+
+    private fun apply(transition: FloatingTransition) {
+        floatingStep = transition.step
+        when (transition.effect) {
+            FloatingEffect.NONE -> Unit
+            FloatingEffect.START_COUNTER -> FloatingCounterService.show(this)
+            FloatingEffect.OPEN_OVERLAY_SETTINGS -> openOverlaySettings()
+        }
+    }
+
+    /** From Android 11 this opens the list of all apps; the package address is honoured only below that. */
+    private fun openOverlaySettings() {
+        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.e("RafiqFloating", "no overlay settings screen on this phone", e)
+            floatingStep = FloatingStep.IDLE
         }
     }
 
@@ -34,6 +85,8 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 }
+
+private const val FLOATING_STEP = "floating_step"
 
 /** One case per screen: a new screen adds a case instead of another flag next to the existing one. */
 private sealed interface Destination {
@@ -61,7 +114,7 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
 )
 
 @Composable
-private fun Root() {
+private fun Root(onStartFloatingCounter: () -> Unit) {
     var destination by rememberSaveable(stateSaver = DestinationSaver) {
         mutableStateOf<Destination>(Destination.Shell)
     }
@@ -73,6 +126,7 @@ private fun Root() {
             onSelectLanguage = LanguageSwitcher::apply,
             onOpenSpecimen = { destination = Destination.Specimen },
             onOpenTasbeeh = { destination = Destination.Tasbeeh },
+            onStartFloatingCounter = onStartFloatingCounter,
         )
 
         Destination.Specimen -> {
