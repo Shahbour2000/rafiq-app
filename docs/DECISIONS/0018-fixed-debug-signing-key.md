@@ -35,5 +35,9 @@ deletes `user.db` (the count and the settings) because there is no backup yet (p
 - `ci/debug.keystore` exists and is tracked (`.gitignore` keeps `*.keystore` out except this one path).
 - The certificate the APK is signed with equals the keystore's certificate
   (`SHA256 D6:76:33:F6:80:71:01:D9:3D:DA:8D:CD:C9:D4:1F:7F:A3:BC:17:F7:DB:FA:0B:CF:5C:C3:A2:E2:CC:A2:28:D2`).
-  Verified on the CI artifact of the first build after this change.
+  Verified on the CI artifact of the first build after this change: the certificate DER sits verbatim in the
+  APK Signing Block, at offset 15465216 of the 15,512,797-byte file.
+- **Two builds, one signature.** Run `51955230004` (`adcda53`) and run `51956610230` (`cf19a2f`, an empty commit
+  over the same tree) produced byte-identical artifacts: both `app-debug.apk` at 15,512,797 bytes, both
+  `sha256 ab9a5505599ea0f9...`, both carrying the certificate above. Nothing depends on the runner any more.
 - `release` has no `signingConfig` in `app/build.gradle.kts`.
