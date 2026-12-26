@@ -2,7 +2,7 @@
 
 Current state of this repository. Written to be checked, not believed: every "done" line names the file that carries it and the check that proves it. Anything that exists only as a claim in an older document is listed under "Not in the repo".
 
-Last verified: 2026-12-25 against `main` at `ff6660b` plus the design tokens patch.
+Last verified: 2026-12-26 against `main` at `3acc9b0` (design tokens and theme layer landed; CI green).
 
 ## Current phase
 
@@ -41,7 +41,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 1. **user.db on Room, with the counter (one screen, one number, one button).** Done (`ff6660b`, PR #7; CI green on every job, as reported by the owner). Record: `docs/DECISIONS/0015`.
 2. **Floating counter over other apps.** Not started. A report of what Android and Honor will not allow comes before any code.
-3. **Design tokens file and theme layer; no literal colour, font size or dp in screens.** Written, **not compiled**: taken before item 2 on the owner's instruction of 2026-12-24, so that the floating counter is built on the tokens. `tools/check_design_tokens.py` guards it; the first CI run is the first compile. Record: `docs/DECISIONS/0016`.
+3. **Design tokens file and theme layer; no literal colour, font size or dp in screens.** Written and compiled: landed as `3acc9b0`, CI green on it. Taken before item 2 on the owner's instruction of 2026-12-24, so that the floating counter is built on the tokens. `tools/check_design_tokens.py` guards it. Record: `docs/DECISIONS/0016`.
 
 ## Settled by the owner on 2026-12-23
 
