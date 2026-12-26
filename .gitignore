@@ -12,6 +12,8 @@ captures/
 # Secrets and signing: never in this repository (docs/EXECUTION_GUIDE 9-e, 0005 R7, R8)
 *.jks
 *.keystore
+# The one exception: the fixed debug key every build shares (docs/DECISIONS/0018).
+!ci/debug.keystore
 *.p12
 *.pfx
 keystore.properties

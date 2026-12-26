@@ -22,10 +22,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // One fixed debug key, committed on purpose (docs/DECISIONS/0018): every debug build, on this machine or in
+        // CI, carries the same signature, so a new APK installs over the previous one instead of being refused.
+        // It is a debug key and nothing else. No release build uses it: `release` below sets no signingConfig, so a
+        // release stays unsigned until the real signing key exists (plan Phase 4, Phase 0 item 9).
+        create("rafiqDebug") {
+            storeFile = rootProject.file("ci/debug.keystore")
+            storeType = "PKCS12"
+            storePassword = "rafiq-debug"
+            keyAlias = "rafiq-debug"
+            keyPassword = "rafiq-debug"
+        }
+    }
+
     buildTypes {
         debug {
             // Pseudo-locales (en-XA, ar-XB) expose truncation and hard-coded text (plan section 5).
             isPseudoLocalesEnabled = true
+            signingConfig = signingConfigs.getByName("rafiqDebug")
         }
         release {
             // No workflow builds release yet, so the first real compile of this block is the owner's first
