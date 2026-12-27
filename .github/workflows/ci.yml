@@ -202,6 +202,14 @@ jobs:
             "$SDKM" $need
           fi
 
+      # The Library tests read a content.db built from synthetic fixtures. It goes into the test APK only.
+      - name: Build the fixture content.db for the instrumented tests
+        run: |
+          set -eu
+          python3 -c "import jsonschema" 2>/dev/null || pip install --break-system-packages jsonschema==4.26.0
+          python3 tools/build_content.py content/schema/fixtures/valid/library.json \
+            --out app/src/androidTest/assets/content-fixture.db
+
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api }}

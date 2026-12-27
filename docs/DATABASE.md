@@ -49,6 +49,10 @@ Refused outright: a reviewed text whose licence is not cleared for bundling and 
 
 `PRAGMA user_version` is the layout version (1), not the content version.
 
+### Reading it in the app
+
+`core/data` opens the file with Room (`ContentDatabase`, read only, no migrations). Room checks the tables against its entities when it opens the file, so a change to `TABLES` needs the same change in `ContentEntities.kt` and, for a new layout, in both version numbers; `tools/tests/test_content_reader.py` compares them. The copy is named after the install time (decision 0020).
+
 ### Search text
 
 Normalization version 1 (`content_meta.search_normalization`). The app must normalize a query the same way.

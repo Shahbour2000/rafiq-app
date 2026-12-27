@@ -30,4 +30,12 @@
     <string name="specimen_digits_arabic">تظهر عندما يكون التطبيق بالعربية</string>
     <string name="specimen_digits_english">تظهر عندما يكون التطبيق بالإنجليزية</string>
     <string name="specimen_digits_current">لغة التطبيق الحالية</string>
+    <string name="library_title">المكتبة</string>
+    <string name="library_by_occasion">حسب المناسبة</string>
+    <string name="library_by_context">حسب السياق</string>
+    <string name="library_prescribed_heading">المأثور</string>
+    <string name="library_general_heading">العام</string>
+    <string name="library_prescribed_line">ذِكر وارد في: %1$s</string>
+    <string name="library_general_line">دعاء عام قد يناسب: %1$s</string>
+    <string name="library_unavailable">تعذّر فتح المكتبة.</string>
 </resources>

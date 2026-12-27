@@ -15,6 +15,22 @@ How to use this file:
 
 ---
 
+## 2026-12-27: Library screen over content.db (Phase 1, Library, second part)
+
+Base: `main` at `5f55d40`. Delivered as a patch.
+
+**Added:** `core/domain/.../content/ContentStore.kt`, `Library.kt`, `LibraryTest.kt`; `core/data/.../content/` (Room entities, DAO, database, store); `app/.../LibraryScreen.kt`, `LibraryScreenTest.kt`; `content/schema/fixtures/valid/library.json` (synthetic); `tools/tests/test_content_reader.py`; `docs/DECISIONS/0020` (proposed).
+
+**Changed:** `MainActivity`, `ShellScreen` (Library button, only when the APK carries content), `RafiqApplication`, both `strings.xml`, `Theme.kt` (`RafiqTheme.arabicText` exposes the existing Arabic style; no new value), `tools/check_strings_allowlist.txt`, `ci.yml` (the emulator job builds the fixture database into the test APK), `.gitignore`, STATUS, CHANGES, DATABASE.
+
+No new Gradle dependency. The emulator job installs `jsonschema==4.26.0` if missing, the pin the checks job already uses.
+
+**Verified:** `core/domain` tests with Kotlin 2.0.21, not the project's version; the domain and data sources type-checked against hand-written Android and Room stubs; the Python tests and every `tools/check_*.py`. **Not verified:** a Gradle build, Room's code generation, the app module, any Compose or instrumented test.
+
+**Open:** 0019, 0020.
+
+---
+
 ## 2026-12-27: context retrieval rules (Phase 1, Library, first part)
 
 Base: `main` at `2a7d954`. Delivered as a patch.

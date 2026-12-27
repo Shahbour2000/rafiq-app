@@ -32,4 +32,14 @@
     <string name="specimen_digits_arabic">Shown when the app is Arabic</string>
     <string name="specimen_digits_english">Shown when the app is English</string>
     <string name="specimen_digits_current">Current app language</string>
+    <string name="library_title">Library</string>
+    <string name="library_by_occasion">By occasion</string>
+    <string name="library_by_context">By context</string>
+    <string name="library_prescribed_heading">Prescribed</string>
+    <string name="library_general_heading">General</string>
+    <string name="library_prescribed_line">A remembrance prescribed for %1$s</string>
+    <string name="library_general_line">A general supplication that may suit %1$s</string>
+    <string name="library_unavailable">The library could not be opened.</string>
+    <string name="library_repeat" translatable="false">×%1$s</string>
+    <string name="library_repeat_range" translatable="false">×%1$s–%2$s</string>
 </resources>

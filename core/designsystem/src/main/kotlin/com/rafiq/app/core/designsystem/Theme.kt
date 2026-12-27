@@ -12,6 +12,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.TextStyle
 
 private val LightColors = lightColorScheme(
     primary = LightPrimary,
@@ -71,6 +72,10 @@ object RafiqTheme {
     val shapes: RafiqShapes
         @Composable @ReadOnlyComposable
         get() = LocalShapes.current
+
+    /** A religious text in Arabic: Amiri, right to left, whatever the app language is (plan 5 and 9). */
+    val arabicText: TextStyle
+        get() = Specimen.arabicDhikr
 
     /** Both scripts at once, for the font specimen only. */
     val specimen: SpecimenTypography

@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: شاشة المكتبة وقراءة content.db (patch على `5f55d40`)
+
+- **جديدة:** `core/domain/.../content/ContentStore.kt` و`Library.kt` و`LibraryTest.kt`، و`core/data/.../content/` (أربعة ملفات Room)، و`app/.../LibraryScreen.kt` و`LibraryScreenTest.kt`، و`content/schema/fixtures/valid/library.json` (نصوص صناعية)، و`tools/tests/test_content_reader.py`، و`docs/DECISIONS/0020-library-screen.md` (مقترح). **معدّلة:** `MainActivity.kt` و`ShellScreen.kt` و`RafiqApplication.kt` و`Theme.kt` وملفا `strings.xml` و`ci.yml` و`.gitignore` و`check_strings_allowlist.txt` والتوثيق. **محذوفة:** لا شيء.
+- لا مكتبات Gradle جديدة. نصوص جديدة تنتظر موافقة صاحب المشروع على صياغتها.
+- **التحقق:** اختبارات `core/domain` واختبارات بايثون وكل `check_*.py` محليًا. لم يعمل Gradle ولا أي اختبار على جهاز؛ أول بناء لكود أندرويد في الـCI.
+
 ### التسليم 2026-12-27: قواعد استرجاع المحتوى حسب السياق (patch على `2a7d954`)
 
 - **جديدة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/content/ContextRetrieval.kt`، واختباره `ContextRetrievalTest.kt`، و`docs/DECISIONS/0019-context-retrieval.md` (مقترح). **معدّلة:** `docs/STATUS.md`، `CLAUDE_CHANGELOG.md`، `docs/CHANGES.md`. **محذوفة:** لا شيء.

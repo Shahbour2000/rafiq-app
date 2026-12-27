@@ -93,6 +93,7 @@ private sealed interface Destination {
     data object Shell : Destination
     data object Specimen : Destination
     data object Tasbeeh : Destination
+    data object Library : Destination
 }
 
 /** Survives activity recreation, which the language switch causes on every supported version. */
@@ -102,12 +103,14 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
             Destination.Shell -> "shell"
             Destination.Specimen -> "specimen"
             Destination.Tasbeeh -> "tasbeeh"
+            Destination.Library -> "library"
         }
     },
     restore = { name ->
         when (name) {
             "specimen" -> Destination.Specimen
             "tasbeeh" -> Destination.Tasbeeh
+            "library" -> Destination.Library
             else -> Destination.Shell
         }
     },
@@ -118,6 +121,7 @@ private fun Root(onStartFloatingCounter: () -> Unit) {
     var destination by rememberSaveable(stateSaver = DestinationSaver) {
         mutableStateOf<Destination>(Destination.Shell)
     }
+    val library = (LocalContext.current.applicationContext as RafiqApplication).library
     when (destination) {
         Destination.Shell -> ShellScreen(
             // Read on every composition and never remembered: the switch recreates the activity, and the radios
@@ -127,6 +131,7 @@ private fun Root(onStartFloatingCounter: () -> Unit) {
             onOpenSpecimen = { destination = Destination.Specimen },
             onOpenTasbeeh = { destination = Destination.Tasbeeh },
             onStartFloatingCounter = onStartFloatingCounter,
+            onOpenLibrary = library?.let { { destination = Destination.Library } },
         )
 
         Destination.Specimen -> {
@@ -138,6 +143,13 @@ private fun Root(onStartFloatingCounter: () -> Unit) {
         Destination.Tasbeeh -> {
             BackHandler { destination = Destination.Shell }
             TasbeehScreen((LocalContext.current.applicationContext as RafiqApplication).tasbeeh)
+        }
+
+        // As on the counter, the system back gesture is the way out. The screen handles back inside itself.
+        Destination.Library -> {
+            BackHandler { destination = Destination.Shell }
+            // Null only if the process came back without the content it had; back still leads out.
+            if (library != null) LibraryScreen(library)
         }
     }
 }

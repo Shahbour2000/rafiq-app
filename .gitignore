@@ -23,3 +23,6 @@ signing.properties
 !.env.example
 secrets/
 RafiqSecrets/
+
+# Built from content/schema/fixtures by CI for the instrumented tests; never committed.
+app/src/androidTest/assets/content-fixture.db

@@ -4,7 +4,9 @@ import android.app.Application
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.rafiq.app.core.data.content.openBundledContent
 import com.rafiq.app.core.data.userdata.openTasbeehStore
+import com.rafiq.app.core.domain.content.Library
 import com.rafiq.app.core.domain.tasbeeh.TasbeehController
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -16,6 +18,14 @@ import java.util.concurrent.Executors
 class RafiqApplication : Application() {
     private val lazyTasbeeh = lazy { createTasbeeh() }
     val tasbeeh: TasbeehController get() = lazyTasbeeh.value
+
+    private val bundledLibrary by lazy { openBundledContent(this)?.let(::Library) }
+
+    /** Set by an instrumented test, which brings its own content.db; the APK carries none yet. */
+    internal var testLibrary: Library? = null
+
+    /** Null when there is no content to show. Its calls block, so screens read it off the main thread. */
+    val library: Library? get() = testLibrary ?: bundledLibrary
 
     /** Does nothing when the counter was never opened, so leaving the app never creates the database. */
     fun flushTasbeeh() {

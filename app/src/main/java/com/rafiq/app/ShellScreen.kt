@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.rafiq.app.core.designsystem.RafiqTheme
@@ -35,6 +36,7 @@ fun ShellScreen(
     onOpenSpecimen: () -> Unit,
     onOpenTasbeeh: () -> Unit,
     onStartFloatingCounter: () -> Unit,
+    onOpenLibrary: (() -> Unit)?,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = RafiqTheme.colors.background) {
         Column(
@@ -83,6 +85,20 @@ fun ShellScreen(
                     .heightIn(min = RafiqTheme.spacing.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.tasbeeh_title))
+            }
+
+            // Shown only when there is content to open: an empty library would be a dead end.
+            if (onOpenLibrary != null) {
+                Button(
+                    onClick = onOpenLibrary,
+                    shape = RafiqTheme.shapes.interactive,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = RafiqTheme.spacing.minTouchTarget)
+                        .testTag(LIBRARY_OPEN_TAG),
+                ) {
+                    Text(text = stringResource(R.string.library_title))
+                }
             }
 
             // Here and not on the counter screen, which stays one number and one button.

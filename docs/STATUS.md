@@ -40,8 +40,9 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - No Arabic key was missing. The only two keys without an Arabic entry, `language_arabic_name` and `language_english_name`, are `translatable="false"`: each language is shown under its own name.
 4. **Library by occasion and context** (plan 28, Phase 1; plan 9). In progress. Taken from the plan on 2026-12-27, when items 1 to 3 were done.
    - Acceptance (plan 28): every item shows a source internally; prescribed and general are distinguishable; nothing unapproved; retrieval and context-combination tests; display tests in both languages.
-   - Written as a patch on `2a7d954`: the retrieval and context-combination rules in `core/domain` (`ContextRetrieval.kt` and its tests). CI has not run on it yet. Proposed readings of the plan: `docs/DECISIONS/0019`.
-   - Not started: reading `content.db` in `core/data`, the Library screen, explanation lines, display tests. No reviewed content exists, so nothing can be shown yet.
+   - Written as a patch on `2a7d954`: the retrieval and context-combination rules in `core/domain` (`ContextRetrieval.kt` and its tests). Landed as `5f55d40`. Proposed readings of the plan: `docs/DECISIONS/0019`.
+   - Written as a patch on `5f55d40`: reading `content.db` through Room (`core/data/.../content/`), `Library` in `core/domain`, `LibraryScreen.kt` with its explanation lines, and `LibraryScreenTest.kt` in both languages over a synthetic fixture. The Android code has not been compiled; CI is its first build. Proposed readings: `docs/DECISIONS/0020`.
+   - Left: a build step that puts the reviewed `content.db` into `app/src/main/assets` (no reviewed content exists, so the app shows no Library button today), and a place for licence attribution. `LibraryScreenTest.withoutContentThereIsNoWayIn` must change with that step.
 
 ## Owner's items of 2026-12-25, in order
 
