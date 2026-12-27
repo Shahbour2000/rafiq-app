@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-27: a licence is never guessed (Phase 1, starter dataset)
+
+The owner's rule, in 0014 section 6: `cleared` needs the terms page that was read, the date and a summary, and the build tool enforces it. Tanzil's and sunnah.com's pages were read on 2026-12-27 through a web-reading tool; Tanzil stays cleared and its attribution line now carries the link and copyright notice; sunnah.com stays pending. New optional field `evidenceSummary` in the content schema; `content.db` is unchanged. No page hash yet. Verified: Python tests and `tools/check_*.py`. Not verified: Gradle or CI.
+
+---
+
 ## 2026-12-27: content check, English translation required (Phase 1, starter dataset)
 
 `tools/build_content.py` now does what plan 9, sourcing step 7, asks: a reviewed text without an English translation stops the build, and one whose translation is still in review is left out (`docs/DECISIONS/0022`, proposed). The schema fixtures carry a placeholder translation. No layout change, no migration. Same verification as the entry below.

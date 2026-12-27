@@ -9,7 +9,10 @@
       "allowsOfflineCopy": true,
       "requiresVerbatim": true,
       "requiresAttribution": true,
-      "attributionText": "Quran text: Tanzil Project (tanzil.net), Creative Commons Attribution 3.0"
+      "attributionText": "Quran text: Tanzil Project (https://tanzil.net), Copyright (C) 2007-2021 Tanzil Project, Creative Commons Attribution 3.0",
+      "evidenceUrl": "https://tanzil.net/docs/Text_License",
+      "reviewedOn": "2026-12-27",
+      "evidenceSummary": "CC BY 3.0: verbatim copies only; name Tanzil Project and link to tanzil.net; the copyright notice travels with the text and files derived from it."
     },
     {
       "key": "sunnah_com",
@@ -19,7 +22,10 @@
       "allowsOfflineCopy": false,
       "requiresVerbatim": true,
       "requiresAttribution": true,
-      "attributionText": "sunnah.com"
+      "attributionText": "sunnah.com",
+      "evidenceUrl": "https://sunnah.com/about",
+      "reviewedOn": "2026-12-27",
+      "evidenceSummary": "No scraping or mass reproduction of whole books or collections; individual hadith or selections allowed for teaching or presentation; bundling in an app is not mentioned."
     }
   ]
 }

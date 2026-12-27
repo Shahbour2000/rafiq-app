@@ -256,6 +256,24 @@ class Rules(Case):
         doc["sources"].append(dict(doc["sources"][0], key="fixture_translation", licenceKey="other_licence"))
         self.assert_problem(doc, "translations[0].sourceKey", "not cleared")
 
+    def test_a_cleared_licence_records_the_terms_page_that_was_read(self):
+        # Owner's rule, 2026-12-27: a licence is never guessed (0014 section 6).
+        for field in ("evidenceUrl", "reviewedOn", "evidenceSummary"):
+            for value in (None, "  "):
+                doc = document()
+                if value is None:
+                    del doc["licences"][0][field]
+                else:
+                    doc["licences"][0][field] = value
+                self.assert_problem(doc, f"licences[0].{field}")
+
+    def test_a_pending_licence_needs_no_evidence(self):
+        doc = document()
+        doc["licences"].append({"key": "unread", "name": "Not read", "permissionStatus": "pending",
+                                "allowsBundling": False, "allowsOfflineCopy": False,
+                                "requiresVerbatim": True, "requiresAttribution": False})
+        self.assertEqual(1, bc.build([self.write(doc)])["units"])
+
     def test_licence_must_allow_bundling_and_carry_its_attribution(self):
         for flag in ("allowsBundling", "allowsOfflineCopy"):
             doc = document()

@@ -53,6 +53,9 @@ class Dataset(unittest.TestCase):
         found = {row["key"]: (row["permissionStatus"], row["allowsBundling"], row["allowsOfflineCopy"])
                  for row in rows("licences")}
         self.assertEqual({"tanzil": ("cleared", True, True), "sunnah_com": ("pending", False, False)}, found)
+        for row in rows("licences"):
+            for field in ("evidenceUrl", "reviewedOn", "evidenceSummary"):
+                self.assertTrue(row.get(field, "").strip(), f"{row['key']} has no {field}")
 
     def test_the_three_essential_occasions_exist(self):
         # Decision 0013: morning, evening and before sleep are the baseline.

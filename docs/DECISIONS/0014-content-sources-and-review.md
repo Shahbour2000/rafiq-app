@@ -29,13 +29,21 @@ Status: decided by the owner on 2026-12-24, relayed in two messages the same day
 
 ## 5. Licence values (2026-12-27)
 
-The owner asked for the values to be set on the basis of his approval, with any source not certain recorded as `pending` with the reason. They are in `content/licences.json`.
+They are in `content/licences.json`, set by the rule of section 6.
 
-| Licence | Status | Bundling and offline copy | Basis |
+| Licence | Status | Terms page read | What it says |
 | --- | --- | --- | --- |
-| `tanzil` (Quran, Arabic) | cleared | allowed; verbatim only, attribution required | His approval, and plan section 9: Creative Commons Attribution 3.0 |
-| `sunnah_com` (hadith, Arabic and English) | pending | not recorded as allowed | Not certain, see below |
+| `tanzil` (Quran, Arabic) | cleared | <https://tanzil.net/docs/Text_License>, 2026-12-27 | Creative Commons Attribution 3.0: verbatim copies only; name Tanzil Project and link to tanzil.net; the copyright notice travels with the text |
+| `sunnah_com` (hadith, Arabic and English) | pending | <https://sunnah.com/about>, 2026-12-27 | No scraping or mass reproduction of whole books or collections; individual hadith or selections allowed for teaching or presentation |
 
-- **Tanzil:** plan section 9 says its terms were checked on secondary copies only. The terms page was not read on 2026-12-27 either. Confirm the terms, the version and the exact copyright notice on the download page when the text is taken; the notice must travel with the text, and the attribution wording recorded now is a short placeholder for it.
-- **sunnah.com, why pending:** plan section 9 records its About page (read 2026-12-09) as not permitting scraping or mass reproduction of books or collections, allowing individual hadith or selections for teaching or presentation, and concludes that bundling a set in `content.db` is not cleared. The owner's approval does not come from the site. Until this row changes, no hadith or translation from it ships. It changes by written permission from the site, or by the owner stating that the selection he ships falls within what the site allows.
+- **Tanzil, before any release:** the app must show the source with a working link to tanzil.net, and the copyright notice of the downloaded file must travel with `content.db`. Neither exists yet.
+- **sunnah.com, why pending:** the page does not mention bundling a selection in an app. Until written permission, or API terms that allow it, no hadith or translation from it ships.
 - **No source is named for an English translation of the Quran.** Section 2 gives sunnah.com for "English translation", which is a hadith source.
+- **QuranEnc, the candidate of plan 9, terms read on 2026-12-27** (<https://quranenc.com/ur/browse/afar_hamza>, not chosen, so no row): no change to the content; name the publisher and QuranEnc.com; state the translation's version; report any note on the translation to them; keep it at their latest version; no inappropriate advertising. Apps and offline copies are not mentioned. The terms of the particular English translation still have to be read on its own page.
+
+## 6. A licence is never guessed (2026-12-27)
+
+The owner's rule: no source is recorded `cleared` unless someone has actually read its licence page, and the record carries the link to the page, the date it was read and a one-line summary. When in doubt it stays `pending`. `tools/build_content.py` refuses a cleared licence without the three.
+
+- The pages above were read by Claude through a web-reading tool that returns a processed version of the page, not the raw file.
+- Plan section 9 also asks for a hash of the saved terms page. That hash is **not** recorded, because the raw page was not saved. Saving each page and recording `evidenceHash` is left to do.

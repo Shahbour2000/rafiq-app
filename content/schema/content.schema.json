@@ -62,6 +62,7 @@
         "requiresVerbatim": { "type": "boolean" },
         "requiresAttribution": { "type": "boolean" },
         "attributionText": { "type": "string" },
+        "evidenceSummary": { "type": "string" },
         "evidenceUrl": { "type": "string" },
         "evidenceHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
         "reviewedOn": { "type": "string", "format": "date" }

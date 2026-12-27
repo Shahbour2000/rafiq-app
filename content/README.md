@@ -15,7 +15,7 @@ No religious text is in the repository yet. The owner reviews it (decision 0014)
 
 A file may hold any part of the schema (`schema/content.schema.json`); a complete shape is in `schema/fixtures/valid/`.
 
-1. A licence in `licences.json`. A new one carries the permission values the owner records.
+1. A licence in `licences.json`. It is `pending` until its licence page has been read; `cleared` needs `evidenceUrl`, `reviewedOn` and `evidenceSummary` (decision 0014 section 6).
 2. A source row: name, kind, translator or publisher, edition, URL, the date it was retrieved, and the licence.
 3. The unit: `arabicText` exactly as the source publishes it, and `contentHash`. A hadith also needs `hadithGrade`.
 4. At least one reference. A `prescribed` context needs the reference that says so.

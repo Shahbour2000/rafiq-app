@@ -13,7 +13,10 @@
       "allowsBundling": true,
       "allowsOfflineCopy": true,
       "requiresVerbatim": true,
-      "requiresAttribution": false
+      "requiresAttribution": false,
+      "evidenceUrl": "https://example.invalid/terms",
+      "reviewedOn": "2026-12-27",
+      "evidenceSummary": "Placeholder terms"
     }
   ],
   "sources": [

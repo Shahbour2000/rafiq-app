@@ -340,6 +340,11 @@ def rule_problems(merged):
     for i, licence in merged.rows("licences"):
         if licence["requiresAttribution"] and not licence.get("attributionText", "").strip():
             bad("licences", i, "attributionText", "required because requiresAttribution is true")
+        # A licence is never guessed (0014 section 6): cleared means its terms page was read.
+        if licence["permissionStatus"] == "cleared":
+            for field in ("evidenceUrl", "reviewedOn", "evidenceSummary"):
+                if not licence.get(field, "").strip():
+                    bad("licences", i, field, "required for a cleared licence: record the terms page that was read")
     for i, source in merged.rows("sources"):
         known("sources", i, "licenceKey", source["licenceKey"], licences, "licence")
 

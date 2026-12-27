@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: الترخيص لا يُخمَّن (patch على `3353375`)
+
+- **معدّلة:** `content/licences.json`، و`tools/build_content.py` واختباراه، والـschema وfixtures، و`content/README.md`، و`docs/DATABASE.md`، والقرار 0014، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة/محذوفة:** لا شيء.
+- لا مكتبات ولا migration (`content.db` لم تتغير أعمدتها). نص الإسناد الخاص بـ Tanzil تغيّر وينتظر الموافقة.
+- `3353375`: أبلغ صاحب المشروع أن الفحوصات السبعة صفر و131 اختبارًا ناجحًا.
+
 ### التسليم 2026-12-27: فحص الترجمة الإنجليزية في أداة المحتوى (نفس الرقعة على `4a5d898`)
 
 - **جديدة:** `docs/DECISIONS/0022-english-translation-check.md` (مقترح). **معدّلة:** `tools/build_content.py` واختباره، وfixtures الـschema، و`docs/DATABASE.md`، و`content/README.md`، و`STATUS.md`. **محذوفة:** لا شيء.
