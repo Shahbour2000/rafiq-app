@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: فحص النصوص المكتوبة داخل الشاشات (patch على `c6bd08e`)
+
+- **معدّلة:** `tools/check_strings.py`، `tools/check_strings_allowlist.txt`، `tools/tests/test_check_strings.py`، `docs/STATUS.md`، `CLAUDE_CHANGELOG.md`، `docs/CHANGES.md`. **جديدة:** لا شيء. **محذوفة:** لا شيء.
+- لم يكن هناك مفتاح عربي ناقص: المفتاحان الغائبان `translatable="false"`. لا نص جديد يظهر للمستخدم.
+- **التحقق:** `python3 -m unittest discover -s tools/tests` (120 اختبارًا) و`python3 tools/check_strings.py .`. لم يعمل CI على هذه الرقعة بعد.
+
 ### التسليم 2026-12-26: العداد العائم وبلاطة الإعدادات السريعة (patch على `a20b8f1`)
 
 - **الطريقة:** `git format-patch`، تُطبَّق بـ`git am`.

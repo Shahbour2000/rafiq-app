@@ -26,7 +26,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 ## Not in the repo, needs doing
 
-- **Hardcoded-literal coverage of the string check** is as described in `tools/check_strings.py`. (An earlier line here reported two missing Arabic keys; both are `translatable="false"` and `check_strings` passes.)
+- **What the string check does not cover** is listed under "Limits" in `tools/check_strings.py` (XML and the manifest are not scanned, among others).
 
 ## Next items, in order, each as an acceptance test
 
@@ -35,8 +35,9 @@ What that closure does not prove: the owner-side items below (signing-key backup
 2. **Fonts actually shipped.** Done (`4ca6aa8`), with B3 signed off on 2026-12-23.
    - The fonts and their licence files are bundled and `Tokens.kt` references them instead of a platform family.
    - There is no build gate: the owner dropped that requirement on 2026-12-23. No Gradle property has to be set and no build fails when the decision is absent. The decision is carried by `docs/DECISIONS/0010` and `Tokens.kt`.
-3. **Arabic and English strings complete and in step.**
-   - Acceptance: `python3 tools/check_strings.py .` fails today on the two missing Arabic keys and passes after they are added; the same check must also flag hardcoded literals in the Compose screens.
+3. **Arabic and English strings complete and in step.** Written as a patch on `c6bd08e`; CI has not run on it yet.
+   - Acceptance: `python3 tools/check_strings.py .` passes, and flags hardcoded literals in the Compose screens (`tools/tests/test_check_strings.py`).
+   - No Arabic key was missing. The only two keys without an Arabic entry, `language_arabic_name` and `language_english_name`, are `translatable="false"`: each language is shown under its own name.
 
 ## Owner's items of 2026-12-25, in order
 

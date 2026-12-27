@@ -56,6 +56,73 @@ class KotlinScan(unittest.TestCase):
         self.assertEqual(self.scan('Log.d("Tag", "message")\nval k = "key_name"'), [])
 
 
+class ComposeScreens(unittest.TestCase):
+    """In a file with a @Composable every literal with letters is flagged unless it cannot reach the screen."""
+
+    scan = KotlinScan.scan
+
+    def screen(self, body: str, allow=frozenset()):
+        return self.scan("@Composable fun S() {\n" + body + "\n}", allow)
+
+    def test_both_branches_of_a_conditional(self):
+        self.assertEqual(len(self.screen('Text(if (a) "Yes" else "No")')), 2)
+
+    def test_elvis_fallback(self):
+        self.assertEqual(len(self.screen('Text(text = count ?: "None")')), 1)
+
+    def test_raw_string(self):
+        self.assertEqual(len(self.screen('Text("""Raw text""")')), 1)
+
+    def test_own_composable(self):
+        self.assertEqual(len(self.screen('Section("My section") {}')), 1)
+
+    def test_literal_held_in_a_variable(self):
+        self.assertEqual(len(self.screen('val t = "Held"\nText(t)')), 1)
+
+    def test_words_around_a_template(self):
+        self.assertEqual(len(self.screen('Text("$count times")\nText("${a.b} left")')), 2)
+
+    def test_literal_inside_a_template(self):
+        self.assertEqual(len(self.screen('Text("${pick("Hidden")}")')), 1)
+
+    def test_bare_template_passes(self):
+        self.assertEqual(self.screen('Text("$count")\nText("${a.total} / $max")\nText("\\n\\u0660")'), [])
+
+    def test_text_that_never_reaches_the_screen_passes(self):
+        self.assertEqual(
+            self.screen(
+                '@SuppressLint("ViewConstructor")\nval a = language == "ar"\nLog.e("Tag", "failed: $e")\n'
+                'Modifier.testTag("count")\nwhen (k) { "specimen" -> 1\n else -> 2 }'
+            ),
+            [],
+        )
+
+    def test_exemption_does_not_leak_to_the_next_statement(self):
+        self.assertEqual(len(self.screen('Log.d("Tag", "m")\nval t = "Visible"')), 1)
+
+
+class OutsideCompose(unittest.TestCase):
+    """Services and plain classes: only literals handed to something the user sees."""
+
+    scan = KotlinScan.scan
+
+    def test_notification_text(self):
+        src = (
+            'b.setContentTitle("Counter")\nb.setContentText(if (a) "On" else "Off")\n'
+            'NotificationChannel(ID, "Floating", 2)\nNotification.Action.Builder(icon, "Close", stop)'
+        )
+        self.assertEqual(len(self.scan(src)), 5)
+
+    def test_tile_assignment(self):
+        self.assertEqual(len(self.scan('tile.label = if (a) "On" else "Off"')), 2)
+
+    def test_identifiers_pass(self):
+        self.assertEqual(
+            self.scan('private const val ACTION = "com.rafiq.app.STOP"\nval k = "free"\nIntent().setAction("x")'),
+            [],
+        )
+
+
 class Parity(unittest.TestCase):
     def build(self, default: str, arabic: str):
         d = tempfile.TemporaryDirectory()

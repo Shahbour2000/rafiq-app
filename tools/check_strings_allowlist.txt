@@ -1,2 +1,18 @@
 # False positives of tools/check_strings.py, one per line: relative/path.kt|exact literal
 # Every entry needs a reason in the commit that adds it.
+
+# Identifiers in screen files. None of them is ever drawn or read out.
+# Navigation: the saved-state names of the three destinations, and the saved-state key of the floating step.
+app/src/main/java/com/rafiq/app/MainActivity.kt|shell
+app/src/main/java/com/rafiq/app/MainActivity.kt|specimen
+app/src/main/java/com/rafiq/app/MainActivity.kt|tasbeeh
+app/src/main/java/com/rafiq/app/MainActivity.kt|floating_step
+# Android URI of this app's own overlay settings page.
+app/src/main/java/com/rafiq/app/MainActivity.kt|package:$packageName
+# Test tags, read only by instrumented tests.
+app/src/main/java/com/rafiq/app/SpecimenScreen.kt|specimen
+app/src/main/java/com/rafiq/app/TasbeehScreen.kt|tasbeeh_count
+app/src/main/java/com/rafiq/app/TasbeehScreen.kt|tasbeeh_button
+# Language tags passed to localizeDigits by the specimen.
+app/src/main/java/com/rafiq/app/SpecimenScreen.kt|ar
+app/src/main/java/com/rafiq/app/SpecimenScreen.kt|en

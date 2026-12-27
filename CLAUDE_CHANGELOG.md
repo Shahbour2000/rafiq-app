@@ -15,6 +15,31 @@ How to use this file:
 
 ---
 
+## 2026-12-27: string check flags hard-coded literals in screens
+
+Base: `main` at `c6bd08e`. Delivered as a patch.
+
+**Changed**, with what was there before:
+
+| File | Before | After | Why |
+| --- | --- | --- | --- |
+| `tools/check_strings.py`, `lex`, `context`, `is_sink`, `never_shown` | three regexes that matched a literal written directly after a known call or argument name | every literal is read; in a file with a `@Composable` any literal with words fails, elsewhere one handed to something visible | a branch, `?:`, a raw string, our own composable, a variable and `setContentTitle` all passed |
+| `tools/check_strings.py`, letter test | `[A-Za-z]` or the whole Arabic block | `str.isalpha`, after removing templates and escapes | Arabic-Indic digits counted as words, `"$count"` was flagged |
+| `tools/check_strings.py`, `strip_comments` | a separate function | folded into `lex` | one pass; no other tool imported it |
+| `tools/check_strings_allowlist.txt` | two comment lines | 10 entries with their reasons | identifiers in screen files: routes, test tags, language tags, one URI |
+| `tools/tests/test_check_strings.py` | 16 tests | 29 tests | the cases above and the exemptions |
+| `docs/STATUS.md` item 3 and "Not in the repo" | item 3 expected two missing Arabic keys | says none was missing | both keys are `translatable="false"` |
+
+Line numbers after the change: `check_strings.py` docstring 4-17, `lex` to `never_shown` 43-164, the new scan loop in `scan_kotlin` 175-192; allowlist 3-18; `test_check_strings.py` the two new classes start before `Parity`; `STATUS.md` 29 and 38-40.
+
+No Kotlin, resource or manifest file changed, and no user-visible string was added or reworded.
+
+**Verified:** 120 Python tests, every `tools/check_*.py`, and the content build check. A literal added to a copy of `TasbeehScreen.kt` made the check fail. **Not verified:** CI (not run on this patch).
+
+**Open:** XML and the manifest are not scanned. The close button's glyph in `FloatingBubble.kt` has no letters and passes; its spoken label is `floating_close`.
+
+---
+
 ## 2026-12-25: design tokens and theme layer
 
 Base: `main` at `ff6660b`. Delivered as a patch.
