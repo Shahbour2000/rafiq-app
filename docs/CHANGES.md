@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-28: بناء content.db ضمن بناء التطبيق (patch على `5e3fa08`)
+
+- **جديدة:** `docs/DECISIONS/0024` (مقترح). **معدّلة:** `app/build.gradle.kts`، و`tools/build_content.py` واختباره، و`ci.yml` و`deps-verification.yml`، و`LibraryScreenTest.kt`، و`RafiqApplication.kt` (تعليق)، و`content/README.md`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- **متطلب بناء جديد:** Python 3 ومعه `jsonschema==4.26.0` على الجهاز الذي يبني التطبيق؛ السبب في 0024. لا يدخل التطبيق. لا migration ولا نصوص جديدة.
+- **التحقق:** منطق المهمة جُرّب محليًا بـ Gradle 8.14.9 بلا Android plugin. ربطها بـ AGP لم يعمل بعد؛ أول تشغيل له في CI.
+
 ### التسليم 2026-12-28: إسناد المصادر في المكتبة (patch على `939bb86`)
 
 - **جديدة:** `docs/DECISIONS/0023` (مقترح). **معدّلة:** طبقة المحتوى في `core/domain` و`core/data`، و`LibraryScreen.kt` واختباره، و`strings.xml` بالعربي والإنجليزي، وfixture المكتبة، و`test_content_reader.py`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.

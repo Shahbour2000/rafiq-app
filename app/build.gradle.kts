@@ -1,6 +1,60 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+/**
+ * Plan 9: content/ is validated and built into the content.db asset the APK ships (docs/DECISIONS/0024).
+ * Invalid content fails the build. While no text is reviewed, no file is written and the app shows no Library.
+ * Needs Python 3 with jsonschema; `-Prafiq.python=<path>` names another interpreter.
+ */
+abstract class BuildContentDb : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val content: ConfigurableFileCollection
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val tool: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val schema: RegularFileProperty
+
+    @get:Input
+    abstract val python: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @TaskAction
+    fun build() {
+        exec.exec {
+            commandLine(python.get(), "-B", tool.get().asFile.path)
+            args(content.files.map { it.path }.sorted())
+            args("--out", outputDir.file("content.db").get().asFile.path, "--omit-empty")
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val assets = variant.sources.assets ?: return@onVariants
+        val task = tasks.register<BuildContentDb>("build${variant.name.replaceFirstChar { it.uppercase() }}ContentDb") {
+            content.from(rootProject.fileTree("content") { include("**/*.json"); exclude("schema/**") })
+            tool.set(rootProject.layout.projectDirectory.file("tools/build_content.py"))
+            schema.set(rootProject.layout.projectDirectory.file("content/schema/content.schema.json"))
+            val windows = System.getProperty("os.name").startsWith("Windows")
+            python.set(providers.gradleProperty("rafiq.python").orElse(if (windows) "python" else "python3"))
+        }
+        assets.addGeneratedSourceDirectory(task, BuildContentDb::outputDir)
+    }
 }
 
 android {

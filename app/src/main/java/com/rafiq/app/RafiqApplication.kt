@@ -21,7 +21,7 @@ class RafiqApplication : Application() {
 
     private val bundledLibrary by lazy { openBundledContent(this)?.let(::Library) }
 
-    /** Set by an instrumented test, which brings its own content.db; the APK carries none yet. */
+    /** Set by an instrumented test, which brings its own content.db instead of the bundled one. */
     internal var testLibrary: Library? = null
 
     /** Null when there is no content to show. Its calls block, so screens read it off the main thread. */

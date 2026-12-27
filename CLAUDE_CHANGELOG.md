@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-28: the Android build makes content.db (Phase 1, Library)
+
+A Gradle task per variant runs `tools/build_content.py --omit-empty` on `content/` and adds the database to the assets (`docs/DECISIONS/0024`, proposed). Building now needs Python 3 with `jsonschema` 4.26.0; the build and dependency-verification workflows install it. No text is reviewed, so the APK is unchanged. Verified: Python tests, `tools/check_*.py`, and the task class alone under the local Gradle 8.14.9. Not verified: the AGP wiring, CI.
+
+---
+
 ## 2026-12-28: licence attribution in the Library (Phase 1, Library)
 
 The Library's first page ends with the attribution lines of the shipped texts' licences, with web addresses opening in the browser (`docs/DECISIONS/0023`, proposed; plan 9 says an About screen, which does not exist yet). One new string resource in both languages. No dependency, no migration. Verified: `core/domain` tests with Kotlin 2.0.21, Python tests, `tools/check_*.py`. Not verified: Gradle, CI, the Compose screen or the Room reading on a device.

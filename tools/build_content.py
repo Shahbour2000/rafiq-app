@@ -18,7 +18,7 @@ gives byte-identical files with the same SQLite library. content_meta.content_ha
 every shipped row, and stays the same across SQLite versions; the file's own SHA-256 is printed for a manifest.
 Stored religious text is never altered; only the search tables hold normalized copies.
 
-Needs `jsonschema` (pinned in CI). Usage: build_content.py <input>... (--out <content.db> | --check)
+Needs `jsonschema` (pinned in CI). Usage: build_content.py <input>... (--out <content.db> [--omit-empty] | --check)
 """
 import argparse
 import hashlib
@@ -630,9 +630,15 @@ def main(argv):
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--out", help="database file to write")
     target.add_argument("--check", action="store_true", help="validate only, write nothing")
+    parser.add_argument("--omit-empty", action="store_true",
+                        help="with --out: when no text ships, write no file and remove an earlier one")
     args = parser.parse_args(argv[1:])
     try:
-        summary = build(args.inputs, args.out)
+        out = args.out
+        if args.omit_empty and out is not None and build(args.inputs)["units"] == 0:
+            Path(out).unlink(missing_ok=True)
+            out = None
+        summary = build(args.inputs, out)
     except ContentError as e:
         for problem in e.problems:
             print(f"build_content: {problem}")
@@ -642,8 +648,8 @@ def main(argv):
         print(f"build_content: warning: {warning}")
     print(f"build_content: {summary['units']} unit(s), {summary['translations']} translation(s), "
           f"content version {summary['contentVersion']}, content hash {summary['contentHash']}")
-    if args.out:
-        print(f"build_content: wrote {args.out}, file sha256:{summary['fileSha256']}")
+    if out:
+        print(f"build_content: wrote {out}, file sha256:{summary['fileSha256']}")
     return 0
 
 

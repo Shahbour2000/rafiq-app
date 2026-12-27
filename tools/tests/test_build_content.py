@@ -179,6 +179,32 @@ class Reading(Case):
                 bc.build([path])
 
 
+class Bundling(Case):
+    """The Android build runs the tool with --omit-empty: an APK carries content.db only when it has text."""
+
+    def run_tool(self, doc, out):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return bc.main(["build_content.py", str(self.write(doc)), "--out", str(out), "--omit-empty"])
+
+    def test_writes_the_database_when_a_text_ships(self):
+        out = self.dir / "content.db"
+        self.assertEqual(0, self.run_tool(document(), out))
+        self.assertTrue(out.is_file())
+
+    def test_writes_nothing_and_removes_the_old_file_when_no_text_ships(self):
+        out = self.dir / "content.db"
+        out.write_text("left from an earlier build")
+        doc = document()
+        doc["textUnits"][0]["reviewStatus"] = "pending"
+        self.assertEqual(0, self.run_tool(doc, out))
+        self.assertFalse(out.exists())
+
+    def test_invalid_content_still_fails(self):
+        doc = document()
+        doc["textUnits"][0]["contentHash"] = "sha256:" + "0" * 64
+        self.assertEqual(1, self.run_tool(doc, self.dir / "content.db"))
+
+
 class Rules(Case):
     def test_only_reviewed_rows_ship(self):
         doc = with_second_unit(reviewStatus="pending")

@@ -114,6 +114,10 @@ jobs:
           python3 tools/ci_annotate.py build.log "Gradle plugin resolution"
 
       # core:domain is a plain Kotlin module: its tests run under `test`, which testDebugUnitTest does not include.
+      # The APK build runs tools/build_content.py (app/build.gradle.kts), which needs jsonschema.
+      - name: Ensure jsonschema for the content build
+        run: python3 -c "import jsonschema" 2>/dev/null || pip install --break-system-packages jsonschema==4.26.0
+
       - name: Build debug APK and run unit tests
         run: |
           set -o pipefail

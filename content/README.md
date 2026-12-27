@@ -22,6 +22,8 @@ A file may hold any part of the schema (`schema/content.schema.json`); a complet
 5. Translations from a published translation, each with its own source. A text ships only with a reviewed English one.
 6. Collection items (order and count) and unit contexts.
 
+The Android build runs the tool on this folder (decision 0024), so it needs Python 3 with `jsonschema`; a problem in any file fails the build.
+
 New rows are `reviewStatus: "pending"`. Only the owner sets `reviewed`, and only `reviewed` rows ship. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
 
 The hash of a text saved alone in `text.txt`, without a final newline:

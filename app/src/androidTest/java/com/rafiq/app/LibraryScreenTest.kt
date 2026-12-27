@@ -17,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.rafiq.app.core.data.content.openContentStore
 import com.rafiq.app.core.domain.LanguageChoice
 import com.rafiq.app.core.domain.content.Library
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -120,6 +121,8 @@ class LibraryScreenTest {
     @Test
     fun withoutContentThereIsNoWayIn() {
         val app = compose.activity.application as RafiqApplication
+        // Once a reviewed text exists the APK carries content.db, and this case no longer exists in it.
+        assumeFalse("the APK bundles content", "content.db" in app.assets.list("").orEmpty())
         app.testLibrary = null
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
