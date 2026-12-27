@@ -44,13 +44,15 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Written as a patch on `5f55d40`: reading `content.db` through Room (`core/data/.../content/`), `Library` in `core/domain`, `LibraryScreen.kt` with its explanation lines, and `LibraryScreenTest.kt` in both languages over a synthetic fixture. Landed as `26f770e`; its CI result is not recorded here yet. Proposed readings: `docs/DECISIONS/0020`.
    - Written as a patch on `939bb86`: a place for licence attribution (the end of the Library's first page, with links), read from the `licence` table. Proposed: `docs/DECISIONS/0023`.
    - `5e3fa08` (attribution) landed; the owner reported the seven checks clean and 134 tests passing.
-   - Written as a patch on `5e3fa08`: the Android build makes `content.db` from `content/` and adds it to the APK when a reviewed text exists (`app/build.gradle.kts`; proposed: `docs/DECISIONS/0024`). Not yet run by CI.
+   - Written as a patch on `5e3fa08`: the Android build makes `content.db` from `content/` and adds it to the APK when a reviewed text exists (`app/build.gradle.kts`; proposed: `docs/DECISIONS/0024`). Landed as `d86f677`; the owner reported 137 tests passing, CI running.
    - Left: nothing to write before reviewed content exists. The CI result of the Library tests is still not recorded here.
 5. **Reviewed starter dataset** (plan 28, Phase 1; plan 9): sources, Arabic originals, English translations, context tags. In progress.
    - Acceptance (plan 28): content checks; every item shows a source internally; prescribed and general distinguishable; nothing unapproved.
    - Written: `content/` with the occasions and context tags (no religious text), `tools/tests/test_content_dataset.py`, and how to add a text in `content/README.md`. Proposed: `docs/DECISIONS/0021`.
    - Decided on 2026-12-27: the interface wording of the Library and of the facets and tags; licence values (0014 sections 5 and 6: Tanzil cleared and sunnah.com pending, each with the terms page read, the date and a summary; the build tool refuses a cleared licence without them).
    - Written: the build tool requires an English translation for every shipped text (plan 9, step 7; `docs/DECISIONS/0022`).
+   - Written as a patch on `d86f677`: the review record of plan 9 (reviewer, date, revision; a note on a general link), refused when missing.
+   - Not as the plan has it: the review states are `pending`, `reviewed`, `rejected`, not draft, in review, approved, disputed, withdrawn (`docs/DECISIONS/0021`).
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
    - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
    - Left before a release: the Tanzil copyright notice of the downloaded file with `content.db` (the attribution line and link: item 4), and `evidenceHash` for each terms page.

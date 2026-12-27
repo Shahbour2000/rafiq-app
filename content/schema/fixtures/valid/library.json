@@ -36,7 +36,10 @@
       "arabicText": "عينة اختبار أولى",
       "arabicSourceKey": "fixture_source",
       "contentHash": "sha256:4294eb928757d74935e467bfed877b2fe2cd4b14dffc425d45b9689b74610340",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     },
     {
       "key": "fixture_unit_b",
@@ -44,7 +47,10 @@
       "arabicText": "عينة اختبار ثانية",
       "arabicSourceKey": "fixture_source",
       "contentHash": "sha256:176721f32ac6e9d4eed79feff048f55258472180500942bf2a9b9a7581d848e9",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     },
     {
       "key": "fixture_unit_pending",
@@ -82,7 +88,10 @@
       "sourceKey": "fixture_source",
       "text": "Test sample one",
       "translator": "Fixture translator",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     },
     {
       "unitKey": "fixture_unit_b",
@@ -90,7 +99,10 @@
       "sourceKey": "fixture_source",
       "text": "Test sample two",
       "translator": "Fixture translator",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     },
     {
       "unitKey": "fixture_unit_pending",
@@ -98,7 +110,10 @@
       "sourceKey": "fixture_source",
       "text": "Unreviewed test sample",
       "translator": "Fixture translator",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     }
   ],
   "occasions": [
@@ -150,19 +165,30 @@
       "tagKey": "fixture_child",
       "relation": "prescribed",
       "referenceKey": "fixture_ref_a",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     },
     {
       "unitKey": "fixture_unit_b",
       "tagKey": "fixture_parent",
       "relation": "general",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "note": "Fixture note",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     },
     {
       "unitKey": "fixture_unit_pending",
       "tagKey": "fixture_parent",
       "relation": "general",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "note": "Fixture note",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     }
   ],
   "collections": [

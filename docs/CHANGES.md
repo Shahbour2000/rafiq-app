@@ -26,6 +26,11 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-28: سجل المراجعة في أداة المحتوى (patch على `d86f677`)
+
+- **معدّلة:** `tools/build_content.py` واختباره (ومنها: `build()` يقرر بنفسه عدم كتابة قاعدة فارغة، بملاحظة المراجعة)، والـschema وfixtures، و`content/README.md`، و`docs/DATABASE.md`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة/محذوفة:** لا شيء.
+- لا مكتبات ولا نصوص تظهر للمستخدم ولا migration (`content.db` لا تتغير). لم يعمل CI بعد.
+
 ### التسليم 2026-12-28: بناء content.db ضمن بناء التطبيق (patch على `5e3fa08`)
 
 - **جديدة:** `docs/DECISIONS/0024` (مقترح). **معدّلة:** `app/build.gradle.kts`، و`tools/build_content.py` واختباره، و`ci.yml` و`deps-verification.yml`، و`LibraryScreenTest.kt`، و`RafiqApplication.kt` (تعليق)، و`content/README.md`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.

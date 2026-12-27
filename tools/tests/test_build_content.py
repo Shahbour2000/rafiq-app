@@ -25,9 +25,13 @@ ARABIC = BASE["textUnits"][0]["arabicText"]  # the fixture's placeholder sentenc
 SECOND = "نص تجريبي ثان"  # "second placeholder text"
 
 
+REVIEW = {"reviewedBy": "Fixture reviewer", "reviewedOn": "2026-12-28", "revision": 1}
+
+
 def unit(key, text, **extra):
     row = {"key": key, "kind": "dhikr_text", "arabicText": text, "arabicSourceKey": "fixture_source",
-           "contentHash": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(), "reviewStatus": "reviewed"}
+           "contentHash": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(), "reviewStatus": "reviewed",
+           **REVIEW}
     row.update(extra)
     return row
 
@@ -38,7 +42,7 @@ def reference(unit_key, key="fixture_ref_2"):
 
 def translation(unit_key="fixture_unit_1", text="Placeholder translation", **extra):
     row = {"unitKey": unit_key, "locale": "en", "text": text, "sourceKey": "fixture_source",
-           "reviewStatus": "reviewed"}
+           "reviewStatus": "reviewed", **REVIEW}
     row.update(extra)
     return row
 
@@ -214,6 +218,38 @@ class Bundling(Case):
         self.assertEqual(1, self.run_tool(doc, self.dir / "content.db"))
 
 
+class Review(Case):
+    """Plan 9, review workflow step 7: an approval names who, when and which revision."""
+
+    SECTIONS = ("textUnits", "translations", "unitContexts")
+
+    def test_a_reviewed_row_without_its_review_record_is_refused(self):
+        for section in self.SECTIONS:
+            for field in ("reviewedBy", "reviewedOn", "revision"):
+                doc = document()
+                del doc[section][0][field]
+                self.assert_problem(doc, f"{section}[0].{field}")
+
+    def test_a_blank_name_and_a_date_that_does_not_exist_are_refused(self):
+        for field, value in (("reviewedBy", "  "), ("reviewedOn", "2026-02-30")):
+            doc = document()
+            doc["textUnits"][0][field] = value
+            self.assert_problem(doc, f"textUnits[0].{field}")
+
+    def test_a_row_still_pending_needs_no_record(self):
+        doc = with_second_unit(reviewStatus="pending")
+        for field in ("reviewedBy", "reviewedOn", "revision"):
+            del doc["textUnits"][1][field]
+        self.assertEqual(1, bc.build([self.write(doc)])["units"])
+
+    def test_a_reviewed_general_link_carries_its_note(self):
+        doc = document()
+        doc["unitContexts"][0].update(relation="general")
+        doc["unitContexts"][0].pop("referenceKey", None)
+        doc["unitContexts"][0].pop("note", None)
+        self.assert_problem(doc, "unitContexts[0].note")
+
+
 class Rules(Case):
     def test_only_reviewed_rows_ship(self):
         doc = with_second_unit(reviewStatus="pending")
@@ -245,6 +281,7 @@ class Rules(Case):
     def test_general_link_may_omit_but_not_borrow_a_reference(self):
         doc = document()
         doc["unitContexts"][0]["relation"] = "general"
+        doc["unitContexts"][0]["note"] = "Fixture note"
         del doc["unitContexts"][0]["referenceKey"]
         self.database(doc)
         doc = with_second_unit()

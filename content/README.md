@@ -24,7 +24,9 @@ A file may hold any part of the schema (`schema/content.schema.json`); a complet
 
 The Android build runs the tool on this folder (decision 0024), so it needs Python 3 with `jsonschema`; a problem in any file fails the build.
 
-New rows are `reviewStatus: "pending"`. Only the owner sets `reviewed`, and only `reviewed` rows ship. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
+New rows are `reviewStatus: "pending"`. Only the owner sets `reviewed`, and only `reviewed` rows ship.
+
+A `reviewed` text, translation or context link also carries `reviewedBy`, `reviewedOn` (`YYYY-MM-DD`) and `revision` (1, then one more for each correction). A `general` link carries a short `note` saying why the text fits. These stay in the content files and are not shipped; the repository is public, so `reviewedBy` is public too. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
 
 The hash of a text saved alone in `text.txt`, without a final newline:
 

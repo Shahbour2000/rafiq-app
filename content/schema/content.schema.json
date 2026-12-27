@@ -33,6 +33,9 @@
   "$defs": {
     "key": { "type": "string", "pattern": "^[a-z0-9_]+(:[a-z0-9_]+)*$", "description": "Stable key, never reused" },
     "reviewStatus": { "enum": ["pending", "reviewed", "rejected"] },
+    "reviewedBy": { "type": "string", "description": "Name of the person who reviewed the row. Required when reviewed (checked by tools/build_content.py)" },
+    "reviewDate": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "revision": { "type": "integer", "minimum": 1 },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -82,7 +85,10 @@
         "hadithGrade": {
           "enum": ["sahih", "hasan", "daif", "unknown"],
           "description": "Reviewer-only data, never shown. Only sahih or hasan may ship (plan 9, hadith policy)"
-        }
+        },
+        "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
+        "reviewedOn": { "$ref": "#/$defs/reviewDate" },
+        "revision": { "$ref": "#/$defs/revision" }
       }
     },
     "textRelation": {
@@ -122,7 +128,10 @@
         "edition": { "type": "string" },
         "sourceKey": { "$ref": "#/$defs/key" },
         "preferred": { "type": "boolean" },
-        "reviewStatus": { "$ref": "#/$defs/reviewStatus" }
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
+        "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
+        "reviewedOn": { "$ref": "#/$defs/reviewDate" },
+        "revision": { "$ref": "#/$defs/revision" }
       }
     },
     "collection": {
@@ -194,7 +203,11 @@
         "tagKey": { "$ref": "#/$defs/key" },
         "relation": { "enum": ["prescribed", "general"] },
         "referenceKey": { "$ref": "#/$defs/key", "description": "Required when relation is prescribed (checked by tools/build_content.py)" },
-        "reviewStatus": { "$ref": "#/$defs/reviewStatus" }
+        "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
+        "note": { "type": "string", "description": "Internal, never shipped. A reviewed general link says why the text fits" },
+        "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
+        "reviewedOn": { "$ref": "#/$defs/reviewDate" },
+        "revision": { "$ref": "#/$defs/revision" }
       },
       "if": { "properties": { "relation": { "const": "prescribed" } }, "required": ["relation"] },
       "then": { "required": ["referenceKey"] }

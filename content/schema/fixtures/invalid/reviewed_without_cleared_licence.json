@@ -32,7 +32,10 @@
       "arabicText": "نص تجريبي لا علاقة له بالمحتوى الديني",
       "arabicSourceKey": "fixture_source",
       "contentHash": "sha256:df7a56ad8c815825adc0dfc26a52df29e24b49ac8d94e8ec13398d343dfaef5a",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     }
   ],
   "translations": [
@@ -41,7 +44,10 @@
       "locale": "en",
       "sourceKey": "fixture_source",
       "text": "Placeholder translation",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     }
   ],
   "references": [
@@ -77,7 +83,10 @@
       "tagKey": "fixture_tag",
       "relation": "prescribed",
       "referenceKey": "fixture_ref_1",
-      "reviewStatus": "reviewed"
+      "reviewStatus": "reviewed",
+      "reviewedBy": "Fixture reviewer",
+      "reviewedOn": "2026-12-28",
+      "revision": 1
     }
   ],
   "collections": [

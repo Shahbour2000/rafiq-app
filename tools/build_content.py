@@ -29,6 +29,7 @@ import sqlite3
 import sys
 import tempfile
 import unicodedata
+from datetime import date
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -303,6 +304,14 @@ def _in_cycle(key, rows):
     return False
 
 
+def _is_date(value):
+    try:
+        date.fromisoformat(value or "")
+    except ValueError:
+        return False
+    return True
+
+
 def rule_problems(merged):
     """Plan 9 rules that JSON Schema cannot express. The document must already be valid against the schema."""
     problems = []
@@ -336,6 +345,21 @@ def rule_problems(merged):
         elif not (licence["allowsBundling"] and licence["allowsOfflineCopy"]):
             bad(section, index, field, f"reviewed, but licence {licence['key']} of source {source_key} does not "
                                        "allow bundling and offline copies")
+
+    # Plan 9, review workflow step 7: an approval names who, when and which revision. Not shipped in content.db.
+    for section in ("textUnits", "translations", "unitContexts"):
+        for i, row in merged.rows(section):
+            if row["reviewStatus"] != "reviewed":
+                continue
+            if not row.get("reviewedBy", "").strip():
+                bad(section, i, "reviewedBy", "reviewed, so name the reviewer")
+            if not _is_date(row.get("reviewedOn")):
+                bad(section, i, "reviewedOn", "reviewed, so give the date as YYYY-MM-DD")
+            if "revision" not in row:
+                bad(section, i, "revision", "reviewed, so give the revision, starting at 1")
+    for i, link in merged.rows("unitContexts"):
+        if link["reviewStatus"] == "reviewed" and link["relation"] == "general" and not link.get("note", "").strip():
+            bad("unitContexts", i, "note", "a reviewed general link says why the text fits")
 
     for i, licence in merged.rows("licences"):
         if licence["requiresAttribution"] and not licence.get("attributionText", "").strip():

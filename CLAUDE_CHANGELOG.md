@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-28: the review record (Phase 1, content build tool)
+
+Plan 9 asks for the reviewer's name, date and revision on every approval and for the build to refuse an item without them; the tool had no such fields. It now does, for texts, translations and context links, plus a note on general links. `content.db` is unchanged. Also, from review of `d86f677`: `build()` takes `omit_empty` and decides itself, so the content is processed once. Verified: Python tests, `tools/check_*.py`. Not verified: CI.
+
+---
+
 ## 2026-12-28: the Android build makes content.db (Phase 1, Library)
 
 A Gradle task per variant runs `tools/build_content.py --omit-empty` on `content/` and adds the database to the assets (`docs/DECISIONS/0024`, proposed). Building now needs Python 3 with `jsonschema` 4.26.0; the build and dependency-verification workflows install it. No text is reviewed, so the APK is unchanged. Verified: Python tests, `tools/check_*.py`, and the task class alone under the local Gradle 8.14.9. Not verified: the AGP wiring, CI.
