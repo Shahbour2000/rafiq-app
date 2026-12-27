@@ -72,6 +72,8 @@ private class RoomContentStore(database: ContentDatabase) : ContentStore {
     override fun sourceNames(sourceKeys: List<String>): Map<String, String> =
         dao.sources(sourceKeys).associate { it.key to it.name }
 
+    override fun attributionTexts(): List<String> = dao.attributedLicences().mapNotNull { it.attributionText }
+
     override fun links(): List<TagLink> =
         dao.unitContexts().map {
             val relation = if (it.relation == "prescribed") Relation.PRESCRIBED else Relation.GENERAL

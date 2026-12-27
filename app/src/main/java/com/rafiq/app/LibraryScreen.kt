@@ -29,12 +29,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import com.rafiq.app.core.designsystem.RafiqTheme
 import com.rafiq.app.core.domain.content.CollectionSummary
 import com.rafiq.app.core.domain.content.ContextFacet
 import com.rafiq.app.core.domain.content.Library
 import com.rafiq.app.core.domain.content.LibraryEntry
 import com.rafiq.app.core.domain.content.Relation
+import com.rafiq.app.core.domain.content.webAddresses
 import com.rafiq.app.core.domain.localizeDigits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,7 +53,11 @@ const val LIBRARY_LIST_TAG = "library_list"
 
 /** What is on screen. Read from content.db off the main thread. */
 private sealed interface Page {
-    data class Index(val collections: List<CollectionSummary>, val contexts: List<ContextFacet>) : Page
+    data class Index(
+        val collections: List<CollectionSummary>,
+        val contexts: List<ContextFacet>,
+        val attributions: List<String>,
+    ) : Page
 
     data class Entries(val title: String, val entries: List<LibraryEntry>) : Page
 
@@ -104,7 +115,7 @@ private fun load(library: Library, language: String, collection: String?, contex
             entries = library.context(context, language),
         )
 
-        else -> Page.Index(library.collections(language), library.contexts(language))
+        else -> Page.Index(library.collections(language), library.contexts(language), library.attributions())
     }
 } catch (e: Exception) {
     // A content.db that cannot be copied or does not match the app must not take the app down.
@@ -135,6 +146,29 @@ private fun LazyListScope.index(page: Page.Index, onCollection: (String) -> Unit
             }
         }
     }
+    if (page.attributions.isNotEmpty()) {
+        item { Heading(stringResource(R.string.library_sources_heading)) }
+        page.attributions.forEach { line -> item { Attribution(line) } }
+    }
+}
+
+/** A licence line as stored, with each web address in it opening in the browser. */
+@Composable
+private fun Attribution(line: String) {
+    val link = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+    val text = buildAnnotatedString {
+        append(line)
+        webAddresses(line).forEach { address ->
+            addLink(LinkAnnotation.Url(line.substring(address), link), address.first, address.last + 1)
+        }
+    }
+    Text(
+        text = text,
+        // The stored line keeps its own reading direction in either interface language.
+        style = RafiqTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+        color = RafiqTheme.colors.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 private fun LazyListScope.entries(page: Page.Entries, language: String) {

@@ -8,6 +8,21 @@ import androidx.room.Index
 // if a column, key or index differs; tools/tests/test_content_reader.py compares the two without a device.
 // Tables the app does not read yet are not declared, and Room leaves them alone.
 
+@Entity(tableName = "licence", primaryKeys = ["key"])
+data class LicenceRow(
+    val key: String,
+    val name: String,
+    @ColumnInfo(name = "permission_status") val permissionStatus: String,
+    @ColumnInfo(name = "allows_bundling") val allowsBundling: Int,
+    @ColumnInfo(name = "allows_offline_copy") val allowsOfflineCopy: Int,
+    @ColumnInfo(name = "requires_verbatim") val requiresVerbatim: Int,
+    @ColumnInfo(name = "requires_attribution") val requiresAttribution: Int,
+    @ColumnInfo(name = "attribution_text") val attributionText: String?,
+    @ColumnInfo(name = "evidence_url") val evidenceUrl: String?,
+    @ColumnInfo(name = "evidence_hash") val evidenceHash: String?,
+    @ColumnInfo(name = "reviewed_on") val reviewedOn: String?,
+)
+
 @Entity(tableName = "source", primaryKeys = ["key"])
 data class SourceRow(
     val key: String,

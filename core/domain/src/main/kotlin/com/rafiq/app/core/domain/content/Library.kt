@@ -40,6 +40,9 @@ class Library(private val store: ContentStore) {
             .sortedWith(compareBy<CollectionSummary> { sorts[it.key] ?: Int.MAX_VALUE }.thenBy { it.title })
     }
 
+    /** What the licences of the shipped texts ask the app to show (plan 9; 0014). Stored data, shown as written. */
+    fun attributions(): List<String> = store.attributionTexts().filter { it.isNotBlank() }.distinct().sorted()
+
     /** The context tags that lead to at least one text, grouped by facet. */
     fun contexts(language: String): List<ContextFacet> {
         val content = contentLanguage(language)

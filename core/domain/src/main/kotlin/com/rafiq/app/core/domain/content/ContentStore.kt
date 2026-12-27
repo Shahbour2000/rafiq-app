@@ -30,6 +30,9 @@ interface ContentStore {
 
     fun sourceNames(sourceKeys: List<String>): Map<String, String>
 
+    /** The attribution line of every licence in the file that asks for one. */
+    fun attributionTexts(): List<String>
+
     fun links(): List<TagLink>
 
     /** Pairs related by variant_of or excerpt_of. */

@@ -70,6 +70,18 @@ class Reader(unittest.TestCase):
                     db.execute(query, {p: "x" for p in re.findall(r":(\w+)", query)}).fetchall()
             db.close()
 
+    def test_the_app_reads_the_attribution_of_what_shipped(self):
+        query = [q for q in queries() if "`licence`" in q]
+        self.assertEqual(1, len(query), "ContentDao has no licence query")
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "content.db"
+            bc.build([str(FIXTURE)], out)
+            db = sqlite3.connect(out)
+            names_at = [c[0] for c in db.execute(query[0]).description].index("attribution_text")
+            found = [row[names_at] for row in db.execute(query[0])]
+            db.close()
+        self.assertEqual(["Fixture attribution (https://example.invalid)"], found)
+
     def test_the_fixture_never_ships_its_unreviewed_text(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "content.db"

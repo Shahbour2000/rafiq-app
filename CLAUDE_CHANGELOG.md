@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-28: licence attribution in the Library (Phase 1, Library)
+
+The Library's first page ends with the attribution lines of the shipped texts' licences, with web addresses opening in the browser (`docs/DECISIONS/0023`, proposed; plan 9 says an About screen, which does not exist yet). One new string resource in both languages. No dependency, no migration. Verified: `core/domain` tests with Kotlin 2.0.21, Python tests, `tools/check_*.py`. Not verified: Gradle, CI, the Compose screen or the Room reading on a device.
+
+---
+
 ## 2026-12-27: a licence is never guessed (Phase 1, starter dataset)
 
 The owner's rule, in 0014 section 6: `cleared` needs the terms page that was read, the date and a summary, and the build tool enforces it. Tanzil's and sunnah.com's pages were read on 2026-12-27 through a web-reading tool; Tanzil stays cleared and its attribution line now carries the link and copyright notice; sunnah.com stays pending. New optional field `evidenceSummary` in the content schema; `content.db` is unchanged. No page hash yet. Verified: Python tests and `tools/check_*.py`. Not verified: Gradle or CI.

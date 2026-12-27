@@ -9,6 +9,7 @@ import androidx.room.RoomDatabase
  */
 @Database(
     entities = [
+        LicenceRow::class,
         SourceRow::class,
         TextUnitRow::class,
         TranslationRow::class,

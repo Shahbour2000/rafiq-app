@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-28: إسناد المصادر في المكتبة (patch على `939bb86`)
+
+- **جديدة:** `docs/DECISIONS/0023` (مقترح). **معدّلة:** طبقة المحتوى في `core/domain` و`core/data`، و`LibraryScreen.kt` واختباره، و`strings.xml` بالعربي والإنجليزي، وfixture المكتبة، و`test_content_reader.py`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- لا مكتبات جديدة ولا migration (`content.db` لا تتغير، وRoom صار يقرأ جدول `licence` الموجود فيها). نص موارد جديد واحد ينتظر الموافقة.
+- **التحقق:** محليًا فقط. لم يعمل Gradle ولا CI.
+
 ### التسليم 2026-12-27: الترخيص لا يُخمَّن (patch على `3353375`)
 
 - **معدّلة:** `content/licences.json`، و`tools/build_content.py` واختباراه، والـschema وfixtures، و`content/README.md`، و`docs/DATABASE.md`، والقرار 0014، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة/محذوفة:** لا شيء.

@@ -90,6 +90,11 @@ class LibraryTest {
         assertEquals(900, store.largestRequest)
     }
 
+    @Test
+    fun attributionsAreListedOnceAndInAStableOrder() {
+        assertEquals(listOf("Alpha", "Beta"), Library(FakeStore()).attributions())
+    }
+
     private class FakeStore(private val extra: List<String> = emptyList()) : ContentStore {
         var translationQueries = 0
         var largestRequest = 0
@@ -139,6 +144,8 @@ class LibraryTest {
             TagLink("b", "parent", GENERAL, null),
             TagLink("a", "child", PRESCRIBED, "a_2"),
         ) + extra.map { TagLink(it, "parent", GENERAL, null) }
+
+        override fun attributionTexts() = listOf("Beta", " ", "Alpha", "Beta")
 
         override fun sameText() = emptyList<Pair<String, String>>()
 

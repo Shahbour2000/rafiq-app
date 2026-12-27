@@ -42,14 +42,17 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Acceptance (plan 28): every item shows a source internally; prescribed and general are distinguishable; nothing unapproved; retrieval and context-combination tests; display tests in both languages.
    - Written as a patch on `2a7d954`: the retrieval and context-combination rules in `core/domain` (`ContextRetrieval.kt` and its tests). Landed as `5f55d40`. Proposed readings of the plan: `docs/DECISIONS/0019`.
    - Written as a patch on `5f55d40`: reading `content.db` through Room (`core/data/.../content/`), `Library` in `core/domain`, `LibraryScreen.kt` with its explanation lines, and `LibraryScreenTest.kt` in both languages over a synthetic fixture. Landed as `26f770e`; its CI result is not recorded here yet. Proposed readings: `docs/DECISIONS/0020`.
-   - Left: a build step that puts the reviewed `content.db` into `app/src/main/assets` (no reviewed content exists, so the app shows no Library button today), and a place for licence attribution. `LibraryScreenTest.withoutContentThereIsNoWayIn` must change with that step.
+   - Written as a patch on `939bb86`: a place for licence attribution (the end of the Library's first page, with links), read from the `licence` table. Proposed: `docs/DECISIONS/0023`.
+   - Left: a build step that puts the reviewed `content.db` into `app/src/main/assets` (no reviewed content exists, so the app shows no Library button today). `LibraryScreenTest.withoutContentThereIsNoWayIn` must change with that step.
 5. **Reviewed starter dataset** (plan 28, Phase 1; plan 9): sources, Arabic originals, English translations, context tags. In progress.
    - Acceptance (plan 28): content checks; every item shows a source internally; prescribed and general distinguishable; nothing unapproved.
    - Written: `content/` with the occasions and context tags (no religious text), `tools/tests/test_content_dataset.py`, and how to add a text in `content/README.md`. Proposed: `docs/DECISIONS/0021`.
    - Decided on 2026-12-27: the interface wording of the Library and of the facets and tags; licence values (0014 sections 5 and 6: Tanzil cleared and sunnah.com pending, each with the terms page read, the date and a summary; the build tool refuses a cleared licence without them).
    - Written: the build tool requires an English translation for every shipped text (plan 9, step 7; `docs/DECISIONS/0022`).
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
-   - Left before a release: the Tanzil attribution and link in the app, its copyright notice with `content.db`, and `evidenceHash` for each terms page.
+   - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
+   - Left before a release: the Tanzil copyright notice of the downloaded file with `content.db` (the attribution line and link: item 4), and `evidenceHash` for each terms page.
+   - Open for the owner, blocking only Quran verses: the source of their English translation (`docs/DECISIONS/0023`).
 
 ## Owner's items of 2026-12-25, in order
 

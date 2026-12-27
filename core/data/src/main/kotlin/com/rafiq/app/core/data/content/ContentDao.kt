@@ -33,6 +33,9 @@ interface ContentDao {
     @Query("SELECT * FROM `source` WHERE `key` IN (:sourceKeys)")
     fun sources(sourceKeys: List<String>): List<SourceRow>
 
+    @Query("SELECT * FROM `licence` WHERE `requires_attribution` = 1")
+    fun attributedLicences(): List<LicenceRow>
+
     @Query("SELECT * FROM `unit_context`")
     fun unitContexts(): List<UnitContextRow>
 

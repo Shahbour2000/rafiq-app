@@ -94,6 +94,21 @@ class LibraryScreenTest {
     }
 
     @Test
+    fun theLibraryShowsTheAttributionInArabic() = theAttributionIsShown(LanguageChoice.ARABIC)
+
+    @Test
+    fun theLibraryShowsTheAttributionInEnglish() = theAttributionIsShown(LanguageChoice.ENGLISH)
+
+    private fun theAttributionIsShown(language: LanguageChoice) {
+        openLibrary(language)
+        compose.waitUntil(WAIT_MS) {
+            compose.onAllNodesWithTag(LIBRARY_LIST_TAG).fetchSemanticsNodes().isNotEmpty()
+        }
+        scrollTo(compose.activity.getString(R.string.library_sources_heading))
+        scrollTo("Fixture attribution (https://example.invalid)")
+    }
+
+    @Test
     fun backReturnsFromAListToTheLibrary() {
         openLibrary(LanguageChoice.ENGLISH)
         open(LIBRARY_COLLECTION_TAG + "fixture_collection")
