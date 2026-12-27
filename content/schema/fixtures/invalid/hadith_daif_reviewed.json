@@ -36,6 +36,15 @@
       "hadithGrade": "daif"
     }
   ],
+  "translations": [
+    {
+      "unitKey": "fixture_unit_1",
+      "locale": "en",
+      "sourceKey": "fixture_source",
+      "text": "Placeholder translation",
+      "reviewStatus": "reviewed"
+    }
+  ],
   "references": [
     {
       "key": "fixture_ref_1",

@@ -47,6 +47,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Acceptance (plan 28): content checks; every item shows a source internally; prescribed and general distinguishable; nothing unapproved.
    - Written: `content/` with the occasions and context tags (no religious text), `tools/tests/test_content_dataset.py`, and how to add a text in `content/README.md`. Proposed: `docs/DECISIONS/0021`.
    - Decided on 2026-12-27: the interface wording of the Library and of the facets and tags; licence values (0014 section 5: Tanzil cleared, sunnah.com pending).
+   - Written: the build tool requires an English translation for every shipped text (plan 9, step 7; `docs/DECISIONS/0022`).
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
 
 ## Owner's items of 2026-12-25, in order

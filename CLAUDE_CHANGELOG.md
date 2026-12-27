@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-27: content check, English translation required (Phase 1, starter dataset)
+
+`tools/build_content.py` now does what plan 9, sourcing step 7, asks: a reviewed text without an English translation stops the build, and one whose translation is still in review is left out (`docs/DECISIONS/0022`, proposed). The schema fixtures carry a placeholder translation. No layout change, no migration. Same verification as the entry below.
+
+---
+
 ## 2026-12-27: the owner's decisions on 0014, 0019 and 0020
 
 Base: `main` at `4a5d898`. Delivered as a patch.

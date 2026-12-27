@@ -19,7 +19,7 @@ A file may hold any part of the schema (`schema/content.schema.json`); a complet
 2. A source row: name, kind, translator or publisher, edition, URL, the date it was retrieved, and the licence.
 3. The unit: `arabicText` exactly as the source publishes it, and `contentHash`. A hadith also needs `hadithGrade`.
 4. At least one reference. A `prescribed` context needs the reference that says so.
-5. Translations from a published translation, each with its own source.
+5. Translations from a published translation, each with its own source. A text ships only with a reviewed English one.
 6. Collection items (order and count) and unit contexts.
 
 New rows are `reviewStatus: "pending"`. Only the owner sets `reviewed`, and only `reviewed` rows ship. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.

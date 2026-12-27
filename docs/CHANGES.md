@@ -26,6 +26,11 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: فحص الترجمة الإنجليزية في أداة المحتوى (نفس الرقعة على `4a5d898`)
+
+- **جديدة:** `docs/DECISIONS/0022-english-translation-check.md` (مقترح). **معدّلة:** `tools/build_content.py` واختباره، وfixtures الـschema، و`docs/DATABASE.md`، و`content/README.md`، و`STATUS.md`. **محذوفة:** لا شيء.
+- لا مكتبات ولا نصوص تظهر للمستخدم ولا migration. لم يعمل CI بعد.
+
 ### التسليم 2026-12-27: قرارات صاحب المشروع على 0014 و0019 و0020 (patch على `4a5d898`)
 
 - **جديدة:** `content/licences.json`. **معدّلة:** `ContextRetrieval.kt` و`Library.kt` واختباراهما، و`test_content_dataset.py`، و`content/README.md`، والقرارات 0014 و0019 و0020 و0021، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.

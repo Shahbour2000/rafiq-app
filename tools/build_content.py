@@ -363,6 +363,12 @@ def rule_problems(merged):
                 bad("textUnits", i, "hadithGrade", f"a reviewed hadith ships only as sahih or hasan, "
                                                    f"not {unit['hadithGrade']}")
 
+    # Plan 9, sourcing step 7. A translation still in review is not an error: the unit waits for it.
+    in_english = {tr["unitKey"] for _, tr in merged.rows("translations") if _english(tr)}
+    for i, unit in merged.rows("textUnits"):
+        if unit["reviewStatus"] == "reviewed" and unit["key"] not in in_english:
+            bad("textUnits", i, "key", f"{unit['key']} is reviewed but has no English translation")
+
     for i, ref in merged.rows("references"):
         known("references", i, "unitKey", ref["unitKey"], units, "text unit")
 
@@ -456,9 +462,15 @@ def rule_problems(merged):
 
 # ---------------------------------------------------------------- building
 
+def _english(translation):
+    return translation["locale"].split("-")[0] == "en"
+
+
 def shipped_rows(doc):
     """(rows per table, warnings). Only reviewed content, and only what that content uses."""
-    units = {u["key"]: u for u in doc["textUnits"] if u["reviewStatus"] == "reviewed"}
+    translated = {t["unitKey"] for t in doc.get("translations", [])
+                  if t["reviewStatus"] == "reviewed" and _english(t)}
+    units = {u["key"]: u for u in doc["textUnits"] if u["reviewStatus"] == "reviewed" and u["key"] in translated}
     translations = [t for t in doc.get("translations", [])
                     if t["reviewStatus"] == "reviewed" and t["unitKey"] in units]
     refs = [r for r in doc.get("references", []) if r["unitKey"] in units]
@@ -495,7 +507,7 @@ def shipped_rows(doc):
         for item in c["items"]:
             if item["unitKey"] not in units:
                 warnings.append(f"collection {c['key']}: position {item['position']} left out, "
-                                f"unit {item['unitKey']} is not reviewed")
+                                f"unit {item['unitKey']} is not reviewed in both languages")
                 continue
             items.append((c["key"], item["position"], item["unitKey"], item.get("repeat"), item.get("repeatMin"),
                           item.get("repeatMax"), item.get("timingCode"), int(item.get("optional", False))))

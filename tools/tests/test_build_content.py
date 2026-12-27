@@ -52,6 +52,7 @@ def with_second_unit(text=SECOND, relation=None, **extra):
     doc = document()
     doc["textUnits"].append(unit("fixture_unit_2", text, **extra))
     doc["references"].append(reference("fixture_unit_2"))
+    doc["translations"].append(translation("fixture_unit_2", text="Second placeholder translation"))
     if relation:
         doc["textRelations"] = [{"fromUnit": "fixture_unit_2", "toUnit": "fixture_unit_1", "type": relation}]
     return doc
@@ -181,13 +182,16 @@ class Reading(Case):
 class Rules(Case):
     def test_only_reviewed_rows_ship(self):
         doc = with_second_unit(reviewStatus="pending")
-        doc["translations"] = [translation(reviewStatus="pending"), translation("fixture_unit_2")]
+        doc["translations"] = [translation(), translation(locale="fr", reviewStatus="pending"),
+                               translation("fixture_unit_2")]
         doc["unitContexts"][0]["reviewStatus"] = "rejected"
         doc["collections"][0]["items"].append({"unitKey": "fixture_unit_2", "position": 20})
         db = self.database(doc)
         self.assertEqual(db.execute("SELECT key FROM text_unit").fetchall(), [("fixture_unit_1",)])
         self.assertEqual(db.execute("SELECT key FROM reference").fetchall(), [("fixture_ref_1",)])
-        for table in ("translation", "unit_context", "search_en"):
+        self.assertEqual(db.execute("SELECT unit_key, locale FROM translation").fetchall(),
+                         [("fixture_unit_1", "en")])
+        for table in ("unit_context",):
             self.assertEqual(db.execute(f"SELECT count(*) FROM {table}").fetchone(), (0,), table)
         self.assertEqual(db.execute("SELECT position FROM collection_item").fetchall(), [(10,)])
         warnings = bc.build([self.write(doc)])["warnings"]
@@ -211,6 +215,24 @@ class Rules(Case):
         doc = with_second_unit()
         doc["unitContexts"][0]["referenceKey"] = "fixture_ref_2"
         self.assert_problem(doc, "unitContexts[0].referenceKey", "not a reference of unit")
+
+    def test_a_shipped_unit_needs_an_english_translation(self):
+        # Plan 9, sourcing step 7: every shipped item has an English translation.
+        doc = document()
+        doc["translations"] = []
+        with self.assertRaises(bc.ContentError) as caught:
+            bc.build([self.write(doc)])
+        self.assertIn("textUnits[0].key", str(caught.exception))
+        self.assertIn("no English translation", str(caught.exception))
+
+    def test_a_unit_waits_for_its_translation_review(self):
+        # 0014: what is not reviewed yet stays out of the output without failing the build.
+        doc = with_second_unit()
+        for row in doc["translations"]:
+            if row["unitKey"] == "fixture_unit_2":
+                row["reviewStatus"] = "pending"
+        summary = bc.build([self.write(doc)])
+        self.assertEqual(1, summary["units"])
 
     def test_hadith_grade(self):
         doc = document()
