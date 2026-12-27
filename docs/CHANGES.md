@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: قواعد استرجاع المحتوى حسب السياق (patch على `2a7d954`)
+
+- **جديدة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/content/ContextRetrieval.kt`، واختباره `ContextRetrievalTest.kt`، و`docs/DECISIONS/0019-context-retrieval.md` (مقترح). **معدّلة:** `docs/STATUS.md`، `CLAUDE_CHANGELOG.md`، `docs/CHANGES.md`. **محذوفة:** لا شيء.
+- لا مكتبات جديدة ولا نص جديد يظهر للمستخدم.
+- **التحقق:** اختبارات `core/domain` بـKotlin 2.0.21 محليًا. لم يعمل Gradle ولا CI على هذه الرقعة بعد.
+
 ### التسليم 2026-12-27: فحص النصوص المكتوبة داخل الشاشات (patch على `c6bd08e`)
 
 - **معدّلة:** `tools/check_strings.py`، `tools/check_strings_allowlist.txt`، `tools/tests/test_check_strings.py`، `docs/STATUS.md`، `CLAUDE_CHANGELOG.md`، `docs/CHANGES.md`. **جديدة:** لا شيء. **محذوفة:** لا شيء.

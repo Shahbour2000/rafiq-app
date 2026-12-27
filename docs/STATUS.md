@@ -35,9 +35,13 @@ What that closure does not prove: the owner-side items below (signing-key backup
 2. **Fonts actually shipped.** Done (`4ca6aa8`), with B3 signed off on 2026-12-23.
    - The fonts and their licence files are bundled and `Tokens.kt` references them instead of a platform family.
    - There is no build gate: the owner dropped that requirement on 2026-12-23. No Gradle property has to be set and no build fails when the decision is absent. The decision is carried by `docs/DECISIONS/0010` and `Tokens.kt`.
-3. **Arabic and English strings complete and in step.** Written as a patch on `c6bd08e`; CI has not run on it yet.
+3. **Arabic and English strings complete and in step.** Done (`2a7d954`; CI green on every job, as reported by the owner).
    - Acceptance: `python3 tools/check_strings.py .` passes, and flags hardcoded literals in the Compose screens (`tools/tests/test_check_strings.py`).
    - No Arabic key was missing. The only two keys without an Arabic entry, `language_arabic_name` and `language_english_name`, are `translatable="false"`: each language is shown under its own name.
+4. **Library by occasion and context** (plan 28, Phase 1; plan 9). In progress. Taken from the plan on 2026-12-27, when items 1 to 3 were done.
+   - Acceptance (plan 28): every item shows a source internally; prescribed and general are distinguishable; nothing unapproved; retrieval and context-combination tests; display tests in both languages.
+   - Written as a patch on `2a7d954`: the retrieval and context-combination rules in `core/domain` (`ContextRetrieval.kt` and its tests). CI has not run on it yet. Proposed readings of the plan: `docs/DECISIONS/0019`.
+   - Not started: reading `content.db` in `core/data`, the Library screen, explanation lines, display tests. No reviewed content exists, so nothing can be shown yet.
 
 ## Owner's items of 2026-12-25, in order
 

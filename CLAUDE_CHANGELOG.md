@@ -15,6 +15,20 @@ How to use this file:
 
 ---
 
+## 2026-12-27: context retrieval rules (Phase 1, Library, first part)
+
+Base: `main` at `2a7d954`. Delivered as a patch.
+
+**Added:** `core/domain/.../content/ContextRetrieval.kt` (before: nothing) and `ContextRetrievalTest.kt`, 13 tests; `docs/DECISIONS/0019` (proposed). **Changed:** `docs/STATUS.md`: item 3 marked done, item 4 added from plan 28.
+
+No dependency, no user-visible string, no Android code. Nothing calls the class yet.
+
+**Verified:** all `core/domain` tests compiled with Kotlin 2.0.21 (the one inside a local Gradle), not the project's 2.5.0; the Python tests and every `tools/check_*.py`. **Not verified:** a Gradle build or CI.
+
+**Open:** 0019.
+
+---
+
 ## 2026-12-27: string check flags hard-coded literals in screens
 
 Base: `main` at `c6bd08e`. Delivered as a patch.
