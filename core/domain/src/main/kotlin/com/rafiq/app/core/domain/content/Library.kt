@@ -68,10 +68,10 @@ class Library(private val store: ContentStore) {
         return placements.mapNotNull { texts.entry(it.unitKey)?.copy(repeat = repeatOf(it)) }
     }
 
-    /** What fits a context the user chose, prescribed first (plan 9). */
+    /** Everything that fits a context the user chose, prescribed first (plan 9; no screen limit, 0020). */
     fun context(tagKey: String, language: String): List<LibraryEntry> {
         val items = ContextRetrieval(store.links(), parentsOf(store.tags()), store.sameText())
-            .retrieve(listOf(ActiveContext(tagKey, Certainty.DECLARED)))
+            .retrieve(listOf(ActiveContext(tagKey, Certainty.DECLARED)), limit = Int.MAX_VALUE)
         val texts = texts(items.map { it.unitKey }, language)
         val names = store.tagNames(contentLanguage(language))
         return items.mapNotNull { item ->
@@ -83,10 +83,12 @@ class Library(private val store: ContentStore) {
     private fun texts(unitKeys: List<String>, language: String): Texts {
         val content = contentLanguage(language)
         // Arabic never touches translations (plan 9).
-        val translations = if (content == ARABIC) emptyList() else store.translations(unitKeys, content)
+        val pieces = unitKeys.chunked(MAX_KEYS)
+        val translations =
+            if (content == ARABIC) emptyList() else pieces.flatMap { store.translations(it, content) }
         return Texts(
-            arabic = store.arabicTexts(unitKeys),
-            references = store.references(unitKeys).sortedBy { it.key }.groupBy { it.unitKey },
+            arabic = pieces.fold(emptyMap<String, String>()) { all, piece -> all + store.arabicTexts(piece) },
+            references = pieces.flatMap { store.references(it) }.sortedBy { it.key }.groupBy { it.unitKey },
             translations = translations.associateBy { it.unitKey },
             sourceNames = store.sourceNames(translations.map { it.sourceKey }.distinct()),
         )
@@ -125,5 +127,8 @@ class Library(private val store: ContentStore) {
     private companion object {
         const val ARABIC = "ar"
         const val ENGLISH = "en"
+
+        /** Keys asked for at once: SQLite before Android 12L binds at most 999 values in a statement. */
+        const val MAX_KEYS = 900
     }
 }

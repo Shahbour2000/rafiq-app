@@ -1,6 +1,6 @@
 # 0020 - Library screen: how the gaps in the plan are read
 
-Status: **proposed**, 2026-12-27. Waiting for the owner. Applies to plan sections 9 and 28 (Phase 1, "Library by occasion and context").
+Status: point 6 **decided by the owner**, 2026-12-27; points 1 to 5 proposed. Applies to plan sections 9 and 28 (Phase 1, "Library by occasion and context").
 
 ## Read this way in the code (the plan does not say)
 
@@ -9,11 +9,7 @@ Status: **proposed**, 2026-12-27. Waiting for the owner. Applies to plan section
 3. **Citations are shown as stored.** `citation_text` has one form, not one per language, and its digits are not localized.
 4. **A count is shown only when it is more than one.**
 5. **A collection or tag without a name in the interface language is left out**, as is a tag that leads to no text.
-6. **A list by context is capped at five**, the screen limit of plan 9.
-
-## For the owner
-
-Point 6: plan 9 gives five for "a screen". Read for suggestions it is right; for someone browsing the Library by context it hides the rest. Options: (a) keep five, (b) show everything that matches when the user is browsing. Recommendation: (b). The code does (a) until you decide.
+6. **A list by context shows everything that matches.** The owner's decision. Plan 9's five stays the limit for suggestions.
 
 ## Not decided here
 

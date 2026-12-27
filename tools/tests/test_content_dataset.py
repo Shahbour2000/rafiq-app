@@ -48,6 +48,12 @@ class Dataset(unittest.TestCase):
         for tag in rows("contextTags"):
             self.assertIn(tag["facetKey"], facets, tag["key"])
 
+    def test_the_recorded_licences(self):
+        # Decision 0014 section 5. A pending licence keeps its texts out of every build.
+        found = {row["key"]: (row["permissionStatus"], row["allowsBundling"], row["allowsOfflineCopy"])
+                 for row in rows("licences")}
+        self.assertEqual({"tanzil": ("cleared", True, True), "sunnah_com": ("pending", False, False)}, found)
+
     def test_the_three_essential_occasions_exist(self):
         # Decision 0013: morning, evening and before sleep are the baseline.
         self.assertLessEqual({"morning", "evening", "before_sleep"}, {o["key"] for o in rows("occasions")})

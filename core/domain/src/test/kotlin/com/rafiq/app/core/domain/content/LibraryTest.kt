@@ -75,8 +75,28 @@ class LibraryTest {
         assertNull(library.collection("early", "en").first().relation)
     }
 
-    private class FakeStore : ContentStore {
+    @Test
+    fun browsingByContextShowsEveryMatch() {
+        val many = (1..12).map { "m$it" }
+        assertEquals(14, Library(FakeStore(many)).context("parent", "en").size)
+    }
+
+    @Test
+    fun aLongListIsReadInPiecesOldAndroidCanBind() {
+        val many = (1..2000).map { "m$it" }
+        val store = FakeStore(many)
+        assertEquals(2002, Library(store).context("parent", "en").size)
+        // SQLite before Android 12L takes at most 999 bound values in one statement.
+        assertEquals(900, store.largestRequest)
+    }
+
+    private class FakeStore(private val extra: List<String> = emptyList()) : ContentStore {
         var translationQueries = 0
+        var largestRequest = 0
+
+        private fun note(keys: List<String>) {
+            largestRequest = maxOf(largestRequest, keys.size)
+        }
 
         override fun collectionTitles(language: String) =
             if (language == "ar") mapOf("early" to "مبكرة")
@@ -90,16 +110,23 @@ class LibraryTest {
             Placement("a", 20, 1, null, null),
         )
 
-        override fun arabicTexts(unitKeys: List<String>) = unitKeys.associateWith { "text $it" }
+        override fun arabicTexts(unitKeys: List<String>): Map<String, String> {
+            note(unitKeys)
+            return unitKeys.associateWith { "text $it" }
+        }
 
-        override fun references(unitKeys: List<String>) = listOf(
-            SourceReference("a_2", "a", "citation a2"),
-            SourceReference("a_1", "a", "citation a1"),
-            SourceReference("b_1", "b", "citation b1"),
-        ).filter { it.unitKey in unitKeys }
+        override fun references(unitKeys: List<String>): List<SourceReference> {
+            note(unitKeys)
+            return listOf(
+                SourceReference("a_2", "a", "citation a2"),
+                SourceReference("a_1", "a", "citation a1"),
+                SourceReference("b_1", "b", "citation b1"),
+            ).filter { it.unitKey in unitKeys }
+        }
 
         override fun translations(unitKeys: List<String>, language: String): List<Translated> {
             translationQueries++
+            note(unitKeys)
             return listOf(
                 Translated("a", "english a", null, "source"),
                 Translated("b", "english b", "Translator B", "source"),
@@ -111,7 +138,7 @@ class LibraryTest {
         override fun links() = listOf(
             TagLink("b", "parent", GENERAL, null),
             TagLink("a", "child", PRESCRIBED, "a_2"),
-        )
+        ) + extra.map { TagLink(it, "parent", GENERAL, null) }
 
         override fun sameText() = emptyList<Pair<String, String>>()
 

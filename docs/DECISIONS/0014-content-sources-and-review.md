@@ -26,3 +26,16 @@ Status: decided by the owner on 2026-12-24, relayed in two messages the same day
 
 - No religious content reaches a public release without the owner's review.
 - Withdrawal: if a source is withdrawn, a content package hides those keys (plan 22.12).
+
+## 5. Licence values (2026-12-27)
+
+The owner asked for the values to be set on the basis of his approval, with any source not certain recorded as `pending` with the reason. They are in `content/licences.json`.
+
+| Licence | Status | Bundling and offline copy | Basis |
+| --- | --- | --- | --- |
+| `tanzil` (Quran, Arabic) | cleared | allowed; verbatim only, attribution required | His approval, and plan section 9: Creative Commons Attribution 3.0 |
+| `sunnah_com` (hadith, Arabic and English) | pending | not recorded as allowed | Not certain, see below |
+
+- **Tanzil:** plan section 9 says its terms were checked on secondary copies only. The terms page was not read on 2026-12-27 either. Confirm the terms, the version and the exact copyright notice on the download page when the text is taken; the notice must travel with the text, and the attribution wording recorded now is a short placeholder for it.
+- **sunnah.com, why pending:** plan section 9 records its About page (read 2026-12-09) as not permitting scraping or mass reproduction of books or collections, allowing individual hadith or selections for teaching or presentation, and concludes that bundling a set in `content.db` is not cleared. The owner's approval does not come from the site. Until this row changes, no hadith or translation from it ships. It changes by written permission from the site, or by the owner stating that the selection he ships falls within what the site allows.
+- **No source is named for an English translation of the Quran.** Section 2 gives sunnah.com for "English translation", which is a hadith source.

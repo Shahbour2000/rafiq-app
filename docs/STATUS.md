@@ -46,7 +46,8 @@ What that closure does not prove: the owner-side items below (signing-key backup
 5. **Reviewed starter dataset** (plan 28, Phase 1; plan 9): sources, Arabic originals, English translations, context tags. In progress.
    - Acceptance (plan 28): content checks; every item shows a source internally; prescribed and general distinguishable; nothing unapproved.
    - Written: `content/` with the occasions and context tags (no religious text), `tools/tests/test_content_dataset.py`, and how to add a text in `content/README.md`. Proposed: `docs/DECISIONS/0021`.
-   - Waiting on the owner: the texts, translations, sources and classifications, his review of each, and the licence values the build tool requires.
+   - Decided on 2026-12-27: the interface wording of the Library and of the facets and tags; licence values (0014 section 5: Tanzil cleared, sunnah.com pending).
+   - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
 
 ## Owner's items of 2026-12-25, in order
 

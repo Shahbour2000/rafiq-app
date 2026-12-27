@@ -27,7 +27,7 @@ data class RetrievedItem(val unitKey: String, val relation: Relation, val tagKey
 
 /**
  * Picks the texts that fit the current contexts (plan 9). Only tagged rows can come out; content.db holds
- * reviewed rows only, so nothing unapproved reaches this. Proposed readings of the plan: docs/DECISIONS/0019.
+ * reviewed rows only, so nothing unapproved reaches this. Readings of the plan: docs/DECISIONS/0019.
  *
  * @param links the `unit_context` rows.
  * @param parentOf context tag to its parent tag: choosing a parent includes its children.
@@ -81,7 +81,8 @@ class ContextRetrieval(
         return Scored(
             item = RetrievedItem(unit, basis.relation, basis.tagKey, basis.referenceKey),
             declared = matches.any { it.second == Certainty.DECLARED },
-            score = (points[Relation.PRESCRIBED] ?: 0) + general,
+            prescribedPoints = points[Relation.PRESCRIBED] ?: 0,
+            generalPoints = general,
         )
     }
 
@@ -97,7 +98,12 @@ class ContextRetrieval(
         while (true) current = roots[current]?.takeIf { it != current } ?: return current
     }
 
-    private class Scored(val item: RetrievedItem, val declared: Boolean, val score: Int)
+    private class Scored(
+        val item: RetrievedItem,
+        val declared: Boolean,
+        val prescribedPoints: Int,
+        val generalPoints: Int,
+    )
 
     companion object {
         const val SCREEN_LIMIT = 5
@@ -108,7 +114,9 @@ class ContextRetrieval(
 
         private val ORDER = compareBy<Scored> { it.item.relation }
             .thenByDescending { it.declared }
-            .thenByDescending { it.score }
+            // Prescribed points decide; general points only break a tie between equal ones (0019).
+            .thenByDescending { it.prescribedPoints }
+            .thenByDescending { it.generalPoints }
             .thenBy { it.item.unitKey }
     }
 }

@@ -15,6 +15,19 @@ How to use this file:
 
 ---
 
+## 2026-12-27: the owner's decisions on 0014, 0019 and 0020
+
+Base: `main` at `4a5d898`. Delivered as a patch.
+
+- **0019:** prescribed items are ordered by prescribed points; general points only break ties.
+- **0020:** browsing by context shows every match. `Library` now reads texts 900 keys at a time, because old SQLite binds at most 999 values.
+- **0014:** `content/licences.json`: Tanzil cleared, sunnah.com pending with the reason. Licence pages were not read this time.
+- All interface wording so far is approved (0021 for the facet and tag names).
+
+No dependency, no new string resource, no layout change, no migration. **Verified:** `core/domain` tests with Kotlin 2.0.21; Python tests; `tools/check_*.py`. **Not verified:** Gradle or CI.
+
+---
+
 ## 2026-12-27: occasions and context tags (Phase 1, starter dataset, first part)
 
 Base: `main` at `26f770e`. Delivered as a patch.

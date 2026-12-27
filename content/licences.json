@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "licences": [
+    {
+      "key": "tanzil",
+      "name": "Tanzil Quran text, Creative Commons Attribution 3.0",
+      "permissionStatus": "cleared",
+      "allowsBundling": true,
+      "allowsOfflineCopy": true,
+      "requiresVerbatim": true,
+      "requiresAttribution": true,
+      "attributionText": "Quran text: Tanzil Project (tanzil.net), Creative Commons Attribution 3.0"
+    },
+    {
+      "key": "sunnah_com",
+      "name": "sunnah.com hadith text and English translation",
+      "permissionStatus": "pending",
+      "allowsBundling": false,
+      "allowsOfflineCopy": false,
+      "requiresVerbatim": true,
+      "requiresAttribution": true,
+      "attributionText": "sunnah.com"
+    }
+  ]
+}

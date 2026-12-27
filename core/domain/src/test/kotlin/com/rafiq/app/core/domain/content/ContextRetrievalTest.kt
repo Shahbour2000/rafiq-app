@@ -70,6 +70,24 @@ class ContextRetrievalTest {
     }
 
     @Test
+    fun prescribedPointsDecideBeforeAnyGeneralPoints() {
+        // 0019: "b" has the larger sum (18 + 20) but the weaker prescribed match (18 against 30).
+        val links = listOf(
+            prescribed("a", "p"), prescribed("b", "i"), general("b", "d1"), general("b", "d2"),
+        )
+        val items = retrieve(
+            "p" to DECLARED, "i" to INFERRED, "d1" to DECLARED, "d2" to DECLARED, links = links,
+        )
+        assertEquals(listOf("a", "b"), keys(items))
+    }
+
+    @Test
+    fun generalPointsBreakATieBetweenEqualPrescribedMatches() {
+        val links = listOf(prescribed("a", "p"), prescribed("b", "p"), general("b", "d"))
+        assertEquals(listOf("b", "a"), keys(retrieve("p" to DECLARED, "d" to DECLARED, links = links)))
+    }
+
+    @Test
     fun aParentContextIncludesItsChildrenButNotTheReverse() {
         val parents = mapOf("airport" to "journey", "journey" to "travel")
         val links = listOf(general("child", "airport"), general("parent", "travel"))

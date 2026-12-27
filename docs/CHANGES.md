@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: قرارات صاحب المشروع على 0014 و0019 و0020 (patch على `4a5d898`)
+
+- **جديدة:** `content/licences.json`. **معدّلة:** `ContextRetrieval.kt` و`Library.kt` واختباراهما، و`test_content_dataset.py`، و`content/README.md`، والقرارات 0014 و0019 و0020 و0021، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- لا مكتبات ولا نصوص موارد جديدة ولا migration. سطر الإسناد في `licences.json` نص جديد ينتظر الموافقة.
+- **التحقق:** محليًا فقط. لم يعمل Gradle ولا CI.
+
 ### التسليم 2026-12-27: المناسبات ووسوم السياق (patch على `26f770e`)
 
 - **جديدة:** `content/package.json` و`occasions.json` و`contexts.json` و`README.md`، و`tools/tests/test_content_dataset.py`، و`docs/DECISIONS/0021-context-vocabulary.md` (مقترح). **معدّلة:** `docs/STATUS.md` و`CLAUDE_CHANGELOG.md` و`docs/CHANGES.md`. **محذوفة:** لا شيء.

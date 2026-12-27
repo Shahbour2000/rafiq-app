@@ -1,6 +1,6 @@
 # 0019 - Context retrieval: how the gaps in plan 9 are read
 
-Status: **proposed**, 2026-12-27. Waiting for the owner. Applies to plan section 9, "Combining several contexts at once", and `core/domain/.../content/ContextRetrieval.kt`.
+Status: **decided by the owner**, 2026-12-27: the four readings as they are, and the change below. Applies to plan section 9, "Combining several contexts at once", and `core/domain/.../content/ContextRetrieval.kt`.
 
 ## Read this way in the code (the plan does not say)
 
@@ -9,6 +9,8 @@ Status: **proposed**, 2026-12-27. Waiting for the owner. Applies to plan section
 3. **Same item:** variant_of and excerpt_of are followed through chains, so two excerpts of one hadith count as one item.
 4. **Certainty of one context:** a tag given twice counts once, at its highest certainty. Within one context a unit counts once, by its strongest row.
 
-## Proposed change, not implemented
+## The change to the plan's formula
 
-The plan's formula with a cap still lets a weakly inferred prescribed match (1.8) plus capped general matches (2.6) pass one declared prescribed match (3.0), although the cap is meant to stop many weak matches from doing that. Proposal: inside the prescribed label, order by the prescribed points first and use the general points only to break ties. No cap number is then needed. It replaces the plan's single sum, so it needs the owner's yes. Inferred contexts do not exist before Phase 5, so nothing is affected today.
+The plan's single sum lets a weak prescribed match plus capped general matches pass a strong prescribed match. Inside the prescribed label, items are now ordered by their prescribed points, and the general points only break ties.
+
+As implemented, "a declared context takes part" (reading 1, the plan's context priority) still comes before the points. The cap (reading 2) stays; it now only shapes the order among general points.
