@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -198,6 +199,14 @@ class Bundling(Case):
         doc["textUnits"][0]["reviewStatus"] = "pending"
         self.assertEqual(0, self.run_tool(doc, out))
         self.assertFalse(out.exists())
+
+    def test_one_pass_over_the_content_decides_and_writes(self):
+        for status in ("reviewed", "pending"):
+            doc = document()
+            doc["textUnits"][0]["reviewStatus"] = status
+            with mock.patch.object(bc, "shipped_rows", wraps=bc.shipped_rows) as rows:
+                self.assertEqual(0, self.run_tool(doc, self.dir / "content.db"))
+            self.assertEqual(1, rows.call_count, status)
 
     def test_invalid_content_still_fails(self):
         doc = document()

@@ -607,8 +607,12 @@ def load(inputs):
     return merged.doc
 
 
-def build(inputs, out=None):
-    """Validates and, when `out` is given, writes the database. Returns a summary dict."""
+def build(inputs, out=None, omit_empty=False):
+    """Validates and, when `out` is given, writes the database. Returns a summary dict.
+
+    With `omit_empty`, a build in which no text ships writes nothing and removes an earlier `out`. The summary
+    carries `fileSha256` only when a file was written.
+    """
     doc = load(inputs)
     rows, warnings = shipped_rows(doc)
     meta = doc["contentMeta"]
@@ -618,7 +622,9 @@ def build(inputs, out=None):
     rows["content_meta"] = [tuple(meta_row + [digest])]
     summary = {"units": len(rows["text_unit"]), "translations": len(rows["translation"]),
                "contentVersion": meta["contentVersion"], "contentHash": digest, "warnings": warnings}
-    if out is not None:
+    if out is not None and omit_empty and not rows["text_unit"]:
+        Path(out).unlink(missing_ok=True)
+    elif out is not None:
         write_database(rows, out)
         summary["fileSha256"] = hashlib.sha256(Path(out).read_bytes()).hexdigest()
     return summary
@@ -634,11 +640,7 @@ def main(argv):
                         help="with --out: when no text ships, write no file and remove an earlier one")
     args = parser.parse_args(argv[1:])
     try:
-        out = args.out
-        if args.omit_empty and out is not None and build(args.inputs)["units"] == 0:
-            Path(out).unlink(missing_ok=True)
-            out = None
-        summary = build(args.inputs, out)
+        summary = build(args.inputs, args.out, args.omit_empty)
     except ContentError as e:
         for problem in e.problems:
             print(f"build_content: {problem}")
@@ -648,8 +650,8 @@ def main(argv):
         print(f"build_content: warning: {warning}")
     print(f"build_content: {summary['units']} unit(s), {summary['translations']} translation(s), "
           f"content version {summary['contentVersion']}, content hash {summary['contentHash']}")
-    if out:
-        print(f"build_content: wrote {out}, file sha256:{summary['fileSha256']}")
+    if "fileSha256" in summary:
+        print(f"build_content: wrote {args.out}, file sha256:{summary['fileSha256']}")
     return 0
 
 
