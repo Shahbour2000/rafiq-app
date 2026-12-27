@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "contextFacets": [
+    {
+      "key": "state",
+      "names": {
+        "ar": "الحالة",
+        "en": "State"
+      }
+    },
+    {
+      "key": "place",
+      "names": {
+        "ar": "المكان",
+        "en": "Place"
+      }
+    },
+    {
+      "key": "activity",
+      "names": {
+        "ar": "النشاط",
+        "en": "Activity"
+      }
+    },
+    {
+      "key": "time",
+      "names": {
+        "ar": "الوقت",
+        "en": "Time"
+      }
+    },
+    {
+      "key": "worship",
+      "names": {
+        "ar": "العبادة",
+        "en": "Worship"
+      }
+    }
+  ],
+  "contextTags": [
+    {
+      "key": "content",
+      "facetKey": "state",
+      "names": {
+        "ar": "مرتاح",
+        "en": "Content"
+      }
+    },
+    {
+      "key": "grateful",
+      "facetKey": "state",
+      "names": {
+        "ar": "شاكر",
+        "en": "Grateful"
+      }
+    },
+    {
+      "key": "sad",
+      "facetKey": "state",
+      "names": {
+        "ar": "حزين",
+        "en": "Sad"
+      }
+    },
+    {
+      "key": "anxious",
+      "facetKey": "state",
+      "names": {
+        "ar": "قلق",
+        "en": "Anxious"
+      }
+    },
+    {
+      "key": "overwhelmed",
+      "facetKey": "state",
+      "names": {
+        "ar": "مضغوط",
+        "en": "Overwhelmed"
+      }
+    },
+    {
+      "key": "home",
+      "facetKey": "place",
+      "names": {
+        "ar": "البيت",
+        "en": "Home"
+      }
+    },
+    {
+      "key": "mosque",
+      "facetKey": "place",
+      "names": {
+        "ar": "المسجد",
+        "en": "Mosque"
+      }
+    },
+    {
+      "key": "travel",
+      "facetKey": "place",
+      "names": {
+        "ar": "السفر",
+        "en": "Travel"
+      }
+    },
+    {
+      "key": "waking",
+      "facetKey": "activity",
+      "names": {
+        "ar": "الاستيقاظ",
+        "en": "Waking up"
+      }
+    },
+    {
+      "key": "sleeping",
+      "facetKey": "activity",
+      "names": {
+        "ar": "النوم",
+        "en": "Going to sleep"
+      }
+    },
+    {
+      "key": "eating",
+      "facetKey": "activity",
+      "names": {
+        "ar": "الأكل",
+        "en": "Eating"
+      }
+    },
+    {
+      "key": "drinking",
+      "facetKey": "activity",
+      "names": {
+        "ar": "الشرب",
+        "en": "Drinking"
+      }
+    },
+    {
+      "key": "dressing",
+      "facetKey": "activity",
+      "names": {
+        "ar": "اللبس",
+        "en": "Getting dressed"
+      }
+    },
+    {
+      "key": "leaving_home",
+      "facetKey": "activity",
+      "names": {
+        "ar": "الخروج من البيت",
+        "en": "Leaving home"
+      }
+    },
+    {
+      "key": "returning_home",
+      "facetKey": "activity",
+      "names": {
+        "ar": "الرجوع للبيت",
+        "en": "Returning home"
+      }
+    },
+    {
+      "key": "morning",
+      "facetKey": "time",
+      "names": {
+        "ar": "الصباح",
+        "en": "Morning"
+      }
+    },
+    {
+      "key": "evening",
+      "facetKey": "time",
+      "names": {
+        "ar": "المساء",
+        "en": "Evening"
+      }
+    },
+    {
+      "key": "night",
+      "facetKey": "time",
+      "names": {
+        "ar": "الليل",
+        "en": "Night"
+      }
+    },
+    {
+      "key": "before_sleep",
+      "facetKey": "time",
+      "names": {
+        "ar": "قبل النوم",
+        "en": "Before sleep"
+      }
+    },
+    {
+      "key": "after_prayer",
+      "facetKey": "time",
+      "names": {
+        "ar": "بعد الصلاة",
+        "en": "After prayer"
+      }
+    },
+    {
+      "key": "prayer",
+      "facetKey": "worship",
+      "names": {
+        "ar": "الصلاة",
+        "en": "Prayer"
+      }
+    },
+    {
+      "key": "fasting",
+      "facetKey": "worship",
+      "names": {
+        "ar": "الصيام",
+        "en": "Fasting"
+      }
+    },
+    {
+      "key": "remembrance",
+      "facetKey": "worship",
+      "names": {
+        "ar": "الذكر",
+        "en": "Remembrance"
+      }
+    },
+    {
+      "key": "repentance",
+      "facetKey": "worship",
+      "names": {
+        "ar": "التوبة",
+        "en": "Repentance"
+      }
+    }
+  ]
+}

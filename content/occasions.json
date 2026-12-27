@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "occasions": [
+    {
+      "key": "morning",
+      "timingRuleCode": "morning",
+      "sort": 10
+    },
+    {
+      "key": "evening",
+      "timingRuleCode": "evening",
+      "sort": 20
+    },
+    {
+      "key": "before_sleep",
+      "timingRuleCode": "before_sleep",
+      "sort": 30
+    },
+    {
+      "key": "after_prayer",
+      "timingRuleCode": "after_prayer",
+      "sort": 40
+    }
+  ]
+}

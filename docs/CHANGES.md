@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-27: المناسبات ووسوم السياق (patch على `26f770e`)
+
+- **جديدة:** `content/package.json` و`occasions.json` و`contexts.json` و`README.md`، و`tools/tests/test_content_dataset.py`، و`docs/DECISIONS/0021-context-vocabulary.md` (مقترح). **معدّلة:** `docs/STATUS.md` و`CLAUDE_CHANGELOG.md` و`docs/CHANGES.md`. **محذوفة:** لا شيء.
+- لا نص ديني، ولا مكتبات جديدة، ولا migration. أسماء الوسوم تنتظر موافقة صاحب المشروع.
+- **التحقق:** اختبارات بايثون وكل `check_*.py` محليًا. لم يعمل CI بعد.
+
 ### التسليم 2026-12-27: شاشة المكتبة وقراءة content.db (patch على `5f55d40`)
 
 - **جديدة:** `core/domain/.../content/ContentStore.kt` و`Library.kt` و`LibraryTest.kt`، و`core/data/.../content/` (أربعة ملفات Room)، و`app/.../LibraryScreen.kt` و`LibraryScreenTest.kt`، و`content/schema/fixtures/valid/library.json` (نصوص صناعية)، و`tools/tests/test_content_reader.py`، و`docs/DECISIONS/0020-library-screen.md` (مقترح). **معدّلة:** `MainActivity.kt` و`ShellScreen.kt` و`RafiqApplication.kt` و`Theme.kt` وملفا `strings.xml` و`ci.yml` و`.gitignore` و`check_strings_allowlist.txt` والتوثيق. **محذوفة:** لا شيء.

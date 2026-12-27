@@ -15,6 +15,20 @@ How to use this file:
 
 ---
 
+## 2026-12-27: occasions and context tags (Phase 1, starter dataset, first part)
+
+Base: `main` at `26f770e`. Delivered as a patch.
+
+**Added:** `content/package.json`, `occasions.json`, `contexts.json`, `README.md`; `tools/tests/test_content_dataset.py`; `docs/DECISIONS/0021` (proposed). **Changed:** STATUS, CHANGES.
+
+No religious text, no dependency, no Android code, no database layout change and no migration. Nothing builds these files into the APK. The tag names are new user-visible wording and wait for the owner.
+
+**Verified:** the Python tests and every `tools/check_*.py`. **Not verified:** CI.
+
+**Open:** 0019, 0020, 0021.
+
+---
+
 ## 2026-12-27: Library screen over content.db (Phase 1, Library, second part)
 
 Base: `main` at `5f55d40`. Delivered as a patch.
