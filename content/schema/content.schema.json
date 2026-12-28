@@ -36,6 +36,7 @@
     "reviewedBy": { "type": "string", "description": "Name of the person who reviewed the row. Required when approved (checked by tools/build_content.py)" },
     "reviewDate": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "revision": { "type": "integer", "minimum": 1 },
+    "revisionReason": { "type": "string", "description": "Internal, never shipped. Why the row was corrected; required when approved at revision 2 or later" },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -88,7 +89,8 @@
         },
         "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
         "reviewedOn": { "$ref": "#/$defs/reviewDate" },
-        "revision": { "$ref": "#/$defs/revision" }
+        "revision": { "$ref": "#/$defs/revision" },
+        "revisionReason": { "$ref": "#/$defs/revisionReason" }
       }
     },
     "textRelation": {
@@ -131,7 +133,8 @@
         "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
         "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
         "reviewedOn": { "$ref": "#/$defs/reviewDate" },
-        "revision": { "$ref": "#/$defs/revision" }
+        "revision": { "$ref": "#/$defs/revision" },
+        "revisionReason": { "$ref": "#/$defs/revisionReason" }
       }
     },
     "collection": {
@@ -207,7 +210,8 @@
         "note": { "type": "string", "description": "Internal, never shipped. An approved general link says why the text fits" },
         "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
         "reviewedOn": { "$ref": "#/$defs/reviewDate" },
-        "revision": { "$ref": "#/$defs/revision" }
+        "revision": { "$ref": "#/$defs/revision" },
+        "revisionReason": { "$ref": "#/$defs/revisionReason" }
       },
       "if": { "properties": { "relation": { "const": "prescribed" } }, "required": ["relation"] },
       "then": { "required": ["referenceKey"] }

@@ -30,6 +30,7 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 - **معدّلة:** `tools/build_content.py` واختباره، والـschema وfixtures (قيم `reviewStatus` فقط)، و`content/README.md`، و`docs/DATABASE.md`، و`0014` و`0021`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة/محذوفة:** لا شيء.
 - **الحالات:** `draft`، `in_review`، `approved`، `disputed`، `withdrawn`. لا ينشر إلا `approved`.
+- **التصحيح:** الصف المعتمد من المراجعة الثانية فصاعداً يحتاج `revisionReason` (القسم 9)، ولا يدخل `content.db`.
 - **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
 - لا مكتبات ولا migration (`content.db` مطابقة قبل وبعد). لم يعمل CI بعد.
 

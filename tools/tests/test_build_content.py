@@ -252,6 +252,14 @@ class Review(Case):
             del doc["textUnits"][1][field]
         self.assertEqual(1, bc.build([self.write(doc)])["units"])
 
+    def test_a_correction_says_why(self):
+        for section in self.SECTIONS:
+            doc = document()
+            doc[section][0]["revision"] = 2
+            self.assert_problem(doc, f"{section}[0].revisionReason")
+            doc[section][0]["revisionReason"] = "Fixture reason"
+            self.assertEqual(1, bc.build([self.write(doc)])["units"], section)
+
     def test_a_reviewed_general_link_carries_its_note(self):
         doc = document()
         doc["unitContexts"][0].update(relation="general")

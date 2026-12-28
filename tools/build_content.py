@@ -357,6 +357,8 @@ def rule_problems(merged):
                 bad(section, i, "reviewedOn", "approved, so give the date as YYYY-MM-DD")
             if "revision" not in row:
                 bad(section, i, "revision", "approved, so give the revision, starting at 1")
+            elif row["revision"] > 1 and not row.get("revisionReason", "").strip():
+                bad(section, i, "revisionReason", "a correction says why")
     for i, link in merged.rows("unitContexts"):
         if link["reviewStatus"] == "approved" and link["relation"] == "general" and not link.get("note", "").strip():
             bad("unitContexts", i, "note", "an approved general link says why the text fits")

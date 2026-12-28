@@ -17,7 +17,7 @@ How to use this file:
 
 ## 2026-12-28: the review states of plan 9 (Phase 1, content build tool)
 
-`reviewStatus` is now `draft`, `in_review`, `approved`, `disputed`, `withdrawn` (was `pending`, `reviewed`, `rejected`); only `approved` ships. No content existed, so nothing to convert, and `content.db` is byte-identical for the library fixture. New user-visible strings: none. Verified: Python tests, `tools/check_*.py`. Not verified: CI.
+`reviewStatus` is now `draft`, `in_review`, `approved`, `disputed`, `withdrawn` (was `pending`, `reviewed`, `rejected`); only `approved` ships. An approved row at revision 2 or later also needs `revisionReason` (plan 9, corrections). No content existed, so nothing to convert, and `content.db` is byte-identical for the library fixture. New user-visible strings: none. Verified: Python tests, `tools/check_*.py`. Not verified: CI.
 
 ---
 

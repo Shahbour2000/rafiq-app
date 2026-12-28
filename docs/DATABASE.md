@@ -42,7 +42,7 @@ A file may hold the whole document or any part of it (for example one text unit 
 | Source and licence | Only those that shipped text uses |
 | Occasions, facets, tags | All (they have no review status) |
 
-Refused outright: an `approved` text, translation or context link without `reviewedBy`, `reviewedOn` and `revision`, and an approved `general` link without a `note` (plan 9; none of these enters `content.db`); a cleared licence without `evidenceUrl`, `reviewedOn` and `evidenceSummary` (the summary stays in the content files; `content.db` is unchanged); an approved unit with no English translation at all (plan 9); an approved text whose licence is not cleared for bundling and offline copies; an approved unit with no reference; a `prescribed` link without a reference of the same unit; a hadith without a grade; an approved hadith graded anything but `sahih` or `hasan`; two units with the same normalized Arabic text unless one is `variant_of` the other (this holds for units in every state, and `excerpt_of` does not excuse a copy); a `state` tag outside the five mood codes of decision 0011.
+Refused outright: an `approved` text, translation or context link without `reviewedBy`, `reviewedOn` and `revision`, one at revision 2 or later without a `revisionReason`, and an approved `general` link without a `note` (plan 9; none of these enters `content.db`); a cleared licence without `evidenceUrl`, `reviewedOn` and `evidenceSummary` (the summary stays in the content files; `content.db` is unchanged); an approved unit with no English translation at all (plan 9); an approved text whose licence is not cleared for bundling and offline copies; an approved unit with no reference; a `prescribed` link without a reference of the same unit; a hadith without a grade; an approved hadith graded anything but `sahih` or `hasan`; two units with the same normalized Arabic text unless one is `variant_of` the other (this holds for units in every state, and `excerpt_of` does not excuse a copy); a `state` tag outside the five mood codes of decision 0011.
 
 ### Tables
 
@@ -78,7 +78,7 @@ Not handled: Uthmani spelling differs from everyday spelling in more than marks 
 The tool follows the schema. These plan items cannot be enforced or stored until the schema changes:
 
 1. Withdrawn list (22.12): a `withdrawn` or `disputed` row is left out of the build, but no list of them goes with the package yet. It belongs to content updates (Phase 4).
-2. The reason for a choice of wording or a correction (plan 9): not stored.
+2. The reason for a choice of wording (plan 9, step 4): not stored. A correction's reason is (`revisionReason`).
 3. Topics and unit topics: no section in the schema.
 4. Grading and grader on a reference: the grade sits on the unit only.
 5. Comparing the Arabic with the source's own checksum (step 7): only the unit's `contentHash` against its own text is checked.

@@ -53,7 +53,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Written: the build tool requires an English translation for every shipped text (plan 9, step 7; `docs/DECISIONS/0022`).
    - Written as a patch on `d86f677`: the review record of plan 9 (reviewer, date, revision; a note on a general link), refused when missing.
    - `a796952` (review record) landed; the owner reported 142 tests passing, the seven checks clean and CI green.
-   - Written as a patch on `a796952`: the plan's five review states; only `approved` ships.
+   - Written as a patch on `a796952`: the plan's five review states; only `approved` ships; a corrected row says why.
    - Open for the owner, blocking nothing: what `reviewedBy` holds, a handle or initials, or his full name (the repository is public). No real name goes into any file until he answers.
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
    - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
