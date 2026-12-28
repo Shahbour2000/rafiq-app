@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-28: the review states of plan 9 (Phase 1, content build tool)
+
+`reviewStatus` is now `draft`, `in_review`, `approved`, `disputed`, `withdrawn` (was `pending`, `reviewed`, `rejected`); only `approved` ships. No content existed, so nothing to convert, and `content.db` is byte-identical for the library fixture. New user-visible strings: none. Verified: Python tests, `tools/check_*.py`. Not verified: CI.
+
+---
+
 ## 2026-12-28: the review record (Phase 1, content build tool)
 
 Plan 9 asks for the reviewer's name, date and revision on every approval and for the build to refuse an item without them; the tool had no such fields. It now does, for texts, translations and context links, plus a note on general links. `content.db` is unchanged. Also, from review of `d86f677`: `build()` takes `omit_empty` and decides itself, so the content is processed once. Verified: Python tests, `tools/check_*.py`. Not verified: CI.

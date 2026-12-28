@@ -36,7 +36,7 @@
       "arabicText": "عينة اختبار أولى",
       "arabicSourceKey": "fixture_source",
       "contentHash": "sha256:4294eb928757d74935e467bfed877b2fe2cd4b14dffc425d45b9689b74610340",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
       "revision": 1
@@ -47,7 +47,7 @@
       "arabicText": "عينة اختبار ثانية",
       "arabicSourceKey": "fixture_source",
       "contentHash": "sha256:176721f32ac6e9d4eed79feff048f55258472180500942bf2a9b9a7581d848e9",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
       "revision": 1
@@ -58,7 +58,7 @@
       "arabicText": "عينة اختبار لم تراجع",
       "arabicSourceKey": "fixture_source",
       "contentHash": "sha256:e46ca0c9456bd85d2c031d677bf7982cda5fa88775b9614d66b6a64ec4b68dd3",
-      "reviewStatus": "pending"
+      "reviewStatus": "draft"
     }
   ],
   "references": [
@@ -88,7 +88,7 @@
       "sourceKey": "fixture_source",
       "text": "Test sample one",
       "translator": "Fixture translator",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
       "revision": 1
@@ -99,7 +99,7 @@
       "sourceKey": "fixture_source",
       "text": "Test sample two",
       "translator": "Fixture translator",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
       "revision": 1
@@ -110,7 +110,7 @@
       "sourceKey": "fixture_source",
       "text": "Unreviewed test sample",
       "translator": "Fixture translator",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
       "revision": 1
@@ -165,7 +165,7 @@
       "tagKey": "fixture_child",
       "relation": "prescribed",
       "referenceKey": "fixture_ref_a",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
       "revision": 1
@@ -174,7 +174,7 @@
       "unitKey": "fixture_unit_b",
       "tagKey": "fixture_parent",
       "relation": "general",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "note": "Fixture note",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",
@@ -184,7 +184,7 @@
       "unitKey": "fixture_unit_pending",
       "tagKey": "fixture_parent",
       "relation": "general",
-      "reviewStatus": "reviewed",
+      "reviewStatus": "approved",
       "note": "Fixture note",
       "reviewedBy": "Fixture reviewer",
       "reviewedOn": "2026-12-28",

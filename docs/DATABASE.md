@@ -33,16 +33,16 @@ A file may hold the whole document or any part of it (for example one text unit 
 
 | Input | Result |
 | --- | --- |
-| Unit, translation or unit context with `reviewStatus` `reviewed` | Ships |
-| Reviewed unit whose English translation is not reviewed yet | Left out, like an unreviewed unit |
-| `pending` or `rejected` | Checked like any row, then left out |
+| Unit, translation or unit context with `reviewStatus` `approved` | Ships |
+| Approved unit whose English translation is not approved yet | Left out, like an unapproved unit |
+| `draft`, `in_review`, `disputed` or `withdrawn` | Checked like any row, then left out |
 | Reference, relation, translation or context of a unit that is left out | Left out |
 | Collection item whose unit is left out | Left out, with a warning; positions keep their gaps |
 | Collection with no item left | Left out, with a warning |
 | Source and licence | Only those that shipped text uses |
 | Occasions, facets, tags | All (they have no review status) |
 
-Refused outright: a `reviewed` text, translation or context link without `reviewedBy`, `reviewedOn` and `revision`, and a reviewed `general` link without a `note` (plan 9; none of these enters `content.db`); a cleared licence without `evidenceUrl`, `reviewedOn` and `evidenceSummary` (the summary stays in the content files; `content.db` is unchanged); a reviewed unit with no English translation at all (plan 9); a reviewed text whose licence is not cleared for bundling and offline copies; a reviewed unit with no reference; a `prescribed` link without a reference of the same unit; a hadith without a grade; a reviewed hadith graded anything but `sahih` or `hasan`; two units with the same normalized Arabic text unless one is `variant_of` the other (this holds for pending and rejected units too, and `excerpt_of` does not excuse a copy); a `state` tag outside the five mood codes of decision 0011.
+Refused outright: an `approved` text, translation or context link without `reviewedBy`, `reviewedOn` and `revision`, and an approved `general` link without a `note` (plan 9; none of these enters `content.db`); a cleared licence without `evidenceUrl`, `reviewedOn` and `evidenceSummary` (the summary stays in the content files; `content.db` is unchanged); an approved unit with no English translation at all (plan 9); an approved text whose licence is not cleared for bundling and offline copies; an approved unit with no reference; a `prescribed` link without a reference of the same unit; a hadith without a grade; an approved hadith graded anything but `sahih` or `hasan`; two units with the same normalized Arabic text unless one is `variant_of` the other (this holds for units in every state, and `excerpt_of` does not excuse a copy); a `state` tag outside the five mood codes of decision 0011.
 
 ### Tables
 
@@ -68,7 +68,7 @@ Not handled: Uthmani spelling differs from everyday spelling in more than marks 
 ### Version, hash and determinism
 
 - `content_meta.content_version` comes from the input.
-- `content_meta.content_hash` is SHA-256 over the table layout and every shipped row. It does not cover itself. A pending row does not change it.
+- `content_meta.content_hash` is SHA-256 over the table layout and every shipped row. It does not cover itself. A row that is not approved does not change it.
 - The tool also prints the SHA-256 of the file, which the manifest of plan 22.12 needs. Signing and the manifest are not built.
 - The same input gives byte-identical files, whatever the order of files and rows, **with the same SQLite library**. SQLite writes its own version number into the file header, so two machines with different SQLite versions give different file hashes and the same `content_hash`. The published file hash must therefore be taken from the file that is actually published.
 - The tool does not check that `contentVersion` went up since the last release.
@@ -77,8 +77,8 @@ Not handled: Uthmani spelling differs from everyday spelling in more than marks 
 
 The tool follows the schema. These plan items cannot be enforced or stored until the schema changes:
 
-1. Review states: the plan has draft, in_review, approved, disputed, withdrawn; the schema has pending, reviewed, rejected. So there is no withdrawn list (22.12).
-2. Reviewer name, date and revision (plan 9, step 7): no fields, so a row marked `reviewed` is taken at its word.
+1. Withdrawn list (22.12): a `withdrawn` or `disputed` row is left out of the build, but no list of them goes with the package yet. It belongs to content updates (Phase 4).
+2. The reason for a choice of wording or a correction (plan 9): not stored.
 3. Topics and unit topics: no section in the schema.
 4. Grading and grader on a reference: the grade sits on the unit only.
 5. Comparing the Arabic with the source's own checksum (step 7): only the unit's `contentHash` against its own text is checked.

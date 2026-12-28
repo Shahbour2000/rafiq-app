@@ -6,7 +6,7 @@ Status: decided by the owner on 2026-12-24, relayed in two messages the same day
 
 - **The reviewer is the owner himself.** His words: "انا اللي هراجع في الاخر" and "انا المرجع ان شاءالله". No other reviewer is named, and none is to be looked for.
 - **Rigor (B18): one reviewer, plus the automated checks.** One reviewer means the owner.
-- Consequence for the schema: "reviewed" means reviewed by the owner. An item he has not reviewed is unreviewed, and per his decision of the same day an unreviewed text inside an occasion set is simply not part of the reviewed output - no warning, no badge, and the build tool does not refuse it.
+- Consequence for the schema: "reviewed" (the state `approved`, plan section 9) means reviewed by the owner. An item he has not reviewed is unreviewed, and per his decision of the same day an unreviewed text inside an occasion set is simply not part of the reviewed output - no warning, no badge, and the build tool does not refuse it.
 
 ## 2. Sources (B2, B24)
 

@@ -30,7 +30,7 @@ REVIEW = {"reviewedBy": "Fixture reviewer", "reviewedOn": "2026-12-28", "revisio
 
 def unit(key, text, **extra):
     row = {"key": key, "kind": "dhikr_text", "arabicText": text, "arabicSourceKey": "fixture_source",
-           "contentHash": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(), "reviewStatus": "reviewed",
+           "contentHash": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(), "reviewStatus": "approved",
            **REVIEW}
     row.update(extra)
     return row
@@ -42,7 +42,7 @@ def reference(unit_key, key="fixture_ref_2"):
 
 def translation(unit_key="fixture_unit_1", text="Placeholder translation", **extra):
     row = {"unitKey": unit_key, "locale": "en", "text": text, "sourceKey": "fixture_source",
-           "reviewStatus": "reviewed", **REVIEW}
+           "reviewStatus": "approved", **REVIEW}
     row.update(extra)
     return row
 
@@ -200,12 +200,12 @@ class Bundling(Case):
         out = self.dir / "content.db"
         out.write_text("left from an earlier build")
         doc = document()
-        doc["textUnits"][0]["reviewStatus"] = "pending"
+        doc["textUnits"][0]["reviewStatus"] = "draft"
         self.assertEqual(0, self.run_tool(doc, out))
         self.assertFalse(out.exists())
 
     def test_one_pass_over_the_content_decides_and_writes(self):
-        for status in ("reviewed", "pending"):
+        for status in ("approved", "draft"):
             doc = document()
             doc["textUnits"][0]["reviewStatus"] = status
             with mock.patch.object(bc, "shipped_rows", wraps=bc.shipped_rows) as rows:
@@ -236,8 +236,18 @@ class Review(Case):
             doc["textUnits"][0][field] = value
             self.assert_problem(doc, f"textUnits[0].{field}")
 
-    def test_a_row_still_pending_needs_no_record(self):
-        doc = with_second_unit(reviewStatus="pending")
+    def test_the_review_states_are_the_five_of_plan_9(self):
+        schema = json.loads(bc.SCHEMA_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(["draft", "in_review", "approved", "disputed", "withdrawn"],
+                         schema["$defs"]["reviewStatus"]["enum"])
+
+    def test_only_an_approved_row_ships(self):
+        for status in ("draft", "in_review", "disputed", "withdrawn"):
+            self.assertEqual(1, bc.build([self.write(with_second_unit(reviewStatus=status))])["units"], status)
+        self.assertEqual(2, bc.build([self.write(with_second_unit(reviewStatus="approved"))])["units"])
+
+    def test_a_row_not_approved_needs_no_record(self):
+        doc = with_second_unit(reviewStatus="draft")
         for field in ("reviewedBy", "reviewedOn", "revision"):
             del doc["textUnits"][1][field]
         self.assertEqual(1, bc.build([self.write(doc)])["units"])
@@ -252,10 +262,10 @@ class Review(Case):
 
 class Rules(Case):
     def test_only_reviewed_rows_ship(self):
-        doc = with_second_unit(reviewStatus="pending")
-        doc["translations"] = [translation(), translation(locale="fr", reviewStatus="pending"),
+        doc = with_second_unit(reviewStatus="draft")
+        doc["translations"] = [translation(), translation(locale="fr", reviewStatus="draft"),
                                translation("fixture_unit_2")]
-        doc["unitContexts"][0]["reviewStatus"] = "rejected"
+        doc["unitContexts"][0]["reviewStatus"] = "withdrawn"
         doc["collections"][0]["items"].append({"unitKey": "fixture_unit_2", "position": 20})
         db = self.database(doc)
         self.assertEqual(db.execute("SELECT key FROM text_unit").fetchall(), [("fixture_unit_1",)])
@@ -270,7 +280,7 @@ class Rules(Case):
 
     def test_collection_without_reviewed_units_is_left_out(self):
         doc = document()
-        doc["textUnits"][0]["reviewStatus"] = "pending"
+        doc["textUnits"][0]["reviewStatus"] = "draft"
         db = self.database(doc)
         for table in ("collection", "collection_title", "collection_item", "text_unit", "source", "licence"):
             self.assertEqual(db.execute(f"SELECT count(*) FROM {table}").fetchone(), (0,), table)
@@ -302,7 +312,7 @@ class Rules(Case):
         doc = with_second_unit()
         for row in doc["translations"]:
             if row["unitKey"] == "fixture_unit_2":
-                row["reviewStatus"] = "pending"
+                row["reviewStatus"] = "draft"
         summary = bc.build([self.write(doc)])
         self.assertEqual(1, summary["units"])
 
@@ -310,9 +320,9 @@ class Rules(Case):
         doc = document()
         doc["textUnits"][0]["kind"] = "hadith"
         self.assert_problem(doc, "textUnits[0].hadithGrade", "carries its grade")
-        doc["textUnits"][0]["reviewStatus"] = "pending"
+        doc["textUnits"][0]["reviewStatus"] = "draft"
         self.assert_problem(doc, "textUnits[0].hadithGrade", "carries its grade")
-        doc["textUnits"][0].update(reviewStatus="reviewed", hadithGrade="unknown")
+        doc["textUnits"][0].update(reviewStatus="approved", hadithGrade="unknown")
         self.assert_problem(doc, "textUnits[0].hadithGrade", "sahih or hasan")
         doc["textUnits"][0]["hadithGrade"] = "hasan"
         self.assertEqual(self.database(doc).execute("SELECT hadith_grade FROM text_unit").fetchone(), ("hasan",))
@@ -421,7 +431,7 @@ class Duplicates(Case):
         self.assert_problem(with_second_unit(ARABIC, "excerpt_of"), "textUnits[1].arabicText")
 
     def test_pending_copy_is_refused_too(self):
-        self.assert_problem(with_second_unit(ARABIC, reviewStatus="pending"), "textUnits[1].arabicText")
+        self.assert_problem(with_second_unit(ARABIC, reviewStatus="draft"), "textUnits[1].arabicText")
 
     def test_variant_of_allows_it_in_either_direction(self):
         doc = with_second_unit(self.VOWELLED, "variant_of")
@@ -487,7 +497,7 @@ class Output(Case):
             change(doc)
             self.assertNotEqual(bc.build([self.write(doc)])["contentHash"], base)
         doc = self.rich()
-        doc["textUnits"].append(unit("fixture_unit_3", "نص تجريبي ثالث", reviewStatus="pending"))
+        doc["textUnits"].append(unit("fixture_unit_3", "نص تجريبي ثالث", reviewStatus="draft"))
         self.assertEqual(bc.build([self.write(doc)])["contentHash"], base)
 
     def test_byte_identical_across_runs_processes_and_input_order(self):

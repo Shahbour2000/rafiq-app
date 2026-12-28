@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rafiq.local/schemas/content.schema.json",
   "title": "Rafiq content package (plan section 9)",
-  "description": "Religious content as data. arabic_text is stored verbatim and never normalized. Rules JSON Schema cannot express (a prescribed link needs a reference; only reviewed rows ship) are checked by tools/build_content.py.",
+  "description": "Religious content as data. arabic_text is stored verbatim and never normalized. Rules JSON Schema cannot express (a prescribed link needs a reference; only approved rows ship) are checked by tools/build_content.py.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "contentMeta", "sources", "licences", "textUnits"],
@@ -32,8 +32,8 @@
   },
   "$defs": {
     "key": { "type": "string", "pattern": "^[a-z0-9_]+(:[a-z0-9_]+)*$", "description": "Stable key, never reused" },
-    "reviewStatus": { "enum": ["pending", "reviewed", "rejected"] },
-    "reviewedBy": { "type": "string", "description": "Name of the person who reviewed the row. Required when reviewed (checked by tools/build_content.py)" },
+    "reviewStatus": { "enum": ["draft", "in_review", "approved", "disputed", "withdrawn"], "description": "Plan 9. Only approved rows ship" },
+    "reviewedBy": { "type": "string", "description": "Name of the person who reviewed the row. Required when approved (checked by tools/build_content.py)" },
     "reviewDate": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "revision": { "type": "integer", "minimum": 1 },
     "source": {
@@ -204,7 +204,7 @@
         "relation": { "enum": ["prescribed", "general"] },
         "referenceKey": { "$ref": "#/$defs/key", "description": "Required when relation is prescribed (checked by tools/build_content.py)" },
         "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
-        "note": { "type": "string", "description": "Internal, never shipped. A reviewed general link says why the text fits" },
+        "note": { "type": "string", "description": "Internal, never shipped. An approved general link says why the text fits" },
         "reviewedBy": { "$ref": "#/$defs/reviewedBy" },
         "reviewedOn": { "$ref": "#/$defs/reviewDate" },
         "revision": { "$ref": "#/$defs/revision" }

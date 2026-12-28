@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-28: حالات المراجعة كما في الخطة (patch على `a796952`)
+
+- **معدّلة:** `tools/build_content.py` واختباره، والـschema وfixtures (قيم `reviewStatus` فقط)، و`content/README.md`، و`docs/DATABASE.md`، و`0014` و`0021`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة/محذوفة:** لا شيء.
+- **الحالات:** `draft`، `in_review`، `approved`، `disputed`، `withdrawn`. لا ينشر إلا `approved`.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
+- لا مكتبات ولا migration (`content.db` مطابقة قبل وبعد). لم يعمل CI بعد.
+
 ### التسليم 2026-12-28: سجل المراجعة في أداة المحتوى (patch على `d86f677`)
 
 - **معدّلة:** `tools/build_content.py` واختباره (ومنها: `build()` يقرر بنفسه عدم كتابة قاعدة فارغة، بملاحظة المراجعة)، والـschema وfixtures، و`content/README.md`، و`docs/DATABASE.md`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة/محذوفة:** لا شيء.

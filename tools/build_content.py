@@ -7,10 +7,10 @@ top-level sections, and the parts together must make a whole document. Every pro
 
 Rules:
 - every file is validated against the schema; the merged document must have all required sections;
-- only rows with reviewStatus "reviewed" ship, but every row in the input is checked;
-- a reviewed unit or translation needs a source whose licence is cleared for bundling and offline copies;
+- only rows with reviewStatus "approved" ship, but every row in the input is checked;
+- an approved unit or translation needs a source whose licence is cleared for bundling and offline copies;
 - a unit that ships needs a reference; a "prescribed" link needs a reference of the same unit;
-- every hadith carries a grade; a reviewed hadith must be sahih or hasan;
+- every hadith carries a grade; an approved hadith must be sahih or hasan;
 - two units with the same normalized Arabic text are refused unless one is variant_of the other.
 
 The output depends only on the content of the inputs (not on file names, row order or the clock), so the same input
@@ -340,26 +340,26 @@ def rule_problems(merged):
         if licence is None:
             return  # reported where the source or the licence is referred to
         if licence["permissionStatus"] != "cleared":
-            bad(section, index, field, f"reviewed, but licence {licence['key']} of source {source_key} is "
+            bad(section, index, field, f"approved, but licence {licence['key']} of source {source_key} is "
                                        f"{licence['permissionStatus']}, not cleared")
         elif not (licence["allowsBundling"] and licence["allowsOfflineCopy"]):
-            bad(section, index, field, f"reviewed, but licence {licence['key']} of source {source_key} does not "
+            bad(section, index, field, f"approved, but licence {licence['key']} of source {source_key} does not "
                                        "allow bundling and offline copies")
 
     # Plan 9, review workflow step 7: an approval names who, when and which revision. Not shipped in content.db.
     for section in ("textUnits", "translations", "unitContexts"):
         for i, row in merged.rows(section):
-            if row["reviewStatus"] != "reviewed":
+            if row["reviewStatus"] != "approved":
                 continue
             if not row.get("reviewedBy", "").strip():
-                bad(section, i, "reviewedBy", "reviewed, so name the reviewer")
+                bad(section, i, "reviewedBy", "approved, so name the reviewer")
             if not _is_date(row.get("reviewedOn")):
-                bad(section, i, "reviewedOn", "reviewed, so give the date as YYYY-MM-DD")
+                bad(section, i, "reviewedOn", "approved, so give the date as YYYY-MM-DD")
             if "revision" not in row:
-                bad(section, i, "revision", "reviewed, so give the revision, starting at 1")
+                bad(section, i, "revision", "approved, so give the revision, starting at 1")
     for i, link in merged.rows("unitContexts"):
-        if link["reviewStatus"] == "reviewed" and link["relation"] == "general" and not link.get("note", "").strip():
-            bad("unitContexts", i, "note", "a reviewed general link says why the text fits")
+        if link["reviewStatus"] == "approved" and link["relation"] == "general" and not link.get("note", "").strip():
+            bad("unitContexts", i, "note", "an approved general link says why the text fits")
 
     for i, licence in merged.rows("licences"):
         if licence["requiresAttribution"] and not licence.get("attributionText", "").strip():
@@ -374,29 +374,29 @@ def rule_problems(merged):
 
     referenced = {r["unitKey"] for r in refs.values()}
     for i, unit in merged.rows("textUnits"):
-        reviewed = unit["reviewStatus"] == "reviewed"
+        approved = unit["reviewStatus"] == "approved"
         digest = "sha256:" + hashlib.sha256(unit["arabicText"].encode("utf-8")).hexdigest()
         if unit["contentHash"] != digest:
             bad("textUnits", i, "contentHash", f"does not match arabicText (verbatim UTF-8), expected {digest}")
         if not normalize_arabic(unit["arabicText"]):
             bad("textUnits", i, "arabicText", "has no letters")
         known("textUnits", i, "arabicSourceKey", unit["arabicSourceKey"], sources, "source")
-        if reviewed:
+        if approved:
             check_licence("textUnits", i, "arabicSourceKey", unit["arabicSourceKey"])
             if unit["key"] not in referenced:
-                bad("textUnits", i, "key", f"{unit['key']} is reviewed but has no entry in references")
+                bad("textUnits", i, "key", f"{unit['key']} is approved but has no entry in references")
         if unit["kind"] == "hadith":
             if "hadithGrade" not in unit:
                 bad("textUnits", i, "hadithGrade", "a hadith carries its grade as its source gives it")
-            elif reviewed and unit["hadithGrade"] not in SHIPPABLE_GRADES:
-                bad("textUnits", i, "hadithGrade", f"a reviewed hadith ships only as sahih or hasan, "
+            elif approved and unit["hadithGrade"] not in SHIPPABLE_GRADES:
+                bad("textUnits", i, "hadithGrade", f"an approved hadith ships only as sahih or hasan, "
                                                    f"not {unit['hadithGrade']}")
 
-    # Plan 9, sourcing step 7. A translation still in review is not an error: the unit waits for it.
+    # Plan 9, sourcing step 7. A translation not yet approved is not an error: the unit waits for it.
     in_english = {tr["unitKey"] for _, tr in merged.rows("translations") if _english(tr)}
     for i, unit in merged.rows("textUnits"):
-        if unit["reviewStatus"] == "reviewed" and unit["key"] not in in_english:
-            bad("textUnits", i, "key", f"{unit['key']} is reviewed but has no English translation")
+        if unit["reviewStatus"] == "approved" and unit["key"] not in in_english:
+            bad("textUnits", i, "key", f"{unit['key']} is approved but has no English translation")
 
     for i, ref in merged.rows("references"):
         known("references", i, "unitKey", ref["unitKey"], units, "text unit")
@@ -406,11 +406,11 @@ def rule_problems(merged):
     for i, tr in merged.rows("translations"):
         known("translations", i, "unitKey", tr["unitKey"], units, "text unit")
         known("translations", i, "sourceKey", tr["sourceKey"], sources, "source")
-        if tr["reviewStatus"] == "reviewed":
+        if tr["reviewStatus"] == "approved":
             check_licence("translations", i, "sourceKey", tr["sourceKey"])
     groups = {}
     for i, tr in merged.rows("translations"):
-        if tr["reviewStatus"] == "reviewed":
+        if tr["reviewStatus"] == "approved":
             groups.setdefault((tr["unitKey"], tr["locale"]), []).append((i, tr))
     for (unit_key, locale), group in groups.items():
         preferred = [i for i, tr in group if tr.get("preferred")]
@@ -496,12 +496,12 @@ def _english(translation):
 
 
 def shipped_rows(doc):
-    """(rows per table, warnings). Only reviewed content, and only what that content uses."""
+    """(rows per table, warnings). Only approved content, and only what that content uses."""
     translated = {t["unitKey"] for t in doc.get("translations", [])
-                  if t["reviewStatus"] == "reviewed" and _english(t)}
-    units = {u["key"]: u for u in doc["textUnits"] if u["reviewStatus"] == "reviewed" and u["key"] in translated}
+                  if t["reviewStatus"] == "approved" and _english(t)}
+    units = {u["key"]: u for u in doc["textUnits"] if u["reviewStatus"] == "approved" and u["key"] in translated}
     translations = [t for t in doc.get("translations", [])
-                    if t["reviewStatus"] == "reviewed" and t["unitKey"] in units]
+                    if t["reviewStatus"] == "approved" and t["unitKey"] in units]
     refs = [r for r in doc.get("references", []) if r["unitKey"] in units]
     source_keys = {u["arabicSourceKey"] for u in units.values()} | {t["sourceKey"] for t in translations}
     sources = [s for s in doc["sources"] if s["key"] in source_keys]
@@ -536,12 +536,12 @@ def shipped_rows(doc):
         for item in c["items"]:
             if item["unitKey"] not in units:
                 warnings.append(f"collection {c['key']}: position {item['position']} left out, "
-                                f"unit {item['unitKey']} is not reviewed in both languages")
+                                f"unit {item['unitKey']} is not approved in both languages")
                 continue
             items.append((c["key"], item["position"], item["unitKey"], item.get("repeat"), item.get("repeatMin"),
                           item.get("repeatMax"), item.get("timingCode"), int(item.get("optional", False))))
         if not items:
-            warnings.append(f"collection {c['key']}: left out, it has no reviewed unit")
+            warnings.append(f"collection {c['key']}: left out, it has no approved unit")
             continue
         rows["collection"].append((c["key"], c["kind"], c["version"]))
         rows["collection_title"] += [(c["key"], locale, title) for locale, title in c["titles"].items()]
@@ -558,7 +558,7 @@ def shipped_rows(doc):
         rows["context_tag_name"] += [(tag["key"], loc, name) for loc, name in tag["names"].items()]
     rows["unit_context"] = [(c["unitKey"], c["tagKey"], c["relation"], c.get("referenceKey"))
                             for c in doc.get("unitContexts", [])
-                            if c["reviewStatus"] == "reviewed" and c["unitKey"] in units]
+                            if c["reviewStatus"] == "approved" and c["unitKey"] in units]
 
     rows["search_ar"] = [(u["key"], normalize_arabic(u["arabicText"])) for u in units.values()]
     rows["search_en"] = [(row[0], normalize_english(row[3])) for row in rows["translation"]
@@ -568,7 +568,7 @@ def shipped_rows(doc):
         rows[name].sort(key=lambda row: json.dumps(row, ensure_ascii=False))
     left_out = len(doc["textUnits"]) - len(units)
     if left_out:
-        warnings.append(f"{left_out} text unit(s) left out because they are not reviewed")
+        warnings.append(f"{left_out} text unit(s) left out because they are not approved")
     return rows, warnings
 
 

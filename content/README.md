@@ -19,14 +19,22 @@ A file may hold any part of the schema (`schema/content.schema.json`); a complet
 2. A source row: name, kind, translator or publisher, edition, URL, the date it was retrieved, and the licence.
 3. The unit: `arabicText` exactly as the source publishes it, and `contentHash`. A hadith also needs `hadithGrade`.
 4. At least one reference. A `prescribed` context needs the reference that says so.
-5. Translations from a published translation, each with its own source. A text ships only with a reviewed English one.
+5. Translations from a published translation, each with its own source. A text ships only with an approved English one.
 6. Collection items (order and count) and unit contexts.
 
 The Android build runs the tool on this folder (decision 0024), so it needs Python 3 with `jsonschema`; a problem in any file fails the build.
 
-New rows are `reviewStatus: "pending"`. Only the owner sets `reviewed`, and only `reviewed` rows ship.
+A row's `reviewStatus` is one of the five states of plan section 9. Only `approved` rows ship, and only the owner sets `approved`.
 
-A `reviewed` text, translation or context link also carries `reviewedBy`, `reviewedOn` (`YYYY-MM-DD`) and `revision` (1, then one more for each correction). A `general` link carries a short `note` saying why the text fits. These stay in the content files and are not shipped; the repository is public, so `reviewedBy` is public too. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
+| State | Meaning |
+| --- | --- |
+| `draft` | New, not yet looked at |
+| `in_review` | The owner is checking it, or a conflict is unsettled |
+| `approved` | Ships |
+| `disputed` | Was approved and has been challenged |
+| `withdrawn` | Taken back |
+
+An `approved` text, translation or context link also carries `reviewedBy`, `reviewedOn` (`YYYY-MM-DD`) and `revision` (1, then one more for each correction). A `general` link carries a short `note` saying why the text fits. These stay in the content files and are not shipped; the repository is public, so `reviewedBy` is public too. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
 
 The hash of a text saved alone in `text.txt`, without a final newline:
 
