@@ -38,3 +38,17 @@ fun soonestOccurrences(
     val soonest = coming.minOfOrNull { it.at } ?: return emptyList()
     return coming.filter { it.at == soonest }
 }
+
+/** Every occurrence after [after] up to and including [until], in time order: what [planNotifications] is given. */
+fun occurrencesBetween(
+    schedules: List<Schedule>,
+    after: Instant,
+    until: Instant,
+    zone: ZoneId,
+    prayers: PrayerTimes,
+): List<Occurrence> =
+    schedules.flatMap { schedule ->
+        generateSequence(nextOccurrence(schedule, after, zone, prayers)) {
+            nextOccurrence(schedule, it.at, zone, prayers)
+        }.takeWhile { it.at <= until }.toList()
+    }.sortedBy { it.at }

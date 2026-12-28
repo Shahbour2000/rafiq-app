@@ -21,11 +21,11 @@ class ScheduleEngineTest {
     private fun at(text: String, zone: ZoneId = cairo) = LocalDateTime.parse(text).atZone(zone).toInstant()
 
     private fun fixed(time: String, id: String = "s", days: Set<DayOfWeek> = EVERY_DAY, enabled: Boolean = true) =
-        Schedule(id, "fixture_collection", TimeRule.Fixed(LocalTime.parse(time)), PriorityClass.P3, days, enabled)
+        Schedule(id, "fixture_collection", TimeRule.Fixed(LocalTime.parse(time)), PriorityClass.P3, days, enabled, "fixture_occasion")
 
     private fun anchored(prayer: Prayer, minutes: Long, days: Set<DayOfWeek> = EVERY_DAY) =
         Schedule("p", "fixture_collection", TimeRule.AtPrayer(prayer, Duration.ofMinutes(minutes)),
-            PriorityClass.P2, days, true)
+            PriorityClass.P2, days, true, "fixture_occasion")
 
     /** Every day has the same invented clock time; these are not real prayer times. */
     private fun prayersAt(time: String) = PrayerTimes { date, _ ->
@@ -110,6 +110,16 @@ class ScheduleEngineTest {
         )
         assertEquals(listOf("a", "b"), due.map { it.schedule.id })
         assertEquals(setOf(at("2026-12-28T07:00")), due.map { it.at }.toSet())
+    }
+
+    @Test
+    fun everythingInASpanIsListedInOrderForThePlanner() {
+        val due = occurrencesBetween(
+            listOf(fixed("17:00", "evening"), fixed("07:00", "morning")),
+            at("2026-12-28T07:00"), at("2026-12-29T07:00"), cairo, noPrayers,
+        )
+        assertEquals(listOf("evening", "morning"), due.map { it.schedule.id })
+        assertEquals(listOf(at("2026-12-28T17:00"), at("2026-12-29T07:00")), due.map { it.at })
     }
 
     @Test

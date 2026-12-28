@@ -32,6 +32,9 @@ data class Schedule(
     val priority: PriorityClass,
     val days: Set<DayOfWeek>,
     val enabled: Boolean,
+    val occasionKey: String,
+    /** Plan 19: show it when quiet hours end, instead of dropping it. */
+    val catchUpAfterQuiet: Boolean = false,
 )
 
 /** Prayer times come from the prayer-time engine (plan 18). Null when they are not known for that date. */
