@@ -93,6 +93,48 @@ class Case(unittest.TestCase):
         return db
 
 
+class QuranSecondSource(Case):
+    """Decision 0030: a verse, and each of its translations, names a second source it was checked against."""
+
+    def verse(self, unit_second="second_source", translation_second="second_source"):
+        doc = document()
+        doc["sources"].append(dict(doc["sources"][0], key="second_source", name="Second synthetic source"))
+        doc["textUnits"][0]["kind"] = "quran_ayah"
+        for row, second in ((doc["textUnits"][0], unit_second), (doc["translations"][0], translation_second)):
+            if second:
+                row["secondSourceKey"] = second
+        return doc
+
+    def test_a_verse_with_both_second_sources_builds(self):
+        self.assertEqual(bc.build([self.write(self.verse())])["units"], 1)
+
+    def test_an_approved_verse_needs_a_second_source(self):
+        self.assert_problem(self.verse(unit_second=None), "textUnits[0].secondSourceKey", "second source")
+
+    def test_an_approved_translation_of_a_verse_needs_a_second_source(self):
+        self.assert_problem(self.verse(translation_second=None), "translations[0].secondSourceKey", "second source")
+
+    def test_the_second_source_is_not_the_first(self):
+        self.assert_problem(self.verse(unit_second="fixture_source"), "textUnits[0].secondSourceKey", "same")
+        self.assert_problem(self.verse(translation_second="fixture_source"), "translations[0].secondSourceKey",
+                            "same")
+
+    def test_the_second_source_is_a_known_source_even_on_a_draft(self):
+        doc = self.verse(unit_second="nowhere")
+        doc["textUnits"][0]["reviewStatus"] = "draft"
+        self.assert_problem(doc, "textUnits[0].secondSourceKey", "unknown source")
+
+    def test_a_draft_verse_needs_none_yet(self):
+        doc = self.verse(unit_second=None, translation_second=None)
+        doc["textUnits"][0]["reviewStatus"] = "draft"
+        doc["translations"][0]["reviewStatus"] = "draft"
+        self.assertEqual(bc.build([self.write(doc)])["units"], 0)
+
+    def test_the_second_source_is_a_review_record_and_does_not_ship(self):
+        db = self.database(self.verse())
+        self.assertEqual([("fixture_source",)], db.execute("SELECT key FROM source").fetchall())
+
+
 class Fixtures(Case):
     def test_valid_fixture_builds(self):
         summary = bc.build([VALID], self.dir / "content.db")

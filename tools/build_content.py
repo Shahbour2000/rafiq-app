@@ -10,6 +10,7 @@ Rules:
 - only rows with reviewStatus "approved" ship, but every row in the input is checked;
 - an approved unit or translation needs a source whose licence is cleared for bundling and offline copies;
 - a unit that ships needs a reference; a "prescribed" link needs a reference of the same unit;
+- an approved Quran verse, and each approved translation of one, also names a second source, not the first;
 - every hadith carries a grade; an approved hadith must be sahih or hasan;
 - two units with the same normalized Arabic text are refused unless one is variant_of the other.
 
@@ -373,6 +374,24 @@ def rule_problems(merged):
                     bad("licences", i, field, "required for a cleared licence: record the terms page that was read")
     for i, source in merged.rows("sources"):
         known("sources", i, "licenceKey", source["licenceKey"], licences, "licence")
+
+    # Decision 0030. The second source is only compared with, so it needs no cleared licence and does not ship.
+    def check_second_source(section, index, row, first, required):
+        second = row.get("secondSourceKey")
+        if second is None:
+            if required:
+                bad(section, index, "secondSourceKey", "an approved Quran verse names a second source")
+        elif second == first:
+            bad(section, index, "secondSourceKey", "the same as the first source")
+        else:
+            known(section, index, "secondSourceKey", second, sources, "source")
+
+    for i, unit in merged.rows("textUnits"):
+        required = unit["kind"] == "quran_ayah" and unit["reviewStatus"] == "approved"
+        check_second_source("textUnits", i, unit, unit["arabicSourceKey"], required)
+    for i, tr in merged.rows("translations"):
+        verse = units.get(tr["unitKey"], {}).get("kind") == "quran_ayah"
+        check_second_source("translations", i, tr, tr["sourceKey"], verse and tr["reviewStatus"] == "approved")
 
     referenced = {r["unitKey"] for r in refs.values()}
     for i, unit in merged.rows("textUnits"):

@@ -13,4 +13,4 @@ Status: the facet and tag names and the four occasions **approved by the owner**
 ## Where the tool and the records differ from plan section 9 (nothing changed here)
 
 - Review states: **settled 2026-12-28.** The schema now has the plan's five (`draft`, `in_review`, `approved`, `disputed`, `withdrawn`); only `approved` ships.
-- The plan compares each Arabic text with a second independent source. Decision 0014 gives one reviewer plus automated checks and names one source each, and the tool makes no such comparison.
+- The plan compares each Arabic text with a second independent source. Decision 0014 gives one reviewer plus automated checks and names one source each, and the tool makes no such comparison. For Quran verses a second source is now required (0030).

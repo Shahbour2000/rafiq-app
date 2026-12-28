@@ -10,6 +10,6 @@ The lines come from `content.db` (the licences of shipped texts that require att
 
 ## Source of the English translation of the Quran
 
-**QuranEnc.** The source question is closed.
+**QuranEnc, the Rowwad Translation Center's English translation** (owner, 2026-12-28). He also asked for a **second source for every verse**, as extra confirmation: the content rules require it (0030). Which source that is has not been named.
 
-Still open before a verse can ship: which of QuranEnc's English translations. Each has its own page and version, and no licence row is added until the chosen one is picked and its page is recorded (0014 section 6).
+The licence row `quranenc_rowwad` is `pending`: the terms read on 2026-12-28 speak of republishing and do not mention apps or offline copies (0014 section 6). No verse ships until it is cleared.

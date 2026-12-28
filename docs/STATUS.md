@@ -56,10 +56,11 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - `a796952` (review record) landed; the owner reported 142 tests passing, the seven checks clean and CI green.
    - The plan's five review states (only `approved` ships; a corrected row says why) landed as `5b443b3` and `63d9e47`: 145 tests passing, the seven checks clean; CI green.
    - `reviewedBy` holds a short handle or initials (0028).
-   - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
+   - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on the licence of their translation and a second source.
    - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
    - Left before a release: the Tanzil copyright notice of the downloaded file with `content.db` (the attribution line and link: item 4), and `evidenceHash` for each terms page.
-   - The Quran's English translation comes from QuranEnc; which translation is open (`docs/DECISIONS/0023`).
+   - The Quran's English translation is Rowwad's, from QuranEnc (`docs/DECISIONS/0023`); its licence row is pending.
+   - Written: a Quran verse and its translations name a second source (`docs/DECISIONS/0030`), with tests in `tools/tests/test_build_content.py`. Not run by CI yet.
 
 ## Phase 2: schedules, reminders and prayer times
 
@@ -76,7 +77,8 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 
 - Phase 1: the texts, translations, sources and classifications, and his review of each.
 - The sunnah.com licence.
-- Which QuranEnc English translation (0023).
+- The Rowwad translation's licence: its page does not mention apps or offline copies (0023).
+- Which second source verses are compared with (0030).
 - Measured lateness (T13) and the 24-hour battery test: his phones.
 
 ## Waiting on the app's design (0028)

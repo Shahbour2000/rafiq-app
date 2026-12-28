@@ -7,7 +7,7 @@ The source of truth for `content.db` (plan section 9). Every `*.json` here, outs
 | `package.json` | The package's version and date |
 | `occasions.json` | When something applies |
 | `contexts.json` | Context facets and tags |
-| `licences.json` | One licence per source of decision 0014; `tanzil` is cleared, `sunnah_com` is pending |
+| `licences.json` | One licence per source (decisions 0014, 0023); `tanzil` is cleared, `sunnah_com` and `quranenc_rowwad` are pending |
 
 No religious text is in the repository yet. The owner reviews it (decision 0014); nobody writes it from memory, and no AI writes, completes or corrects it.
 
@@ -21,6 +21,7 @@ A file may hold any part of the schema (`schema/content.schema.json`); a complet
 4. At least one reference. A `prescribed` context needs the reference that says so.
 5. Translations from a published translation, each with its own source. A text ships only with an approved English one.
 6. Collection items (order and count) and unit contexts.
+7. A Quran verse (`quran_ayah`) and each of its translations also carry `secondSourceKey`: a second source, with its own source row, that you compared the wording with (decision 0030). It is not shipped.
 
 The Android build runs the tool on this folder (decision 0024), so it needs Python 3 with `jsonschema`; a problem in any file fails the build.
 

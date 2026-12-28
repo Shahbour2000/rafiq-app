@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-29: مصدر ثانٍ لآيات القرآن (patch على `bfe4cd5`)
+
+- **جديدة:** `docs/DECISIONS/0030` (التطبيق مقترح). **معدّلة:** `content.schema.json` و`build_content.py` واختباراته و`licences.json` (صف `quranenc_rowwad` معلّق) و`0023` و`0021` و`STATUS.md` و`content/README.md`. **محذوفة:** لا شيء.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none). سطر نسبة ترجمة Rowwad مسجَّل في `licences.json` ولا يظهر ما دام الترخيص معلّقًا.
+- لا مكتبات ولا migration ولا نشر. لم يعمل CI بعد.
+
 ### التسليم 2026-12-28: سجل الإشعارات وقرارات المالك (patch على `cfedd28`)
 
 - **جديدة:** `ReminderLog.kt` و`ReminderLogTest.kt` و`ReminderLogDao.kt` و`RoomReminderLog.kt` و`UserMigrations.kt` و`UserDatabaseMigrationInstrumentedTest.kt`، و`docs/DECISIONS/0028` و`0029` (الأخير مقترح).

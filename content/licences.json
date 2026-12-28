@@ -26,6 +26,19 @@
       "evidenceUrl": "https://sunnah.com/about",
       "reviewedOn": "2026-12-27",
       "evidenceSummary": "No scraping or mass reproduction of whole books or collections; individual hadith or selections allowed for teaching or presentation; bundling in an app is not mentioned."
+    },
+    {
+      "key": "quranenc_rowwad",
+      "name": "QuranEnc English translation, Rowwad Translation Center",
+      "permissionStatus": "pending",
+      "allowsBundling": false,
+      "allowsOfflineCopy": false,
+      "requiresVerbatim": true,
+      "requiresAttribution": true,
+      "attributionText": "English Quran translation: Rowwad Translation Center, QuranEnc.com (https://quranenc.com), version 1.0.22",
+      "evidenceUrl": "https://quranenc.com/en/browse/english_rwwad/14",
+      "reviewedOn": "2026-12-28",
+      "evidenceSummary": "Republishing: no change, credit the publisher and QuranEnc.com, state the version, report notes, keep to the latest version, no inappropriate advertising; apps and offline copies are not mentioned."
     }
   ]
 }

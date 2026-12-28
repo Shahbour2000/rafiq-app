@@ -52,7 +52,8 @@ class Dataset(unittest.TestCase):
         # Decision 0014 section 5. A pending licence keeps its texts out of every build.
         found = {row["key"]: (row["permissionStatus"], row["allowsBundling"], row["allowsOfflineCopy"])
                  for row in rows("licences")}
-        self.assertEqual({"tanzil": ("cleared", True, True), "sunnah_com": ("pending", False, False)}, found)
+        self.assertEqual({"tanzil": ("cleared", True, True), "sunnah_com": ("pending", False, False),
+                          "quranenc_rowwad": ("pending", False, False)}, found)
         for row in rows("licences"):
             for field in ("evidenceUrl", "reviewedOn", "evidenceSummary"):
                 self.assertTrue(row.get(field, "").strip(), f"{row['key']} has no {field}")

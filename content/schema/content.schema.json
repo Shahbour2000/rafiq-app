@@ -37,6 +37,7 @@
     "reviewDate": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "revision": { "type": "integer", "minimum": 1 },
     "revisionReason": { "type": "string", "description": "Internal, never shipped. Why the row was corrected; required when approved at revision 2 or later" },
+    "secondSourceKey": { "$ref": "#/$defs/key", "description": "Internal, never shipped. The source the wording was also checked against; required on an approved Quran verse and its translations (decision 0030)" },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -81,6 +82,7 @@
         "kind": { "enum": ["quran_ayah", "hadith", "dhikr_text"] },
         "arabicText": { "type": "string", "minLength": 1, "description": "Verbatim from the source; display never normalizes it" },
         "arabicSourceKey": { "$ref": "#/$defs/key" },
+        "secondSourceKey": { "$ref": "#/$defs/secondSourceKey" },
         "contentHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
         "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
         "hadithGrade": {
@@ -129,6 +131,7 @@
         "translator": { "type": "string" },
         "edition": { "type": "string" },
         "sourceKey": { "$ref": "#/$defs/key" },
+        "secondSourceKey": { "$ref": "#/$defs/secondSourceKey" },
         "preferred": { "type": "boolean" },
         "reviewStatus": { "$ref": "#/$defs/reviewStatus" },
         "reviewedBy": { "$ref": "#/$defs/reviewedBy" },

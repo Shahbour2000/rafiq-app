@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-29: a second source for Quran verses
+
+`secondSourceKey` on text units and translations, required on approved `quran_ayah` rows and their approved translations; review record, not shipped (`docs/DECISIONS/0030`). Licence row `quranenc_rowwad`, pending. New user-visible strings: none shown (its attribution line cannot ship while pending). Verified: Python tests, `tools/check_*.py`. Not verified: CI.
+
+---
+
 ## 2026-12-28: the notification log, and the owner's answers
 
 From now on: no design or UI work (`docs/DECISIONS/0028`). `user.db` is version 2: `notification_log`, `MIGRATION_1_2` and a pre-migration copy (`docs/DECISIONS/0029`, proposed). `openTasbeehStore` now opens the database on first use, off the main thread. 0023 closed (QuranEnc; attribution in both places), 0024 approved. New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, Python tests, `tools/check_*.py`. Not verified: `core/data` and the instrumented tests have not been compiled or run.
