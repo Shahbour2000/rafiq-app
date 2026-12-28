@@ -22,7 +22,7 @@ data class UserTable(val name: String, val retention: RetentionClass, val create
  * creates exactly these tables. A later retention job may act only on A1 and W entries.
  */
 object UserSchema {
-    const val VERSION = 1
+    const val VERSION = 2
 
     val counter = UserTable(
         "tasbeeh_counter",
@@ -85,5 +85,26 @@ object UserSchema {
         """.trimIndent(),
     )
 
-    val tables = listOf(counter, selection, session, completion)
+    val notificationLog = UserTable(
+        "notification_log",
+        RetentionClass.A1,
+        """
+        CREATE TABLE notification_log (
+            id TEXT NOT NULL PRIMARY KEY,
+            schedule_id TEXT NOT NULL,
+            priority TEXT NOT NULL,
+            planned_date TEXT NOT NULL,
+            planned_at INTEGER NOT NULL,
+            shown_at INTEGER,
+            outcome TEXT,
+            suppression_reason TEXT,
+            snoozes INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER,
+            UNIQUE (schedule_id, planned_at)
+        )
+        """.trimIndent(),
+    )
+
+    val tables = listOf(counter, selection, session, completion, notificationLog)
 }

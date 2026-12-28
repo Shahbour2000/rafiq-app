@@ -40,6 +40,7 @@ They are in `content/licences.json`, set by the rule of section 6.
 - **sunnah.com, why pending:** the page does not mention bundling a selection in an app. Until written permission, or API terms that allow it, no hadith or translation from it ships.
 - **No source is named for an English translation of the Quran.** Section 2 gives sunnah.com for "English translation", which is a hadith source.
 - **QuranEnc, the candidate of plan 9, terms read on 2026-12-27** (<https://quranenc.com/ur/browse/afar_hamza>, not chosen, so no row): no change to the content; name the publisher and QuranEnc.com; state the translation's version; report any note on the translation to them; keep it at their latest version; no inappropriate advertising. Apps and offline copies are not mentioned. The terms of the particular English translation still have to be read on its own page.
+- **QuranEnc is the source** (owner, 2026-12-28). The translation is not chosen yet. One candidate's page was read on 2026-12-28 through the same web-reading tool: the Rowwad Translation Center's English translation, <https://quranenc.com/en/browse/english_rwwad/14>, version V1.0.22: the same six terms. Apps and offline copies are not mentioned there either. No row until one is chosen.
 
 ## 6. A licence is never guessed (2026-12-27)
 

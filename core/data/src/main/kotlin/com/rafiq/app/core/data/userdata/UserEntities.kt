@@ -38,6 +38,21 @@ data class SessionEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
 )
 
+@Entity(tableName = "notification_log", indices = [Index(value = ["schedule_id", "planned_at"], unique = true)])
+data class ReminderLogEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "schedule_id") val scheduleId: String,
+    val priority: String,
+    @ColumnInfo(name = "planned_date") val plannedDate: String,
+    @ColumnInfo(name = "planned_at") val plannedAt: Long,
+    @ColumnInfo(name = "shown_at") val shownAt: Long?,
+    val outcome: String?,
+    @ColumnInfo(name = "suppression_reason") val suppressionReason: String?,
+    val snoozes: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
 @Entity(tableName = "completion")
 data class CompletionEntity(
     @PrimaryKey val id: String,

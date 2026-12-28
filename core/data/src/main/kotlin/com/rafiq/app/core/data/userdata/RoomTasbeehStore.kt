@@ -9,11 +9,18 @@ import com.rafiq.app.core.domain.tasbeeh.TasbeehStore
 import java.util.UUID
 
 /** Opens the store on user.db. The return type keeps Room out of everything above the data module. */
-fun openTasbeehStore(context: Context): TasbeehStore = RoomTasbeehStore(UserDatabase.open(context))
+fun openTasbeehStore(context: Context): TasbeehStore {
+    val appContext = context.applicationContext
+    // Opened by the first load or save, which runs off the main thread.
+    return RoomTasbeehStore(lazy { UserDatabase.open(appContext) })
+}
 
 /** Blocking calls: Room refuses them on the main thread, so the caller runs them on its own. */
-class RoomTasbeehStore(private val database: UserDatabase) : TasbeehStore {
-    private val dao = database.tasbeehDao()
+class RoomTasbeehStore(source: Lazy<UserDatabase>) : TasbeehStore {
+    constructor(database: UserDatabase) : this(lazyOf(database))
+
+    private val database by source
+    private val dao get() = database.tasbeehDao()
 
     override fun load(defaultKey: String): TasbeehSnapshot {
         val selected = dao.selection()?.dhikrKey ?: defaultKey

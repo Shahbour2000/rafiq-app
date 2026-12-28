@@ -34,7 +34,7 @@ A row's `reviewStatus` is one of the five states of plan section 9. Only `approv
 | `disputed` | Was approved and has been challenged |
 | `withdrawn` | Taken back |
 
-An `approved` text, translation or context link also carries `reviewedBy`, `reviewedOn` (`YYYY-MM-DD`) and `revision` (1, then one more for each correction). From revision 2 it also carries `revisionReason`, a short line saying why it was corrected. A `general` link carries a short `note` saying why the text fits. These stay in the content files and are not shipped; the repository is public, so `reviewedBy` is public too. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
+An `approved` text, translation or context link also carries `reviewedBy`, `reviewedOn` (`YYYY-MM-DD`) and `revision` (1, then one more for each correction). From revision 2 it also carries `revisionReason`, a short line saying why it was corrected. A `general` link carries a short `note` saying why the text fits. These stay in the content files and are not shipped; `reviewedBy` is a short handle or initials, never a full name: the repository is public. Take texts one by one from the source; sunnah.com does not allow scraping or bulk copies.
 
 The hash of a text saved alone in `text.txt`, without a final newline:
 

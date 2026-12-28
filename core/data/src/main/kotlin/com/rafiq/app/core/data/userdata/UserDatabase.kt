@@ -11,17 +11,32 @@ import com.rafiq.app.core.domain.userdata.UserSchema
  * tested migration must fail loudly rather than erase what the user recorded.
  */
 @Database(
-    entities = [CounterEntity::class, SelectionEntity::class, SessionEntity::class, CompletionEntity::class],
+    entities = [
+        CounterEntity::class,
+        SelectionEntity::class,
+        SessionEntity::class,
+        CompletionEntity::class,
+        ReminderLogEntity::class,
+    ],
     version = UserSchema.VERSION,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun tasbeehDao(): TasbeehDao
 
+    abstract fun reminderLogDao(): ReminderLogDao
+
     companion object {
         const val FILE_NAME = "user.db"
 
-        /** One instance per process; the application object holds it. */
-        fun open(context: Context): UserDatabase =
-            Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, FILE_NAME).build()
+        /**
+         * One instance per process; the application object holds it. It may copy the file, so it is not called on
+         * the main thread. Another [name] is for tests.
+         */
+        fun open(context: Context, name: String = FILE_NAME): UserDatabase {
+            keepCopyBeforeMigration(context, name)
+            return Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, name)
+                .addMigrations(MIGRATION_1_2)
+                .build()
+        }
     }
 }

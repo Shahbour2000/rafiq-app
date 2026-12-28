@@ -26,6 +26,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 ## Not in the repo, needs doing
 
+- **The exported Room schema** (`core/data/schemas/`) is not committed, although `docs/DATABASE.md` says it must be. A local Gradle build writes it.
 - **What the string check does not cover** is listed under "Limits" in `tools/check_strings.py` (XML and the manifest are not scanned, among others).
 
 ## Next items, in order, each as an acceptance test
@@ -54,11 +55,11 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Written as a patch on `d86f677`: the review record of plan 9 (reviewer, date, revision; a note on a general link), refused when missing.
    - `a796952` (review record) landed; the owner reported 142 tests passing, the seven checks clean and CI green.
    - The plan's five review states (only `approved` ships; a corrected row says why) landed as `5b443b3` and `63d9e47`: 145 tests passing, the seven checks clean; CI green.
-   - Open for the owner, blocking nothing: what `reviewedBy` holds, a handle or initials, or his full name (the repository is public). No real name goes into any file until he answers.
+   - `reviewedBy` holds a short handle or initials (0028).
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
    - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
    - Left before a release: the Tanzil copyright notice of the downloaded file with `content.db` (the attribution line and link: item 4), and `evidenceHash` for each terms page.
-   - Open for the owner, blocking only Quran verses: the source of their English translation (`docs/DECISIONS/0023`).
+   - The Quran's English translation comes from QuranEnc; which translation is open (`docs/DECISIONS/0023`).
 
 ## Phase 2: schedules, reminders and prayer times
 
@@ -67,16 +68,22 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Landed as `c907e27`; CI green.
 2. **Priority, merging, limits, quiet hours** (plan 19, decision 0013). Written: `NotificationPlan.kt` and `NotificationPlanTest.kt`. Proposed readings: `docs/DECISIONS/0026`. Landed as `11102ec`; CI green.
 3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Landed as `4022ad8`; CI green (on `08e869a` the API 34 job failed to resolve a plugin; the re-run `ea862ed` is green).
-4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Not run by CI yet.
-5. Still to do: the prayer-time engine, settings and display (plan 18); manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`); the notification log (needs a `user.db` migration, listed below).
+4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Landed as `cfedd28`; CI result not yet recorded.
+5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Not run by CI yet.
+6. Still to do: the prayer-time engine (plan 18); manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
 - Phase 1: the texts, translations, sources and classifications, and his review of each.
-- The sunnah.com licence, and the source of the Quran's English translation (0023).
-- What `reviewedBy` holds (a handle or his name).
-- His word to run a `user.db` migration: the notification log.
+- The sunnah.com licence.
+- Which QuranEnc English translation (0023).
 - Measured lateness (T13) and the 24-hour battery test: his phones.
+
+## Waiting on the app's design (0028)
+
+- Prayer-time settings and display (plan 18).
+- The About screen with the attribution (0023).
+- Every screen of the reminders: settings, the "not delivered" list, the reliability guide and the owner diagnostics (plan 19.1).
 
 ## Owner's items of 2026-12-25, in order
 

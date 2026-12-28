@@ -1,6 +1,6 @@
 # 0024 - content.db is built by the Android build
 
-Status: **proposed**, 2026-12-28. Waiting for the owner. Applies to plan section 9, "How content gets into the app".
+Status: approved by the owner as written, 2026-12-28. Applies to plan section 9, "How content gets into the app".
 
 The plan says a build tool generates `content.db` and the APK ships it as a prebuilt asset. It does not say who runs the tool. As a patch: a Gradle task per variant in `app/build.gradle.kts` runs `tools/build_content.py` on `content/` and adds the result to the assets. The database is never committed.
 
