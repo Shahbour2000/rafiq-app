@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-28: the cadence rule (Phase 2)
+
+`cadenceOn` and `essentialOccasions` in `core/domain/.../schedule/Cadence.kt`, decision 0013. Events are passed in: nothing is stored, and the daily question has no event type, so it cannot be a signal. Readings: `docs/DECISIONS/0027` (proposed). `STATUS.md` records CI green up to `ea862ed`. New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-28: merging, limits, quiet hours and snooze (Phase 2)
 
 `planNotifications`, `occurrencesBetween` and `snoozedUntil` in `core/domain/.../schedule`; `Schedule` gains `occasionKey` and `catchUpAfterQuiet`. Defaults follow decision 0013, not the older numbers of plan 19. Readings: `docs/DECISIONS/0026` (proposed). `0025`: the owner said to continue. Nothing arms an alarm or shows a notification. New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.

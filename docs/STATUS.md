@@ -53,7 +53,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Written: the build tool requires an English translation for every shipped text (plan 9, step 7; `docs/DECISIONS/0022`).
    - Written as a patch on `d86f677`: the review record of plan 9 (reviewer, date, revision; a note on a general link), refused when missing.
    - `a796952` (review record) landed; the owner reported 142 tests passing, the seven checks clean and CI green.
-   - The plan's five review states (only `approved` ships; a corrected row says why) landed as `5b443b3` and `63d9e47`: 145 tests passing, the seven checks clean; CI not yet confirmed.
+   - The plan's five review states (only `approved` ships; a corrected row says why) landed as `5b443b3` and `63d9e47`: 145 tests passing, the seven checks clean; CI green.
    - Open for the owner, blocking nothing: what `reviewedBy` holds, a handle or initials, or his full name (the repository is public). No real name goes into any file until he answers.
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
    - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
@@ -64,10 +64,11 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits on his texts (`docs/DECISIONS/0025`). Acceptance for the phase is plan 28's row; nothing below arms an alarm or shows a notification yet.
 
-1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Landed as `c907e27`; 145 Python tests and the seven checks clean, CI result not yet recorded.
-2. **Priority, merging, limits, quiet hours** (plan 19, decision 0013). Written: `NotificationPlan.kt` and `NotificationPlanTest.kt`. Proposed readings: `docs/DECISIONS/0026`. Not run by CI yet.
-3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Not run by CI yet.
-4. Still to do: the cadence rule (0013); the prayer-time engine, settings and display (plan 18); manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`); the notification log (needs a `user.db` migration, listed below).
+1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Landed as `c907e27`; CI green.
+2. **Priority, merging, limits, quiet hours** (plan 19, decision 0013). Written: `NotificationPlan.kt` and `NotificationPlanTest.kt`. Proposed readings: `docs/DECISIONS/0026`. Landed as `11102ec`; CI green.
+3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Landed as `4022ad8`; CI green (on `08e869a` the API 34 job failed to resolve a plugin; the re-run `ea862ed` is green).
+4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Not run by CI yet.
+5. Still to do: the prayer-time engine, settings and display (plan 18); manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`); the notification log (needs a `user.db` migration, listed below).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
