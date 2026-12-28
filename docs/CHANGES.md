@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-28: الدمج والحدود وساعات الهدوء والغفوة (patch على `c907e27`)
+
+- **جديدة:** `NotificationPlan.kt` و`Snooze.kt` واختباراهما، و`docs/DECISIONS/0026` (مقترح). **معدّلة:** `Schedule.kt` و`ScheduleEngine.kt` واختباره، و`0025` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
+- لا مكتبات ولا migration ولا نشر. لم يعمل CI بعد.
+
 ### التسليم 2026-12-28: بداية المرحلة 2، محرك الجداول (patch على `63d9e47`)
 
 - **جديدة:** `core/domain/.../schedule/` (`Schedule.kt`، `ScheduleEngine.kt`، `ScheduleEngineTest.kt`)، و`docs/DECISIONS/0025` (مقترح). **معدّلة:** `.gitignore`، و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** 20 ملف `.pyc`.

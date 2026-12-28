@@ -62,10 +62,20 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 ## Phase 2: schedules, reminders and prayer times
 
-Started on 2026-12-28 while Phase 1 still waits on the owner's texts (proposed: `docs/DECISIONS/0025`). Acceptance for the phase is plan 28's row; nothing below arms an alarm or shows a notification yet.
+Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits on his texts (`docs/DECISIONS/0025`). Acceptance for the phase is plan 28's row; nothing below arms an alarm or shows a notification yet.
 
-1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Written: `core/domain/.../schedule/` and `ScheduleEngineTest.kt`. Not run by CI yet.
-2. Still to do: priority and merging; limits and quiet hours; snooze; notification log; prayer-time engine, settings and display (plan 18); alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`); measured lateness (T13) and the 24-hour battery test, which need the owner's phones.
+1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Landed as `c907e27`; 145 Python tests and the seven checks clean, CI result not yet recorded.
+2. **Priority, merging, limits, quiet hours** (plan 19, decision 0013). Written: `NotificationPlan.kt` and `NotificationPlanTest.kt`. Proposed readings: `docs/DECISIONS/0026`. Not run by CI yet.
+3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Not run by CI yet.
+4. Still to do: the cadence rule (0013); the prayer-time engine, settings and display (plan 18); manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`); the notification log (needs a `user.db` migration, listed below).
+
+## Waiting on the owner (skipped, not blocking other work)
+
+- Phase 1: the texts, translations, sources and classifications, and his review of each.
+- The sunnah.com licence, and the source of the Quran's English translation (0023).
+- What `reviewedBy` holds (a handle or his name).
+- His word to run a `user.db` migration: the notification log.
+- Measured lateness (T13) and the 24-hour battery test: his phones.
 
 ## Owner's items of 2026-12-25, in order
 

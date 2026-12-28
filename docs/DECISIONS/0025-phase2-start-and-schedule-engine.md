@@ -1,12 +1,14 @@
 # 0025 - Starting Phase 2, and readings of the schedule engine
 
-Status: proposed, 2026-12-28. Applies to plan sections 19 and 28.
+Status: the phase order decided by the owner, the readings proposed, 2026-12-28. Applies to plan sections 19 and 28.
 
 ## Phase 2 before Phase 1 is accepted
 
-Plan 28 says a new major phase does not start until the previous deliverable is reviewed and approved. Phase 1's starter dataset still waits on the owner's texts. Phase 2 was started on the instruction relayed on 2026-12-28.
+Plan 28 says a new major phase does not start until the previous deliverable is reviewed and approved.
 
-Proposed: Phase 2 code that needs no content proceeds; Phase 1 stays open and is accepted when the dataset is in.
+**Decided by the owner, relayed 2026-12-28:** continue. Each plan is worked to full completion and the work does not pause. What is late in Phase 1 is the owner's own texts, not the engineering work; they are added as soon as he sends them.
+
+His rule for any other item that stops on him: skip it, build the next one, and keep the blocked one on a list (`docs/STATUS.md`, "Waiting on the owner").
 
 ## Readings of section 19 in `core/domain/.../schedule`
 

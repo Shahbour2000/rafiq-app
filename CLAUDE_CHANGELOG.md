@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-28: merging, limits, quiet hours and snooze (Phase 2)
+
+`planNotifications`, `occurrencesBetween` and `snoozedUntil` in `core/domain/.../schedule`; `Schedule` gains `occasionKey` and `catchUpAfterQuiet`. Defaults follow decision 0013, not the older numbers of plan 19. Readings: `docs/DECISIONS/0026` (proposed). `0025`: the owner said to continue. Nothing arms an alarm or shows a notification. New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-28: the schedule engine (Phase 2 starts)
 
 `core/domain/.../schedule`: schedules as data, `nextOccurrence` and `soonestOccurrences`, pure Kotlin with `java.time`. Prayer times are an interface; the prayer engine is not written. No alarm, notification, storage or permission. Readings and the phase-order question: `docs/DECISIONS/0025` (proposed). Also: 20 tracked `.pyc` files removed and ignored; CI results recorded in `STATUS.md`. New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, Python tests, `tools/check_*.py`. Not verified: the project's Gradle build, CI.
