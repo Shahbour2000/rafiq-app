@@ -41,11 +41,11 @@ What that closure does not prove: the owner-side items below (signing-key backup
 4. **Library by occasion and context** (plan 28, Phase 1; plan 9). In progress. Taken from the plan on 2026-12-27, when items 1 to 3 were done.
    - Acceptance (plan 28): every item shows a source internally; prescribed and general are distinguishable; nothing unapproved; retrieval and context-combination tests; display tests in both languages.
    - Written as a patch on `2a7d954`: the retrieval and context-combination rules in `core/domain` (`ContextRetrieval.kt` and its tests). Landed as `5f55d40`. Proposed readings of the plan: `docs/DECISIONS/0019`.
-   - Written as a patch on `5f55d40`: reading `content.db` through Room (`core/data/.../content/`), `Library` in `core/domain`, `LibraryScreen.kt` with its explanation lines, and `LibraryScreenTest.kt` in both languages over a synthetic fixture. Landed as `26f770e`; its CI result is not recorded here yet. Proposed readings: `docs/DECISIONS/0020`.
+   - Written as a patch on `5f55d40`: reading `content.db` through Room (`core/data/.../content/`), `Library` in `core/domain`, `LibraryScreen.kt` with its explanation lines, and `LibraryScreenTest.kt` in both languages over a synthetic fixture. Landed as `26f770e`. Proposed readings: `docs/DECISIONS/0020`.
    - Written as a patch on `939bb86`: a place for licence attribution (the end of the Library's first page, with links), read from the `licence` table. Proposed: `docs/DECISIONS/0023`.
    - `5e3fa08` (attribution) landed; the owner reported the seven checks clean and 134 tests passing.
-   - Written as a patch on `5e3fa08`: the Android build makes `content.db` from `content/` and adds it to the APK when a reviewed text exists (`app/build.gradle.kts`; proposed: `docs/DECISIONS/0024`). Landed as `d86f677`; the owner reported 137 tests passing, CI running.
-   - Left: nothing to write before reviewed content exists. The CI result of the Library tests is still not recorded here.
+   - Written as a patch on `5e3fa08`: the Android build makes `content.db` from `content/` and adds it to the APK when a reviewed text exists (`app/build.gradle.kts`; proposed: `docs/DECISIONS/0024`). Landed as `d86f677`; the owner reported 137 tests passing and CI green.
+   - Left: nothing to write before reviewed content exists. CI: the Library work is green on `5e3fa08`.
 5. **Reviewed starter dataset** (plan 28, Phase 1; plan 9): sources, Arabic originals, English translations, context tags. In progress.
    - Acceptance (plan 28): content checks; every item shows a source internally; prescribed and general distinguishable; nothing unapproved.
    - Written: `content/` with the occasions and context tags (no religious text), `tools/tests/test_content_dataset.py`, and how to add a text in `content/README.md`. Proposed: `docs/DECISIONS/0021`.
@@ -53,7 +53,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Written: the build tool requires an English translation for every shipped text (plan 9, step 7; `docs/DECISIONS/0022`).
    - Written as a patch on `d86f677`: the review record of plan 9 (reviewer, date, revision; a note on a general link), refused when missing.
    - `a796952` (review record) landed; the owner reported 142 tests passing, the seven checks clean and CI green.
-   - Written as a patch on `a796952`: the plan's five review states; only `approved` ships; a corrected row says why.
+   - The plan's five review states (only `approved` ships; a corrected row says why) landed as `5b443b3` and `63d9e47`: 145 tests passing, the seven checks clean; CI not yet confirmed.
    - Open for the owner, blocking nothing: what `reviewedBy` holds, a handle or initials, or his full name (the repository is public). No real name goes into any file until he answers.
    - Waiting on the owner: the texts, translations, sources and classifications, and his review of each. Hadith also waits on the sunnah.com licence, and Quran verses on a translation source.
    - `939bb86` (the licence rule) landed; the owner reported the seven checks clean and 133 tests passing.
