@@ -1,0 +1,42 @@
+package com.rafiq.app.core.domain.schedule
+
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+
+enum class Prayer { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
+
+/** Plan 19: P1 the user's own, P2 prayer-anchored, P3 time-anchored, P4 contextual, P5 suggested. */
+enum class PriorityClass { P1, P2, P3, P4, P5 }
+
+sealed interface TimeRule {
+    data class Fixed(val time: LocalTime) : TimeRule
+
+    /** [offset] from the prayer, before it when negative; less than a day either way. */
+    data class AtPrayer(val prayer: Prayer, val offset: Duration) : TimeRule {
+        init {
+            require(offset.abs() < Duration.ofDays(1)) { "offset must be less than a day: $offset" }
+        }
+    }
+}
+
+val EVERY_DAY: Set<DayOfWeek> = DayOfWeek.values().toSet()
+
+/** A schedule is data (plan 19). [days] are the days of the rule's own date: an anchored rule's prayer day. */
+data class Schedule(
+    val id: String,
+    val collectionKey: String,
+    val rule: TimeRule,
+    val priority: PriorityClass,
+    val days: Set<DayOfWeek>,
+    val enabled: Boolean,
+)
+
+/** Prayer times come from the prayer-time engine (plan 18). Null when they are not known for that date. */
+fun interface PrayerTimes {
+    fun timeOf(date: LocalDate, prayer: Prayer): Instant?
+}
+
+data class Occurrence(val schedule: Schedule, val date: LocalDate, val at: Instant)

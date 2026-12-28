@@ -60,6 +60,13 @@ What that closure does not prove: the owner-side items below (signing-key backup
    - Left before a release: the Tanzil copyright notice of the downloaded file with `content.db` (the attribution line and link: item 4), and `evidenceHash` for each terms page.
    - Open for the owner, blocking only Quran verses: the source of their English translation (`docs/DECISIONS/0023`).
 
+## Phase 2: schedules, reminders and prayer times
+
+Started on 2026-12-28 while Phase 1 still waits on the owner's texts (proposed: `docs/DECISIONS/0025`). Acceptance for the phase is plan 28's row; nothing below arms an alarm or shows a notification yet.
+
+1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Written: `core/domain/.../schedule/` and `ScheduleEngineTest.kt`. Not run by CI yet.
+2. Still to do: priority and merging; limits and quiet hours; snooze; notification log; prayer-time engine, settings and display (plan 18); alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`); measured lateness (T13) and the 24-hour battery test, which need the owner's phones.
+
 ## Owner's items of 2026-12-25, in order
 
 1. **user.db on Room, with the counter (one screen, one number, one button).** Done (`ff6660b`, PR #7; CI green on every job, as reported by the owner). Record: `docs/DECISIONS/0015`.
