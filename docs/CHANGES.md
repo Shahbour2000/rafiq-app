@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-29: محرك مواقيت الصلاة، الجزء الأول (patch على `bfe4cd5`)
+
+- **جديدة:** `PrayerTimetable.kt` و`PrayerTimetableTest.kt` و`docs/DECISIONS/0031` (مقترح). **معدّلة:** `STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
+- لا مكتبات ولا migration ولا نشر. لم يعمل CI بعد.
+
 ### التسليم 2026-12-29: مصدر ثانٍ لآيات القرآن (patch على `bfe4cd5`)
 
 - **جديدة:** `docs/DECISIONS/0030` (التطبيق مقترح). **معدّلة:** `content.schema.json` و`build_content.py` واختباراته و`licences.json` (صف `quranenc_rowwad` معلّق) و`0023` و`0021` و`STATUS.md` و`content/README.md`. **محذوفة:** لا شيء.

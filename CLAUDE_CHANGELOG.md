@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-29: the prayer-time engine, first part
+
+`core/domain/.../prayer/PrayerTimetable.kt`: settings, user corrections, and `PrayerTimes` over a `PrayerCalculator` that has no implementation yet. Adhan library check and what is left: `docs/DECISIONS/0031` (proposed). New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-29: a second source for Quran verses
 
 `secondSourceKey` on text units and translations, required on approved `quran_ayah` rows and their approved translations; review record, not shipped (`docs/DECISIONS/0030`). Licence row `quranenc_rowwad`, pending. New user-visible strings: none shown (its attribution line cannot ship while pending). Verified: Python tests, `tools/check_*.py`. Not verified: CI.

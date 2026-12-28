@@ -71,7 +71,8 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Landed as `4022ad8`; CI green (on `08e869a` the API 34 job failed to resolve a plugin; the re-run `ea862ed` is green).
 4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Landed as `cfedd28`; CI result not yet recorded.
 5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Not run by CI yet.
-6. Still to do: the prayer-time engine (plan 18); manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
+6. **Prayer-time engine** (plan 18). Written: `PrayerTimetable.kt` and `PrayerTimetableTest.kt` (settings, corrections, anchors). No calculator yet: the Adhan library and the reference tests come next. Proposed: `docs/DECISIONS/0031`. Not run by CI yet.
+7. Still to do: manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
