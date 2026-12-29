@@ -4,15 +4,19 @@ Status: proposed, 2026-12-29. Applies to plan section 18.
 
 ## The library
 
-`com.batoulapps.adhan:adhan2:0.0.7` (`batoulapps/adhan-kotlin`, MIT), in `core/domain`. Read on 2026-12-29: the last commit on `main` is 2026-12-20, and 0.0.7 is the latest release (tagged 2026-06-13).
+`com.batoulapps.adhan:adhan2:0.0.6` (`batoulapps/adhan-kotlin`, MIT), in `core/domain`. Read on 2026-12-29: the last commit on `main` is 2026-12-20.
 
-**It brings `org.jetbrains.kotlinx:kotlinx-datetime:0.8.0` with it.** Plan 18 describes the library as having no external dependencies; that is not so for this version. Accepted as part of using it: `AdhanPrayerCalculator` does not use it directly.
+**It brings `org.jetbrains.kotlinx:kotlinx-datetime:0.7.1` with it.** Plan 18 describes the library as having no external dependencies; that is not so. Accepted as part of using it: `AdhanPrayerCalculator` does not use it directly.
+
+**Why not 0.0.7, the latest.** The `deps-verification` run on the branch failed with `UnsupportedClassVersionError`: the published 0.0.7 needs a newer Java than the project's 17. The owner's order (2026-12-29): an older release if one passes the reference tests; otherwise vendor the source with its licence; do not raise the JDK. 0.0.6 passes them with the same results. Its published file has not yet been loaded by CI; if it fails the same way, the source is vendored.
+
+**What 0.0.6 gets wrong.** It lacks 0.0.7's fix for places beside the 180th meridian. A few days a year come out with no times, or for the day before: four in 2026 at Taveuni, Fiji (pinned by a test); Funafuti, Suva, Anadyr, Adak and the Chathams are affected too. Apia, Tonga, Wallis, Auckland, Tarawa and Kiritimati showed none over 2026-2030. A comparison of 0.0.6 and 0.0.7 over 2026, on a grid of 7.5 degrees of longitude and ten latitudes, differed only at 180 itself.
 
 MIT asks for its notice to go with copies. The app has no open-source notices yet; they belong on the About screen (0028).
 
 ## Three corrections to the released library
 
-`main` has fixes that are not released. These three are made in `AdhanPrayerCalculator`, each with a test that failed without it:
+`main` has fixes that no release has. These three are made in `AdhanPrayerCalculator`, each with a test that failed without it:
 
 1. **Dubai's Asr** is one minute after the angle, not three. With the release, 135 of the 150 days of the 2026 timetable are two minutes or more out. The library's own `main` makes the same change.
 2. **The default rule for high latitudes** goes by distance from the equator. The release applies it north of it only. Same change on `main`.

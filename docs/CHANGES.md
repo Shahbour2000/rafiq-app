@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-29: Adhan 0.0.6 بدل 0.0.7 (patch على `45cd4ca`)
+
+- **معدّلة:** `libs.versions.toml` و`AdhanPrayerCalculatorTest.kt` و`0031` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **جديدة ومحذوفة:** لا شيء.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
+- لا تغيير في JDK ولا toolchain ولا migration ولا نشر. لم ينجح CI بعد.
+
 ### التسليم 2026-12-29: حساب مواقيت الصلاة بمكتبة Adhan (patch على `08af2c7`)
 
 - **جديدة:** `AdhanPrayerCalculator.kt` و`AdhanPrayerCalculatorTest.kt` و`core/domain/src/test/resources/prayer-reference/` (سبعة جداول وREADME وترخيص MIT). **معدّلة:** `libs.versions.toml` و`core/domain/build.gradle.kts` و`0023` و`0030` و`0031` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.

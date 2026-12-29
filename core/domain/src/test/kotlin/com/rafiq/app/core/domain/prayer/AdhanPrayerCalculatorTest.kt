@@ -148,7 +148,25 @@ class AdhanPrayerCalculatorTest {
         assertEquals(List(5) { date }, ordered(times).map { it.atZone(apia).toLocalDate() })
     }
 
+    // The release in use lacks a fix for places beside the 180th meridian (docs/DECISIONS/0031). The days it
+    // gets wrong at Taveuni, Fiji, are written out, so that a version that fixes them fails this test.
+    @Test
+    fun `beside the 180th meridian a few days of a year are known to be wrong`() {
+        val fiji = ZoneId.of("Pacific/Fiji")
+        val wrong = generateSequence(LocalDate.parse("2026-01-01")) { it.plusDays(1) }
+            .takeWhile { it.year == 2026 }
+            .filter { date ->
+                val noon = calculator.timesOn(date, fiji, settings(-16.8, 179.9))[Prayer.DHUHR]
+                noon?.atZone(fiji)?.toLocalDate() != date
+            }
+            .map { it.toString() }
+            .toList()
+        assertEquals(TAVEUNI_WRONG_DAYS, wrong)
+    }
+
     private companion object {
+        val TAVEUNI_WRONG_DAYS = listOf("2026-04-18", "2026-06-11", "2026-09-03", "2026-12-24")
+
         const val EVERY_DAY_HAS_TIMES_UP_TO = 65.5
 
         val SINGAPORE_EXCEPTIONS = listOf("2020-03-09 ASR 2")
