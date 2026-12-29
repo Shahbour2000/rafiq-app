@@ -71,8 +71,9 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Landed as `4022ad8`; CI green (on `08e869a` the API 34 job failed to resolve a plugin; the re-run `ea862ed` is green).
 4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Landed as `cfedd28`.
 5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Landed as `bfe4cd5`; CI green.
-6. **Prayer-time engine** (plan 18). `PrayerTimetable.kt` landed as `08af2c7`. Written: `AdhanPrayerCalculator.kt`, its tests against seven published timetables, and the Adhan 0.0.7 source vendored in `com/batoulapps/adhan2` (the published artifacts do not load on Java 17). Proposed: `docs/DECISIONS/0031`. Not passed by CI yet.
-7. Still to do: manual overrides; the cross-check of prayer times with a second implementation; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
+6. **Prayer-time engine** (plan 18). `PrayerTimetable.kt` landed as `08af2c7`. Written: `AdhanPrayerCalculator.kt`, its tests against seven published timetables, and the Adhan 0.0.7 source vendored in `com/batoulapps/adhan2` (the published artifacts do not load on Java 17). Proposed: `docs/DECISIONS/0031`. Landed as `647375a`; CI green, as reported by the owner.
+7. **Manual changes** (plan 19, rule 4). Written: skip a day and move a day's time, in the schedule engine, and `OverrideTest.kt`. Nothing stores them yet. Proposed: `docs/DECISIONS/0032`. Not run by CI yet.
+8. Still to do: storing the manual changes (needs a migration); the cross-check of prayer times with a second implementation; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
@@ -81,6 +82,7 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 - The Rowwad translation's licence: its page does not mention apps or offline copies (0023).
 - Which second source verses are compared with (0030; recommendation pending in 0023).
 - Whether the reference timetables of 0031 meet plan 18's test.
+- The `user.db` migration that stores manual changes to reminders, and whether quiet hours should drop a time the user moved by hand (0032).
 - Measured lateness (T13) and the 24-hour battery test: his phones.
 
 ## Waiting on the app's design (0028)

@@ -4,6 +4,7 @@ import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 enum class Prayer { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
@@ -43,3 +44,15 @@ fun interface PrayerTimes {
 }
 
 data class Occurrence(val schedule: Schedule, val date: LocalDate, val at: Instant)
+
+/**
+ * The user's own change to one day of a schedule (plan 19, rule 4). [date] is the day of the rule's own time.
+ * A null [movedTo] skips that day; otherwise it is the local time chosen instead, that day or the next.
+ */
+data class DayOverride(val scheduleId: String, val date: LocalDate, val movedTo: LocalDateTime?) {
+    init {
+        require(movedTo == null || movedTo.toLocalDate() in date..date.plusDays(1)) {
+            "a time is moved within its day or into the next: $date to $movedTo"
+        }
+    }
+}

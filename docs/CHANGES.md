@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-29: تعديلات المستخدم على تذكيرات اليوم (patch على `647375a`)
+
+- **جديدة:** `OverrideTest.kt` و`docs/DECISIONS/0032`. **معدّلة:** `Schedule.kt` و`ScheduleEngine.kt` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- «تخطّى النهارده» و«غيّر الميعاد» في منطق الجدولة فقط، من غير تخزين ولا شاشة.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
+- لا dependency ولا migration ولا نشر. لم يعمل CI بعد.
+
 ### التسليم 2026-12-29: سورس Adhan 0.0.7 جوّه المشروع (patch على `45cd4ca`)
 
 - **جديدة:** `core/domain/src/main/kotlin/com/batoulapps/adhan2/` (20 ملف Kotlin و`LICENSE` و`UPSTREAM.md`) و`tools/tests/test_vendored_adhan.py`. **معدّلة:** `libs.versions.toml` و`core/domain/build.gradle.kts` و`AdhanPrayerCalculator.kt` واختباراته و`0031` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.

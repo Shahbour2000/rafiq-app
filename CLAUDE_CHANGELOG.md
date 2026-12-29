@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-29: manual changes to a day's reminder
+
+Plan 19, rule 4, in the schedule engine: `DayOverride` skips a day or moves its time, and a moved time is class P1. `nextOccurrence` now takes the earliest candidate rather than the first by date, since a moved time can fall after the next day's own. Nothing stores the changes yet (needs a `user.db` migration, not approved). Proposed: `docs/DECISIONS/0032`. New user-visible strings: none. Verified: core/domain tests with the Kotlin compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-29: Adhan 0.0.6 instead of 0.0.7
 
 The published 0.0.7 does not load on Java 17 (`deps-verification` run on branch `adhan-calculator`). 0.0.6 passes the same reference tests; it is wrong on a few days beside the 180th meridian (`docs/DECISIONS/0031`), pinned by a test. No toolchain change. New user-visible strings: none. Verified: core/domain tests against 0.0.6 and datetime 0.7.1 compiled from their tags. Not verified: the published jars, CI.
