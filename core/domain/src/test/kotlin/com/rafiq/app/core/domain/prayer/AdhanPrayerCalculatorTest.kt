@@ -148,6 +148,20 @@ class AdhanPrayerCalculatorTest {
         assertEquals(List(5) { date }, ordered(times).map { it.atZone(apia).toLocalDate() })
     }
 
+    @Test
+    fun `beside the 180th meridian every day of a year has its own times`() {
+        val fiji = ZoneId.of("Pacific/Fiji")
+        val wrong = generateSequence(LocalDate.parse("2026-01-01")) { it.plusDays(1) }
+            .takeWhile { it.year == 2026 }
+            .filter { date ->
+                val noon = calculator.timesOn(date, fiji, settings(-16.8, 179.9))[Prayer.DHUHR]
+                noon?.atZone(fiji)?.toLocalDate() != date
+            }
+            .map { it.toString() }
+            .toList()
+        assertEquals(emptyList<String>(), wrong)
+    }
+
     private companion object {
         const val EVERY_DAY_HAS_TIMES_UP_TO = 65.5
 

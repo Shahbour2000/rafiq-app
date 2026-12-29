@@ -71,7 +71,7 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Landed as `4022ad8`; CI green (on `08e869a` the API 34 job failed to resolve a plugin; the re-run `ea862ed` is green).
 4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Landed as `cfedd28`.
 5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Landed as `bfe4cd5`; CI green.
-6. **Prayer-time engine** (plan 18). `PrayerTimetable.kt` landed as `08af2c7`. Written: `AdhanPrayerCalculator.kt` on the Adhan library, and `AdhanPrayerCalculatorTest.kt` against seven published timetables. Proposed: `docs/DECISIONS/0031`. **Needs `gradle/verification-metadata.xml` from the `deps-verification` workflow before CI can pass.** Not run by CI yet.
+6. **Prayer-time engine** (plan 18). `PrayerTimetable.kt` landed as `08af2c7`. Written: `AdhanPrayerCalculator.kt`, its tests against seven published timetables, and the Adhan 0.0.7 source vendored in `com/batoulapps/adhan2` (the published artifacts do not load on Java 17). Proposed: `docs/DECISIONS/0031`. Not passed by CI yet.
 7. Still to do: manual overrides; the cross-check of prayer times with a second implementation; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
 
 ## Waiting on the owner (skipped, not blocking other work)

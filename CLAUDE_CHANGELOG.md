@@ -15,6 +15,18 @@ How to use this file:
 
 ---
 
+## 2026-12-29: Adhan 0.0.6 instead of 0.0.7
+
+The published 0.0.7 does not load on Java 17 (`deps-verification` run on branch `adhan-calculator`). 0.0.6 passes the same reference tests; it is wrong on a few days beside the 180th meridian (`docs/DECISIONS/0031`), pinned by a test. No toolchain change. New user-visible strings: none. Verified: core/domain tests against 0.0.6 and datetime 0.7.1 compiled from their tags. Not verified: the published jars, CI.
+
+---
+
+## 2026-12-29: Adhan vendored instead of a dependency
+
+`adhan2` 0.0.7 and 0.0.6 both failed on Java 17 in CI. The 0.0.7 source is now vendored with its licence, its date types moved from `kotlinx-datetime` to `java.time`; no dependency is added. New user-visible strings: none. Verified: identical output to the unmodified 0.0.7 over 1,084,062 cases, core/domain tests, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI. The entry below describes the first delivery, with the dependency.
+
+---
+
 ## 2026-12-29: prayer times on the Adhan library
 
 `AdhanPrayerCalculator` over `adhan2:0.0.7` (brings `kotlinx-datetime`), with three corrections to the release and tests against seven published timetables: `docs/DECISIONS/0031` (proposed). New user-visible strings: none. The dependency needs new verification metadata (`deps-verification` workflow). Verified: core/domain tests with Kotlin 2.5.0 against the library compiled from its 0.0.7 tag, `tools/check_*.py`, Python tests. Not verified: the published jar, the Gradle build, CI.

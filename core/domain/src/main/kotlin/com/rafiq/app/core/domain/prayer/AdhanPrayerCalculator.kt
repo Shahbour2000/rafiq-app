@@ -19,10 +19,10 @@ private const val SEVENTH_OF_THE_NIGHT_ABOVE = 48.0
 private const val DUBAI_ASR_MINUTES = 1
 
 /**
- * Plan 18's calculator, on the Adhan library (docs/DECISIONS/0031). Nothing here leaves the device.
+ * Plan 18's calculator, on the vendored Adhan library (docs/DECISIONS/0031). Nothing here leaves the device.
  *
  * Gives no times at all, rather than some, where the sun does not give the day its five prayers. The
- * three corrections to the released library that 0031 lists are made here and nowhere else.
+ * three corrections to that library which 0031 lists are made here and nowhere else.
  */
 class AdhanPrayerCalculator : PrayerCalculator {
     override fun timesOn(date: LocalDate, zone: ZoneId, settings: PrayerSettings): Map<Prayer, Instant> {
@@ -50,14 +50,14 @@ class AdhanPrayerCalculator : PrayerCalculator {
             Prayer.ASR to times.asr,
             Prayer.MAGHRIB to times.maghrib,
             Prayer.ISHA to times.isha,
-        ).mapValues { (_, time) -> Instant.ofEpochMilli(time.toEpochMilliseconds()) }
+        )
         val inOrder = all.values.zipWithNext().all { (earlier, later) -> earlier < later }
         return if (inOrder) all else emptyMap()
     }
 
     private fun parameters(settings: PrayerSettings): CalculationParameters {
         val base = settings.method.inLibrary().parameters
-        // The 2026 UAE timetable has Asr two minutes before the released library's.
+        // The 2026 UAE timetable has Asr two minutes before release 0.0.7's.
         val method = if (settings.method == CalculationMethod.DUBAI) {
             base.methodAdjustments.copy(asr = DUBAI_ASR_MINUTES)
         } else {
