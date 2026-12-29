@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-29: prayer times on the Adhan library
+
+`AdhanPrayerCalculator` over `adhan2:0.0.7` (brings `kotlinx-datetime`), with three corrections to the release and tests against seven published timetables: `docs/DECISIONS/0031` (proposed). New user-visible strings: none. The dependency needs new verification metadata (`deps-verification` workflow). Verified: core/domain tests with Kotlin 2.5.0 against the library compiled from its 0.0.7 tag, `tools/check_*.py`, Python tests. Not verified: the published jar, the Gradle build, CI.
+
+---
+
 ## 2026-12-29: the prayer-time engine, first part
 
 `core/domain/.../prayer/PrayerTimetable.kt`: settings, user corrections, and `PrayerTimes` over a `PrayerCalculator` that has no implementation yet. Adhan library check and what is left: `docs/DECISIONS/0031` (proposed). New user-visible strings: none. Verified: core/domain tests with a local Kotlin 2.0.21 compiler, `tools/check_*.py`. Not verified: the Gradle build, CI.

@@ -69,23 +69,24 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 1. **Schedule engine** (plan 19): a schedule as data and its next occurrence. Landed as `c907e27`; CI green.
 2. **Priority, merging, limits, quiet hours** (plan 19, decision 0013). Written: `NotificationPlan.kt` and `NotificationPlanTest.kt`. Proposed readings: `docs/DECISIONS/0026`. Landed as `11102ec`; CI green.
 3. **Snooze** (plan 19). Written: `Snooze.kt` and `SnoozeTest.kt`. Landed as `4022ad8`; CI green (on `08e869a` the API 34 job failed to resolve a plugin; the re-run `ea862ed` is green).
-4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Landed as `cfedd28`; CI result not yet recorded.
-5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Not run by CI yet.
-6. **Prayer-time engine** (plan 18). Written: `PrayerTimetable.kt` and `PrayerTimetableTest.kt` (settings, corrections, anchors). No calculator yet: the Adhan library and the reference tests come next. Proposed: `docs/DECISIONS/0031`. Not run by CI yet.
-7. Still to do: manual overrides; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
+4. **Cadence rule** (decision 0013). Written: `Cadence.kt` and `CadenceTest.kt`. Proposed readings: `docs/DECISIONS/0027`. Landed as `cfedd28`.
+5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Landed as `bfe4cd5`; CI green.
+6. **Prayer-time engine** (plan 18). `PrayerTimetable.kt` landed as `08af2c7`. Written: `AdhanPrayerCalculator.kt` on the Adhan library, and `AdhanPrayerCalculatorTest.kt` against seven published timetables. Proposed: `docs/DECISIONS/0031`. **Needs `gradle/verification-metadata.xml` from the `deps-verification` workflow before CI can pass.** Not run by CI yet.
+7. Still to do: manual overrides; the cross-check of prayer times with a second implementation; alarms, reboot and time-zone handling (B22 is recorded in `docs/DECISIONS/0007`).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
 - Phase 1: the texts, translations, sources and classifications, and his review of each.
 - The sunnah.com licence.
 - The Rowwad translation's licence: its page does not mention apps or offline copies (0023).
-- Which second source verses are compared with (0030).
+- Which second source verses are compared with (0030; recommendation pending in 0023).
+- Whether the reference timetables of 0031 meet plan 18's test.
 - Measured lateness (T13) and the 24-hour battery test: his phones.
 
 ## Waiting on the app's design (0028)
 
 - Prayer-time settings and display (plan 18).
-- The About screen with the attribution (0023).
+- The About screen with the attribution (0023) and the open-source notices (0031).
 - Every screen of the reminders: settings, the "not delivered" list, the reliability guide and the owner diagnostics (plan 19.1).
 
 ## Owner's items of 2026-12-25, in order

@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-29: حساب مواقيت الصلاة بمكتبة Adhan (patch على `08af2c7`)
+
+- **جديدة:** `AdhanPrayerCalculator.kt` و`AdhanPrayerCalculatorTest.kt` و`core/domain/src/test/resources/prayer-reference/` (سبعة جداول وREADME وترخيص MIT). **معدّلة:** `libs.versions.toml` و`core/domain/build.gradle.kts` و`0023` و`0030` و`0031` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+- **نصوص جديدة يراها المستخدم (عربي وإنجليزي):** لا شيء (none).
+- **مكتبة جديدة:** `com.batoulapps.adhan:adhan2:0.0.7` (MIT) ومعها `kotlinx-datetime:0.8.0`. **CI لن ينجح** قبل تشغيل `deps-verification` على الفرع وإضافة `gradle/verification-metadata.xml` الناتج.
+- لا migration ولا نشر ولا UI. لم يعمل CI بعد.
+
 ### التسليم 2026-12-29: محرك مواقيت الصلاة، الجزء الأول (patch على `bfe4cd5`)
 
 - **جديدة:** `PrayerTimetable.kt` و`PrayerTimetableTest.kt` و`docs/DECISIONS/0031` (مقترح). **معدّلة:** `STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
