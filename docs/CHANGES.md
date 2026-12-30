@@ -26,7 +26,15 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
-### التسليم 2026-12-30: تخزين الجداول وأذونات التذكير (patch على `862baa1`)
+### التسليم 2026-12-30: دورة حياة التذكير في السجل (`5d1169e`)
+
+- `ReminderRunner.kt` واختباراته و`DropReason.NOT_DELIVERED` و`docs/DECISIONS/0035`.
+
+### التسليم 2026-12-30: عنوان المصادر (`ff96019`)
+
+- `library_sources_heading` صار «المصادر» / "Sources" (`docs/DECISIONS/0020`).
+
+### التسليم 2026-12-30: تخزين الجداول وأذونات التذكير (`0c5a159`، patch على `862baa1`)
 
 - **جديدة:** `ScheduleStore.kt` و`ScheduleDao.kt` و`RoomScheduleStore.kt` و`docs/DECISIONS/0034` و`docs/reviews/PHASE1_TEXTS.md`.
 - **معدّلة:** منطق الجدولة وساعات الهدوء، و`UserSchema.kt` وملفات Room، و`AndroidManifest.xml` و`check_manifest.py` واختباراتهما، وملفا `strings.xml`، والتوثيق. **محذوفة:** لا شيء.

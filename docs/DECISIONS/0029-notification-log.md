@@ -10,4 +10,4 @@ The plan gives: schedule id, planned time, shown time, outcome, suppression reas
 - **A suppressed reminder** has a reason and no shown time, and is no evidence for the cadence.
 - **Pre-migration copy** (plan 22): `user.db.before-migration`, deleted by the next launch that finds the migration done. Restoring from it is not automatic. It sits with the databases, which the backup rules exclude.
 
-Not written yet: what fills the log (alarms and notifications), and the 90-day fold-then-delete job (Phase 5).
+The rules that fill the log: 0035 (`5d1169e`), which adds the suppression reason `NOT_DELIVERED`. Not written yet: the alarms and notifications that call them, and the 90-day fold-then-delete job (Phase 5).

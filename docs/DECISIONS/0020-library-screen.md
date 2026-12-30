@@ -1,5 +1,7 @@
 # 0020 - Library screen: how the gaps in the plan are read
 
+Heading over the sources, decided by the owner on 2026-12-30: «المصادر» / "Sources" (`library_sources_heading`, `ff96019`).
+
 Status: point 6 **decided by the owner**, 2026-12-27; points 1 to 5 proposed. Applies to plan sections 9 and 28 (Phase 1, "Library by occasion and context").
 
 ## Read this way in the code (the plan does not say)
