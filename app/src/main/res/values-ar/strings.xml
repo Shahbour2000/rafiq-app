@@ -38,6 +38,6 @@
     <string name="library_general_heading">العام</string>
     <string name="library_prescribed_line">ذِكر وارد في: %1$s</string>
     <string name="library_general_line">دعاء عام قد يناسب: %1$s</string>
-    <string name="library_sources_heading">المصادر والتراخيص</string>
+    <string name="library_sources_heading">المصادر</string>
     <string name="library_unavailable">تعذّر فتح المكتبة.</string>
 </resources>

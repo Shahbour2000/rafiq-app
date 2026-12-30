@@ -40,7 +40,7 @@
     <string name="library_general_heading">General</string>
     <string name="library_prescribed_line">A remembrance prescribed for %1$s</string>
     <string name="library_general_line">A general supplication that may suit %1$s</string>
-    <string name="library_sources_heading">Sources and licences</string>
+    <string name="library_sources_heading">Sources</string>
     <string name="library_unavailable">The library could not be opened.</string>
     <string name="library_repeat" translatable="false">×%1$s</string>
     <string name="library_repeat_range" translatable="false">×%1$s–%2$s</string>
