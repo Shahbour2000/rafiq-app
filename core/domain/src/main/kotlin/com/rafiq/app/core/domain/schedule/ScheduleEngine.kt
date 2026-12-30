@@ -30,7 +30,7 @@ fun nextOccurrence(
         .mapNotNull { date ->
             val change = changed[date]
             if (change != null) {
-                change.movedTo?.let { Occurrence(own, date, it.atZone(zone).toInstant()) }
+                change.movedTo?.let { Occurrence(own, date, it.atZone(zone).toInstant(), movedByHand = true) }
             } else {
                 val at = when (val rule = schedule.rule) {
                     is TimeRule.Fixed -> ZonedDateTime.of(date, rule.time, zone).toInstant()

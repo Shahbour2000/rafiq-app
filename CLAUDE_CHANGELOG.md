@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-30: stored schedules, reminder permissions, moved times in quiet hours
+
+`user.db` version 3 (`schedule`, `schedule_override`, `MIGRATION_2_3`), `ScheduleStore` and its Room implementation; `RECEIVE_BOOT_COMPLETED` and `POST_NOTIFICATIONS` declared and allowed; a day moved by hand into quiet hours waits for their end and is marked `heldForQuiet`. `build_content.py` unchanged. `docs/DECISIONS/0034`; Phase 1 review list in `docs/reviews/PHASE1_TEXTS.md`. New user-visible string: `reminder_moved_for_quiet`. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, the store, DAO and entities type-checked against annotation stubs, the migration SQL against `UserSchema` in SQLite, Python tests, `tools/check_*.py`. Not verified: the Gradle build, Room's processing, lint, the instrumented tests, CI.
+
+---
+
 ## 2026-12-30: what a wake does
 
 `ReminderWake.kt`: from the schedules and the log, what to show, what to record and when to wake next; the same call for an alarm, a restart or a time-zone change. `DropReason.LATE` added. Proposed: `docs/DECISIONS/0033`. The owner's words of 2026-12-30 are in STATUS; the content rules are unchanged. New user-visible strings: none. No migration, permission or dependency. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.

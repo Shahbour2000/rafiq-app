@@ -1,6 +1,6 @@
 # 0022 - A text ships only with its English translation
 
-Status: **proposed**, 2026-12-27. Waiting for the owner. Applies to plan section 9, "Sourcing and verification workflow", step 7, and `tools/build_content.py`.
+Status: proposed 2026-12-27; **kept by the owner**, 2026-12-30 (0034). Applies to plan section 9, "Sourcing and verification workflow", step 7, and `tools/build_content.py`.
 
 The plan says the build tool checks that every shipped item has an English translation with its own source and a cleared licence. Decision 0014 says what is not reviewed yet is left out without failing the build. Read together:
 

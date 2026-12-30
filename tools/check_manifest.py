@@ -20,9 +20,10 @@ ALLOWED_PERMISSIONS = {
     "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
     # Draws the counter over other apps. The user grants it by hand in system settings.
     "android.permission.SYSTEM_ALERT_WINDOW",
+    # Reminders (docs/DECISIONS/0034, owner 2026-12-30): showing them, and arming them again after a restart.
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
 }
-# POST_NOTIFICATIONS is left out on purpose (owner, 2026-12-26): the service notification shows only where
-# Android shows it without that permission.
 
 # Exported services the system itself binds: only a holder of the named permission can reach them.
 SYSTEM_BOUND_SERVICES = {

@@ -67,7 +67,8 @@ fun planNotifications(
     val awake = due.mapNotNull { item ->
         when {
             quiet == null || item.at.atZone(zone).toLocalTime() !in quiet -> item
-            item.schedule.catchUpAfterQuiet -> item.copy(at = quiet.endsAfter(item.at, zone))
+            item.waitsForQuiet ->
+                item.copy(at = quiet.endsAfter(item.at, zone), heldForQuiet = item.movedByHand)
             else -> null.also { dropped += Dropped(item, DropReason.QUIET_HOURS) }
         }
     }

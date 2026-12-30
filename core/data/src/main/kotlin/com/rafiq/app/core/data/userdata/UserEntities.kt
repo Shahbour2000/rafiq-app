@@ -63,3 +63,29 @@ data class CompletionEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
 )
+
+@Entity(tableName = "schedule")
+data class ScheduleEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "collection_key") val collectionKey: String,
+    @ColumnInfo(name = "occasion_key") val occasionKey: String,
+    @ColumnInfo(name = "fixed_minute") val fixedMinute: Int?,
+    val prayer: String?,
+    @ColumnInfo(name = "offset_seconds") val offsetSeconds: Long?,
+    val priority: String,
+    val days: Int,
+    val enabled: Boolean,
+    @ColumnInfo(name = "catch_up") val catchUp: Boolean,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+@Entity(tableName = "schedule_override", indices = [Index(value = ["schedule_id", "date"], unique = true)])
+data class ScheduleOverrideEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "schedule_id") val scheduleId: String,
+    val date: String,
+    @ColumnInfo(name = "moved_to") val movedTo: String?,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)

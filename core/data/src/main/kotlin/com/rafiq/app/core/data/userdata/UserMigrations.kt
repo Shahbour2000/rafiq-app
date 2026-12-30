@@ -23,6 +23,28 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Version 3 adds the schedules and the changes to single days. Nothing older is touched. */
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `schedule` (`id` TEXT NOT NULL, `collection_key` TEXT NOT NULL, " +
+                "`occasion_key` TEXT NOT NULL, `fixed_minute` INTEGER, `prayer` TEXT, `offset_seconds` INTEGER, " +
+                "`priority` TEXT NOT NULL, `days` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, " +
+                "`catch_up` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, " +
+                "PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `schedule_override` (`id` TEXT NOT NULL, `schedule_id` TEXT NOT NULL, " +
+                "`date` TEXT NOT NULL, `moved_to` TEXT, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, " +
+                "PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_schedule_override_schedule_id_date` " +
+                "ON `schedule_override` (`schedule_id`, `date`)",
+        )
+    }
+}
+
 /**
  * The pre-migration copy of plan 22: before an older file is opened it is copied to "<name>.before-migration",
  * and the copy is deleted by the first launch that finds the migration done. Restoring from it is not automatic.

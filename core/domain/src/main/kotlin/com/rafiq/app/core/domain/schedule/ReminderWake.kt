@@ -52,7 +52,7 @@ fun wakeReminders(
     val (expired, live) = due.partition { deadline(it, window(it), quiet, zone) < now }
     val plan = planNotifications(live, limits, quiet, zone, shownBefore(logged, schedules))
 
-    // The plan moves a catch-up item to the end of quiet hours; its row keeps its own time.
+    // The plan moves a waiting item to the end of quiet hours; its row keeps its own time.
     val planned = live.associate { (it.schedule.id to it.date) to it.at }
     fun own(item: Occurrence) = planned.getValue(item.schedule.id to item.date)
 
@@ -73,7 +73,7 @@ fun wakeReminders(
             continue
         }
         // Delivered late, into quiet hours: nothing is shown now (plan 19).
-        val (held, dropped) = notification.items.partition { it.schedule.catchUpAfterQuiet }
+        val (held, dropped) = notification.items.partition { it.waitsForQuiet }
         if (held.isNotEmpty()) heldUntil = quiet!!.endsAfter(now, zone)
         record += dropped.map { suppressedRow(it, own(it), DropReason.QUIET_HOURS) }
     }
@@ -82,10 +82,10 @@ fun wakeReminders(
     return ReminderWake(show, record, next)
 }
 
-/** The last instant [item] may still be shown. A catch-up item's window starts over when quiet hours end. */
+/** The last instant [item] may still be shown. For one that waits for quiet hours, its window starts over. */
 private fun deadline(item: Occurrence, window: Duration, quiet: QuietHours?, zone: ZoneId): Instant {
     val end = item.at + window
-    if (quiet == null || !item.schedule.catchUpAfterQuiet) return end
+    if (quiet == null || !item.waitsForQuiet) return end
     fun isQuiet(instant: Instant) = instant.atZone(zone).toLocalTime() in quiet
     return when {
         isQuiet(item.at) -> quiet.endsAfter(item.at, zone) + window

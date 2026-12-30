@@ -136,6 +136,29 @@ class ReminderWakeTest {
     }
 
     @Test
+    fun aTimeMovedByHandIntoQuietHoursShowsWhenTheyEndAndSaysWhy() {
+        val phone = Phone(daily("evening", "17:00"))
+        val day = LocalDateTime.parse("2026-12-28T00:00").toLocalDate()
+        val moved = listOf(DayOverride("evening", day, LocalDateTime.parse("2026-12-28T23:00")))
+        val before = phone.wake(at("2026-12-28T23:00"), quiet = night, overrides = moved)
+        assertEquals(emptyList<List<String>>(), before.ids())
+        assertEquals(at("2026-12-29T06:00"), before.next)
+        val morning = phone.wake(at("2026-12-29T06:00"), quiet = night, overrides = moved)
+        assertEquals(listOf(listOf("evening")), morning.ids())
+        assertEquals(true, morning.show.single().items.single().heldForQuiet)
+        assertEquals(at("2026-12-28T23:00"), morning.record.single().plannedAt)
+    }
+
+    @Test
+    fun aTimeMovedByHandOutsideQuietHoursHasNoNote() {
+        val phone = Phone(daily("evening", "17:00"))
+        val day = LocalDateTime.parse("2026-12-28T00:00").toLocalDate()
+        val moved = listOf(DayOverride("evening", day, LocalDateTime.parse("2026-12-28T18:00")))
+        val wake = phone.wake(at("2026-12-28T18:00"), quiet = night, overrides = moved)
+        assertEquals(false, wake.show.single().items.single().heldForQuiet)
+    }
+
+    @Test
     fun theLimitsCountWhatTheLogSaysWasShown() {
         val phone = Phone(daily("morning", "07:00"), daily("evening", "17:00"))
         val one = roomy.copy(perDay = 1)

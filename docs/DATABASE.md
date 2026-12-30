@@ -4,7 +4,7 @@ Two databases (plan 8). `content.db` is the output of a build tool; the app does
 
 ## user.db
 
-Version 2, in `core/data` (`userdata/`). Tables and retention classes are declared in `UserSchema` (`core/domain`).
+Version 3, in `core/data` (`userdata/`). Tables and retention classes are declared in `UserSchema` (`core/domain`).
 
 | Table | Class (13.2) | Holds |
 | --- | --- | --- |
@@ -13,10 +13,12 @@ Version 2, in `core/data` (`userdata/`). Tables and retention classes are declar
 | `tasbeeh_session` | A1 | a run of taps |
 | `completion` | A1 | a target reached |
 | `notification_log` | A1 | one reminder: schedule, class, planned and shown time, outcome or why it was not shown, snoozes |
+| `schedule` | B | one schedule: collection and occasion keys, fixed minute or prayer and offset, class, days (bits, Monday lowest), on or off, catch up |
+| `schedule_override` | A1 | one day of a schedule skipped or moved by hand |
 
 - Ids are UUIDs; every table has `updated_at` and `deleted_at`.
 - The exported schema is written to `core/data/schemas/` by the build and must be committed: migration tests need it.
-- No destructive fallback. A version bump needs a tested migration. 1 to 2 adds `notification_log`; the older file is first copied to `user.db.before-migration` (0029).
+- No destructive fallback. A version bump needs a tested migration. 1 to 2 adds `notification_log`, 2 to 3 adds `schedule` and `schedule_override` (0034); the older file is first copied to `user.db.before-migration` (0029).
 - The retention job for A1 rows does not exist yet.
 
 ## content.db

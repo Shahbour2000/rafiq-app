@@ -73,27 +73,24 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 5. **Notification log** (plan 8, 19). Written: the `notification_log` table (`user.db` version 2), its migration with the pre-migration copy, `ReminderLog.kt` and `RoomReminderLog.kt`; `ReminderLogTest.kt` and `UserDatabaseMigrationInstrumentedTest.kt`. Proposed readings: `docs/DECISIONS/0029`. Nothing writes to it yet. Landed as `bfe4cd5`; CI green.
 6. **Prayer-time engine** (plan 18). `PrayerTimetable.kt` landed as `08af2c7`. Written: `AdhanPrayerCalculator.kt`, its tests against seven published timetables, and the Adhan 0.0.7 source vendored in `com/batoulapps/adhan2` (the published artifacts do not load on Java 17). Proposed: `docs/DECISIONS/0031`. Landed as `647375a`; CI green, as reported by the owner.
 7. **Manual changes** (plan 19, rule 4). Written: skip a day and move a day's time, in the schedule engine, and `OverrideTest.kt`. Nothing stores them yet. Proposed: `docs/DECISIONS/0032`. Landed as `5d8c7ba`; CI green, as reported by the owner.
-8. **Waking: alarm, restart, clock and time-zone change** (plan 19). Written: `ReminderWake.kt` and `ReminderWakeTest.kt`, pure Kotlin; nothing on Android calls it yet. Proposed: `docs/DECISIONS/0033`. Not run by CI yet.
-9. Still to do, each waiting on the owner: storing schedules and manual changes (a migration); the Android alarm and boot receivers (that storage, the permissions, the notification's wording). The cross-check with a second prayer-time implementation is dropped (owner, 2026-12-30: one comparison is enough).
+8. **Waking: alarm, restart, clock and time-zone change** (plan 19). Written: `ReminderWake.kt` and `ReminderWakeTest.kt`, pure Kotlin; nothing on Android calls it yet. Proposed: `docs/DECISIONS/0033`. Landed as `862baa1`.
+9. **Stored schedules and day changes** (plan 8, 19). Written: `user.db` version 3 (`schedule`, `schedule_override`), `ScheduleStore.kt`, `RoomScheduleStore.kt`, the two reminder permissions, and a time moved by hand into quiet hours waits for their end with a note. `docs/DECISIONS/0034`. `core/data` and the instrumented tests not compiled yet; not run by CI.
+10. Still to do: the Android alarm and restart receivers and the notification itself (its wording, B22's permission); asking for the notification permission (a screen, 0028). The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
-- Phase 1: the texts, translations, sources and classifications, and his review of each.
+- Phase 1: the texts, translations, sources and classifications, and his review of each. What needs him: `docs/reviews/PHASE1_TEXTS.md`.
 - The sunnah.com licence.
 - The Rowwad translation's licence: its page does not mention apps or offline copies (0023).
 - Which second source verses are compared with (0030; recommendation pending in 0023).
-- The `user.db` tables that store the schedules themselves (none exist).
-- The permissions reminders need: `RECEIVE_BOOT_COMPLETED` and `POST_NOTIFICATIONS`; `USE_EXACT_ALARM` is decided (0007) and not added yet.
-- Whether `tools/build_content.py` drops its licence and English-translation requirements, following the decisions below.
-- The `user.db` migration that stores manual changes to reminders, and whether quiet hours should drop a time the user moved by hand (0032).
 - Measured lateness (T13) and the 24-hour battery test: his phones.
 
 ## Stated by the owner on 2026-12-30
 
-- No licences for the religious content; Arabic first; the English translation of the Quran is postponed. Not applied yet: the build tool still requires both (0014, 0022), and the licence items under "Waiting on the owner" stay until he confirms.
+- No licences for the religious content; Arabic first; English is postponed. Later the same day: the build tool stays as it is, both requirements included (0034), and English content is a later item.
 - The second source for verses is not to be pursued further for now.
 - One comparison is enough for the prayer-time test: the Adhan tables stay as they are (0031).
-- No deploy and no migration.
+- No deploy and no migration run. The `user.db` migration of 0034 is approved as code.
 
 ## Waiting on the app's design (0028)
 

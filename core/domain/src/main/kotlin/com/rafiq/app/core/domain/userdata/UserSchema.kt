@@ -22,7 +22,7 @@ data class UserTable(val name: String, val retention: RetentionClass, val create
  * creates exactly these tables. A later retention job may act only on A1 and W entries.
  */
 object UserSchema {
-    const val VERSION = 2
+    const val VERSION = 3
 
     val counter = UserTable(
         "tasbeeh_counter",
@@ -106,5 +106,43 @@ object UserSchema {
         """.trimIndent(),
     )
 
-    val tables = listOf(counter, selection, session, completion, notificationLog)
+    val schedule = UserTable(
+        "schedule",
+        RetentionClass.B,
+        """
+        CREATE TABLE schedule (
+            id TEXT NOT NULL PRIMARY KEY,
+            collection_key TEXT NOT NULL,
+            occasion_key TEXT NOT NULL,
+            fixed_minute INTEGER,
+            prayer TEXT,
+            offset_seconds INTEGER,
+            priority TEXT NOT NULL,
+            days INTEGER NOT NULL,
+            enabled INTEGER NOT NULL,
+            catch_up INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+        """.trimIndent(),
+    )
+
+    /** One day's skip or move by hand: a temporary exception, so routine detail (plan 13.1). */
+    val scheduleOverride = UserTable(
+        "schedule_override",
+        RetentionClass.A1,
+        """
+        CREATE TABLE schedule_override (
+            id TEXT NOT NULL PRIMARY KEY,
+            schedule_id TEXT NOT NULL,
+            date TEXT NOT NULL,
+            moved_to TEXT,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER,
+            UNIQUE (schedule_id, date)
+        )
+        """.trimIndent(),
+    )
+
+    val tables = listOf(counter, selection, session, completion, notificationLog, schedule, scheduleOverride)
 }

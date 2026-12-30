@@ -26,6 +26,14 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-30: تخزين الجداول وأذونات التذكير (patch على `862baa1`)
+
+- **جديدة:** `ScheduleStore.kt` و`ScheduleDao.kt` و`RoomScheduleStore.kt` و`docs/DECISIONS/0034` و`docs/reviews/PHASE1_TEXTS.md`.
+- **معدّلة:** منطق الجدولة وساعات الهدوء، و`UserSchema.kt` وملفات Room، و`AndroidManifest.xml` و`check_manifest.py` واختباراتهما، وملفا `strings.xml`، والتوثيق. **محذوفة:** لا شيء.
+- **migration:** `user.db` من 2 إلى 3 (كود فقط). **أذونات:** `POST_NOTIFICATIONS` و`RECEIVE_BOOT_COMPLETED`.
+- **نص جديد:** `reminder_moved_for_quiet`: «نُقل هذا التذكير بسبب وقت الهدوء» / "Moved because of quiet hours".
+- **التحقق:** محليًا فقط. لم يُجرَّب بناء Gradle ولا lint ولا اختبارات الجهاز ولا CI.
+
 ### التسليم 2026-12-30: منطق صحيان التذكيرات (patch على `5d8c7ba`)
 
 - **جديدة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/schedule/ReminderWake.kt`، `core/domain/src/test/kotlin/com/rafiq/app/core/domain/schedule/ReminderWakeTest.kt`، `docs/DECISIONS/0033-reminder-wake.md`.

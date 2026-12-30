@@ -43,7 +43,18 @@ fun interface PrayerTimes {
     fun timeOf(date: LocalDate, prayer: Prayer): Instant?
 }
 
-data class Occurrence(val schedule: Schedule, val date: LocalDate, val at: Instant)
+data class Occurrence(
+    val schedule: Schedule,
+    val date: LocalDate,
+    val at: Instant,
+    /** The user chose this day's time himself (plan 19, rule 4). */
+    val movedByHand: Boolean = false,
+    /** A time he chose fell in quiet hours, so [at] is their end; the notification says so (0034). */
+    val heldForQuiet: Boolean = false,
+) {
+    /** Quiet hours delay it instead of dropping it. */
+    val waitsForQuiet: Boolean get() = movedByHand || schedule.catchUpAfterQuiet
+}
 
 /**
  * The user's own change to one day of a schedule (plan 19, rule 4). [date] is the day of the rule's own time.

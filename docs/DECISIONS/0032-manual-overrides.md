@@ -13,7 +13,7 @@ Status: proposed, 2026-12-29. Applies to plan section 19, rule 4; code in `core/
 
 Kept from section 19, and worth the owner's look:
 
-- **Quiet hours still apply to a moved time** ("during quiet hours nothing is shown"): moved into them, it is dropped unless the schedule catches up.
+- **Quiet hours and a moved time:** replaced by the owner's decision of 2026-12-30 (0034): it waits for their end and says why.
 - **Once per occasion per day still applies**: a reminder already shown and then moved later that day is not shown again.
 
-Not here: storing the changes (a new table in `user.db`, so a migration, which waits for the owner), and any screen (0028).
+Storing the changes: 0034. Not here: any screen (0028).

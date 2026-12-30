@@ -93,13 +93,14 @@ class Manifest(unittest.TestCase):
     def add_permission(self, name):
         self.edit("<application", f'<uses-permission android:name="{name}" />\n<application')
 
-    def test_the_three_allowed_permissions_are_the_ones_declared(self):
+    def test_the_five_allowed_permissions_are_the_ones_declared(self):
         declared = sorted(re.findall(r'<uses-permission android:name="android\.permission\.(\w+)"', self.manifest.read_text()))
-        self.assertEqual(declared, ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "SYSTEM_ALERT_WINDOW"])
+        self.assertEqual(declared, ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "POST_NOTIFICATIONS",
+                                    "RECEIVE_BOOT_COMPLETED", "SYSTEM_ALERT_WINDOW"])
 
-    def test_post_notifications_is_rejected(self):
-        self.add_permission("android.permission.POST_NOTIFICATIONS")
-        self.assertTrue(any("POST_NOTIFICATIONS" in p for p in cm.check(self.manifest)))
+    def test_a_permission_nobody_approved_is_rejected(self):
+        self.add_permission("android.permission.USE_EXACT_ALARM")
+        self.assertTrue(any("USE_EXACT_ALARM" in p for p in cm.check(self.manifest)))
 
     def test_sdk23_permission_form_is_rejected_even_for_an_allowed_name(self):
         self.edit("<application", '<uses-permission-sdk-23 android:name="android.permission.FOREGROUND_SERVICE" />\n<application')

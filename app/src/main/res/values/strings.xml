@@ -32,6 +32,7 @@
     <string name="specimen_digits_arabic">Shown when the app is Arabic</string>
     <string name="specimen_digits_english">Shown when the app is English</string>
     <string name="specimen_digits_current">Current app language</string>
+    <string name="reminder_moved_for_quiet">Moved because of quiet hours</string>
     <string name="library_title">Library</string>
     <string name="library_by_occasion">By occasion</string>
     <string name="library_by_context">By context</string>
