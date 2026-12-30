@@ -38,7 +38,7 @@ data class QuietHours(val start: LocalTime, val end: LocalTime) {
 /** One notification: the first item gives the title, the rest are listed inside. */
 data class Notification(val at: Instant, val items: List<Occurrence>)
 
-enum class DropReason { ALREADY_SHOWN, QUIET_HOURS, ALLOWANCE, DAY_LIMIT, HOUR_LIMIT, LATE }
+enum class DropReason { ALREADY_SHOWN, QUIET_HOURS, ALLOWANCE, DAY_LIMIT, HOUR_LIMIT, LATE, NOT_DELIVERED }
 
 data class Dropped(val occurrence: Occurrence, val reason: DropReason)
 

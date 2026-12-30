@@ -1,0 +1,70 @@
+package com.rafiq.app.core.domain.schedule
+
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+
+/** Puts a notification in front of the user; false when the system would not take it. */
+fun interface ReminderNotifier {
+    fun post(notification: Notification): Boolean
+}
+
+/**
+ * The life of a reminder over the stored schedules and the log: shown, then done, dismissed or ignored
+ * (plan 19, 19.2). Blocking calls; keep them off the main thread, one at a time.
+ */
+class ReminderRunner(
+
+    private val store: ScheduleStore,
+    private val log: ReminderLog,
+    private val prayers: PrayerTimes,
+    private val notifier: ReminderNotifier,
+    private val window: (Occurrence) -> Duration,
+) {
+    /** One wake, saved. Returns when to wake again. The arguments are those of [wakeReminders]. */
+    fun wake(now: Instant, notBefore: Instant, zone: ZoneId, limits: Limits, quiet: QuietHours?): Instant? {
+        val since = logNeededFrom(now, zone)
+        val schedules = store.schedules()
+        val logged = log.since(since)
+        ignoredBy(now, logged, schedules).forEach(log::save)
+
+        val wake = wakeReminders(now, notBefore, schedules, store.overridesSince(since), prayers, zone, limits,
+            quiet, logged, window)
+        // Posted before saved: stopped in between, a reminder comes twice rather than never.
+
+        val refused = wake.show.filterNot(notifier::post)
+            .flatMap { it.items }
+            .mapTo(mutableSetOf()) { it.schedule.id to it.date }
+        wake.record.forEach { row ->
+            val notDelivered = row.shownAt != null && (row.scheduleId to row.date) in refused
+            log.save(if (notDelivered) row.copy(shownAt = null, suppressed = DropReason.NOT_DELIVERED) else row)
+        }
+        return wake.next
+    }
+
+    fun done(scheduleId: String, plannedAt: Instant) = answer(scheduleId, plannedAt, ReminderOutcome.DONE)
+
+    fun dismissed(scheduleId: String, plannedAt: Instant) = answer(scheduleId, plannedAt, ReminderOutcome.DISMISSED)
+
+    /** Done stays done. A later tap on one counted as ignored replaces that. */
+    private fun answer(scheduleId: String, plannedAt: Instant, outcome: ReminderOutcome) {
+
+        val row = log.find(scheduleId, plannedAt) ?: return
+        if (row.shownAt == null || row.outcome == ReminderOutcome.DONE) return
+        log.save(row.copy(outcome = outcome))
+    }
+
+    /** The rows whose window has ended with no interaction at all; a snooze is one. */
+    private fun ignoredBy(now: Instant, logged: List<ReminderEntry>, schedules: List<Schedule>): List<ReminderEntry> {
+        val byId = schedules.associateBy { it.id }
+        return logged.mapNotNull { row ->
+            val shownAt = row.shownAt ?: return@mapNotNull null
+            if (row.outcome != null || row.snoozes > 0) return@mapNotNull null
+            // A schedule that is gone has no window to judge by.
+            val schedule = byId[row.scheduleId] ?: return@mapNotNull null
+            val ends = shownAt + window(Occurrence(schedule, row.date, shownAt))
+            row.takeIf { ends < now }?.copy(outcome = ReminderOutcome.IGNORED)
+        }
+
+    }
+}
