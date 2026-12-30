@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-30: أرقام التأخير من السجل (patch على `9c12334`)
+
+- **جديدة:** `DeliveryReport.kt` و`DeliveryReportTest.kt` و`docs/DECISIONS/0036`. **معدّلة:** `STATUS.md` و`CLAUDE_CHANGELOG.md` و`CHANGES.md`. **محذوفة:** لا شيء.
+- الطبقة: `domain`. لا migration ولا أذونات ولا نصوص.
+- **التحقق:** محليًا فقط. لم يُجرَّب بناء Gradle ولا CI.
+
 ### التسليم 2026-12-30: دورة حياة التذكير في السجل (`5d1169e`)
 
 - `ReminderRunner.kt` واختباراته و`DropReason.NOT_DELIVERED` و`docs/DECISIONS/0035`.
