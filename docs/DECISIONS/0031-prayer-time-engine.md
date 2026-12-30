@@ -47,8 +47,11 @@ Proposed departures from the plan:
 
 Muslim World League, Egyptian, Karachi and North America have no reference here, and Kuwait and Turkey only an app's and a newspaper's: the first four are only checked for giving five times in order.
 
+## One comparison is enough
+
+Decided by the owner, 2026-12-30: the reference tables above are the test, as they are. The second cross-check of plan 18 (a second implementation over 365 days) is not done.
+
 ## Left for later
 
-- The cross-check of plan 18 against a second, independent implementation over 365 days.
 - The 30-day cache in `user.db` (a new table and migration, not approved), the "custom" method, the default method by country and the travel question (it needs a distance the plan does not give).
 - Settings and display (0028).

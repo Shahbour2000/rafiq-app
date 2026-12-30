@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-30: what a wake does
+
+`ReminderWake.kt`: from the schedules and the log, what to show, what to record and when to wake next; the same call for an alarm, a restart or a time-zone change. `DropReason.LATE` added. Proposed: `docs/DECISIONS/0033`. The owner's words of 2026-12-30 are in STATUS; the content rules are unchanged. New user-visible strings: none. No migration, permission or dependency. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-29: manual changes to a day's reminder
 
 Plan 19, rule 4, in the schedule engine: `DayOverride` skips a day or moves its time, and a moved time is class P1. `nextOccurrence` now takes the earliest candidate rather than the first by date, since a moved time can fall after the next day's own. Nothing stores the changes yet (needs a `user.db` migration, not approved). Proposed: `docs/DECISIONS/0032`. New user-visible strings: none. Verified: core/domain tests with the Kotlin compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.

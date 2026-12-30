@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-30: منطق صحيان التذكيرات (patch على `5d8c7ba`)
+
+- **جديدة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/schedule/ReminderWake.kt`، `core/domain/src/test/kotlin/com/rafiq/app/core/domain/schedule/ReminderWakeTest.kt`، `docs/DECISIONS/0033-reminder-wake.md`.
+- **معدّلة:** `core/domain/src/main/kotlin/com/rafiq/app/core/domain/schedule/NotificationPlan.kt`، `docs/STATUS.md`، `docs/DECISIONS/0031-prayer-time-engine.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`.
+- **محذوفة:** لا شيء. **نصوص جديدة للمستخدم (عربي/إنجليزي):** لا شيء.
+- **التحقق:** اختبارات `core/domain` بمترجم Kotlin وحده، واختبارات Python، وسكربتات `tools/check_*.py`. لم يُجرَّب بناء Gradle ولا CI.
+
 ### التسليم 2026-12-29: تعديلات المستخدم على تذكيرات اليوم (patch على `647375a`)
 
 - **جديدة:** `OverrideTest.kt` و`docs/DECISIONS/0032`. **معدّلة:** `Schedule.kt` و`ScheduleEngine.kt` و`STATUS.md` و`CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
