@@ -1,6 +1,7 @@
 package com.rafiq.app
 
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -37,6 +38,19 @@ class RemindersScreenTest {
                 compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNode(row).performScrollTo().assertIsOff()
+        }
+
+        // Quiet hours raise no dialog. They are turned off again, so the next run starts the same.
+        val quiet = hasTestTag(REMINDER_SWITCH_TAG + REMINDER_QUIET_KEY)
+        val from = hasText("From: 23:00")
+        compose.onNode(quiet).performScrollTo().assertIsOff().performClick()
+
+        compose.waitUntil(LanguageTestSupport.TIMEOUT_MS) {
+            compose.onAllNodes(from).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(quiet).performScrollTo().assertIsOn().performClick()
+        compose.waitUntil(LanguageTestSupport.TIMEOUT_MS) {
+            compose.onAllNodes(from).fetchSemanticsNodes().isEmpty()
         }
     }
 }

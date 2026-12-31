@@ -14,6 +14,8 @@ import com.rafiq.app.core.domain.prayer.PrayerTimetable
 import com.rafiq.app.core.domain.schedule.EssentialReminders
 import com.rafiq.app.core.domain.schedule.Limits
 import com.rafiq.app.core.domain.schedule.PrayerTimes
+import com.rafiq.app.core.domain.schedule.QuietChoice
+import com.rafiq.app.core.domain.schedule.QuietHoursSetting
 import com.rafiq.app.core.domain.schedule.ReminderChoice
 import com.rafiq.app.core.domain.schedule.ReminderRunner
 import com.rafiq.app.core.domain.schedule.essentialOccasions
@@ -25,6 +27,9 @@ import java.util.concurrent.Executors
 
 /** How long after its time a fixed-time reminder may still be shown, until T13 gives a measured number (0039). */
 private val FIXED_TIME_WINDOW = Duration.ofHours(1)
+
+/** What the reminders screen shows. */
+internal data class ReminderView(val choices: List<ReminderChoice>, val quiet: QuietChoice)
 
 /**
  * Runs the domain's reminder rules on the phone and keeps one alarm armed for the next of them (plan 19).
@@ -41,18 +46,29 @@ internal class ReminderScheduler(private val context: Context) {
     fun refresh() = run(null) {}
 
     /** [onResult] is called on the main thread. */
-    fun choices(onResult: (List<ReminderChoice>) -> Unit) = run(null) { deliver(onResult) }
+    fun view(onResult: (ReminderView) -> Unit) = run(null) { deliver(onResult) }
 
     /** Saves the choice, arms for it, and returns all of them on the main thread. */
-    fun set(choice: ReminderChoice, onResult: (List<ReminderChoice>) -> Unit) = run(null) {
+    fun set(choice: ReminderChoice, onResult: (ReminderView) -> Unit) = run(null) {
         EssentialReminders(stores.schedules).set(choice)
         deliver(onResult)
     }
 
-    private fun deliver(onResult: (List<ReminderChoice>) -> Unit) {
-        val choices = EssentialReminders(stores.schedules).choices()
-        main.post { onResult(choices) }
+    fun setQuiet(choice: QuietChoice, onResult: (ReminderView) -> Unit) {
+        // A wake under the old hours first: what they silenced is logged, and does not show late when they go.
+        refresh()
+        run(null) {
+            QuietHoursSetting(stores.settings).set(choice)
+            deliver(onResult)
+        }
+    }
 
+    private fun deliver(onResult: (ReminderView) -> Unit) {
+        val view = ReminderView(
+            EssentialReminders(stores.schedules).choices(),
+            QuietHoursSetting(stores.settings).choice(),
+        )
+        main.post { onResult(view) }
     }
 
     fun handle(intent: Intent, onDone: () -> Unit) = run(onDone) { runner ->

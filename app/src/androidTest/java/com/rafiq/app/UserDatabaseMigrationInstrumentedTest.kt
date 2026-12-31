@@ -183,6 +183,7 @@ class UserDatabaseMigrationInstrumentedTest {
 
             assertNull(settings.prayerSettings())
             assertNull(settings.quietHours())
+            assertEquals(quiet, settings.lastQuietHours())
 
             val plain = place.copy(highLatitude = null, adjustments = emptyMap())
             settings.savePrayerSettings(plain)

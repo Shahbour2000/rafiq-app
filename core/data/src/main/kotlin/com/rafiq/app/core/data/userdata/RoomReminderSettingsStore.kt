@@ -54,9 +54,9 @@ class RoomReminderSettingsStore(database: UserDatabase, private val clock: () ->
         )
     }
 
-    override fun quietHours(): QuietHours? = dao.quietHours()?.let {
-        QuietHours(LocalTime.ofSecondOfDay(it.startMinute * 60L), LocalTime.ofSecondOfDay(it.endMinute * 60L))
-    }
+    override fun quietHours(): QuietHours? = dao.quietHours()?.toQuietHours()
+
+    override fun lastQuietHours(): QuietHours? = dao.lastQuietHours()?.toQuietHours()
 
     override fun saveQuietHours(quiet: QuietHours?) {
         if (quiet == null) return dao.clearQuietHours(clock())
@@ -73,4 +73,7 @@ class RoomReminderSettingsStore(database: UserDatabase, private val clock: () ->
         CadenceEntity(ROW, cadence.level, cadence.since.toString(), cadence.eased, clock(), null),
 
     )
+
+    private fun QuietHoursEntity.toQuietHours() =
+        QuietHours(LocalTime.ofSecondOfDay(startMinute * 60L), LocalTime.ofSecondOfDay(endMinute * 60L))
 }

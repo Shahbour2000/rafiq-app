@@ -17,6 +17,9 @@ interface ReminderSettingsStore {
 
     fun saveQuietHours(quiet: QuietHours?)
 
+    /** The hours last saved, also after they were cleared. */
+    fun lastQuietHours(): QuietHours?
+
     fun cadence(): Cadence?
 
     fun saveCadence(cadence: Cadence)

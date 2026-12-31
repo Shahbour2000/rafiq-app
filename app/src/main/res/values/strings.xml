@@ -42,6 +42,11 @@
     <string name="reminders_time">Time: %1$s</string>
     <string name="reminders_blocked">Notifications are off for Rafiq on this phone.</string>
     <string name="reminders_open_settings">Open settings</string>
+    <string name="reminders_quiet">Quiet hours</string>
+    <string name="reminders_quiet_explain">No reminders arrive during these hours.</string>
+    <string name="reminders_quiet_from">From: %1$s</string>
+    <string name="reminders_quiet_to">Until: %1$s</string>
+    <string name="reminders_in_quiet">This time is in quiet hours, so the reminder will not show.</string>
     <string name="reminder_moved_for_quiet">Moved because of quiet hours</string>
     <string name="library_title">Library</string>
     <string name="library_by_occasion">By occasion</string>

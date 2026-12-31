@@ -21,6 +21,9 @@ abstract class ReminderSettingsDao {
     @Query("SELECT * FROM quiet_hours WHERE deleted_at IS NULL LIMIT 1")
     abstract fun quietHours(): QuietHoursEntity?
 
+    @Query("SELECT * FROM quiet_hours LIMIT 1")
+    abstract fun lastQuietHours(): QuietHoursEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract fun putQuietHours(row: QuietHoursEntity)
 

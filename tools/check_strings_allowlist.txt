@@ -19,6 +19,7 @@ app/src/main/java/com/rafiq/app/SpecimenScreen.kt|en
 # The reminders screen's saved-state name and test tag.
 app/src/main/java/com/rafiq/app/MainActivity.kt|reminders
 app/src/main/java/com/rafiq/app/RemindersScreen.kt|reminder_switch_
+app/src/main/java/com/rafiq/app/RemindersScreen.kt|quiet
 # The Library's saved-state name and test tags.
 app/src/main/java/com/rafiq/app/MainActivity.kt|library
 app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_open

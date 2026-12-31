@@ -2,6 +2,7 @@ package com.rafiq.app
 
 import android.Manifest
 import android.app.TimePickerDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -41,26 +42,31 @@ import androidx.compose.ui.semantics.Role
 import com.rafiq.app.core.designsystem.RafiqTheme
 import com.rafiq.app.core.domain.localizeDigits
 import com.rafiq.app.core.domain.schedule.EssentialOccasion
+import com.rafiq.app.core.domain.schedule.QuietChoice
 import com.rafiq.app.core.domain.schedule.ReminderChoice
+import java.time.LocalTime
 
 const val REMINDER_SWITCH_TAG = "reminder_switch_"
+
+const val REMINDER_QUIET_KEY = "quiet"
 
 /** Loads and saves through the scheduler, and asks for the notification permission when a reminder is turned on. */
 @Composable
 internal fun RemindersRoute(scheduler: ReminderScheduler, notificationsAllowed: Boolean) {
-    var choices by remember { mutableStateOf<List<ReminderChoice>>(emptyList()) }
-    LaunchedEffect(scheduler) { scheduler.choices { choices = it } }
+    var view by remember { mutableStateOf<ReminderView?>(null) }
+    LaunchedEffect(scheduler) { scheduler.view { view = it } }
     val context = LocalContext.current
     // The reminder is already saved: whatever the answer, only arm again.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         scheduler.refresh()
     }
 
+    val shown = view ?: return
     RemindersScreen(
-        choices = choices,
-        blocked = !notificationsAllowed && choices.any { it.on },
+        view = shown,
+        blocked = !notificationsAllowed && shown.choices.any { it.on },
         onToggle = { choice, on ->
-            scheduler.set(choice.copy(on = on)) { choices = it }
+            scheduler.set(choice.copy(on = on)) { view = it }
             if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED
@@ -69,16 +75,10 @@ internal fun RemindersRoute(scheduler: ReminderScheduler, notificationsAllowed: 
             }
         },
         onChangeTime = { choice ->
-            TimePickerDialog(
-                context,
-                { _, hour, minute ->
-                    scheduler.set(choice.copy(time = choice.time.withHour(hour).withMinute(minute))) { choices = it }
-                },
-                choice.time.hour,
-                choice.time.minute,
-                DateFormat.is24HourFormat(context),
-            ).show()
+            pickTime(context, choice.time) { time -> scheduler.set(choice.copy(time = time)) { view = it } }
         },
+        onQuiet = { quiet -> scheduler.setQuiet(quiet) { view = it } },
+        onPickQuiet = { from, pick -> pickTime(context, from, pick) },
         onOpenSettings = {
             context.startActivity(
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -88,14 +88,25 @@ internal fun RemindersRoute(scheduler: ReminderScheduler, notificationsAllowed: 
     )
 }
 
+private fun pickTime(context: Context, from: LocalTime, onPick: (LocalTime) -> Unit) {
+    TimePickerDialog(
+        context,
+        { _, hour, minute -> onPick(LocalTime.of(hour, minute)) },
+        from.hour,
+        from.minute,
+        DateFormat.is24HourFormat(context),
+    ).show()
+}
 
-/** One switch and one time for each essential occasion. Back is the system gesture, as on the counter. */
+/** One switch and one time for each essential occasion, then the quiet hours. Back is the system gesture. */
 @Composable
 private fun RemindersScreen(
-    choices: List<ReminderChoice>,
+    view: ReminderView,
     blocked: Boolean,
     onToggle: (ReminderChoice, Boolean) -> Unit,
     onChangeTime: (ReminderChoice) -> Unit,
+    onQuiet: (QuietChoice) -> Unit,
+    onPickQuiet: (LocalTime, (LocalTime) -> Unit) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val locales = LocalConfiguration.current.locales
@@ -109,34 +120,37 @@ private fun RemindersScreen(
             verticalArrangement = Arrangement.spacedBy(RafiqTheme.spacing.medium),
         ) {
             Text(text = stringResource(R.string.reminder_channel), style = RafiqTheme.typography.titleLarge)
-            Text(
-                text = stringResource(R.string.reminders_explain),
-                style = RafiqTheme.typography.bodyMedium,
-                color = RafiqTheme.colors.onSurfaceVariant,
-            )
-            choices.forEach { choice ->
+            Note(stringResource(R.string.reminders_explain))
+            view.choices.forEach { choice ->
                 Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = RafiqTheme.spacing.minTouchTarget)
-                            .toggleable(value = choice.on, role = Role.Switch) { onToggle(choice, it) }
-
-                            .testTag(REMINDER_SWITCH_TAG + choice.occasion.key),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(text = stringResource(name(choice.occasion)), style = RafiqTheme.typography.titleMedium)
-                        Switch(checked = choice.on, onCheckedChange = null)
+                    SwitchRow(
+                        label = stringResource(name(choice.occasion)),
+                        key = choice.occasion.key,
+                        checked = choice.on,
+                        onToggle = { onToggle(choice, it) },
+                    )
+                    TimeButton(R.string.reminders_time, choice.time, language) { onChangeTime(choice) }
+                    if (choice.on && view.quiet.silences(choice.time)) {
+                        Note(stringResource(R.string.reminders_in_quiet))
                     }
-                    TextButton(onClick = { onChangeTime(choice) }) {
-                        Text(
-                            text = stringResource(
-                                R.string.reminders_time,
-                                localizeDigits(choice.time.toString(), language),
-                            ),
-                            style = RafiqTheme.typography.bodyLarge,
-                        )
+                }
+            }
+            Column {
+                val quiet = view.quiet
+                SwitchRow(
+                    label = stringResource(R.string.reminders_quiet),
+                    key = REMINDER_QUIET_KEY,
+                    checked = quiet.on,
+                    onToggle = { onQuiet(quiet.copy(on = it)) },
+                )
+                Note(stringResource(R.string.reminders_quiet_explain))
+
+                if (quiet.on) {
+                    TimeButton(R.string.reminders_quiet_from, quiet.start, language) {
+                        onPickQuiet(quiet.start) { onQuiet(quiet.copy(start = it)) }
+                    }
+                    TimeButton(R.string.reminders_quiet_to, quiet.end, language) {
+                        onPickQuiet(quiet.end) { onQuiet(quiet.copy(end = it)) }
                     }
                 }
             }
@@ -150,9 +164,40 @@ private fun RemindersScreen(
     }
 }
 
+@Composable
+private fun SwitchRow(label: String, key: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = RafiqTheme.spacing.minTouchTarget)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onToggle)
+            .testTag(REMINDER_SWITCH_TAG + key),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = label, style = RafiqTheme.typography.titleMedium)
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** [label] has one place for the time. */
+@Composable
+private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text(
+            text = stringResource(label, localizeDigits(time.toString(), language)),
+            style = RafiqTheme.typography.bodyLarge,
+        )
+    }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(text = text, style = RafiqTheme.typography.bodyMedium, color = RafiqTheme.colors.onSurfaceVariant)
+}
+
 private fun name(occasion: EssentialOccasion): Int = when (occasion) {
     EssentialOccasion.MORNING -> R.string.reminders_morning
     EssentialOccasion.EVENING -> R.string.reminders_evening
     EssentialOccasion.BEFORE_SLEEP -> R.string.reminders_sleep
-
 }

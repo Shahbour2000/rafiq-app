@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-31: quiet hours on the reminders screen
+
+- `QuietHoursSetting` in `core/domain`; `lastQuietHours` in the settings store; a switch and two times on the reminders screen.
+- No migration, no new permission.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Android code was not compiled.
+
 ## 2026-12-31: stored place, quiet hours and cadence level
 
 - `user.db` 3 to 4: `prayer_settings`, `quiet_hours`, `cadence`; `MIGRATION_3_4`; `ReminderSettingsStore` and its Room implementation; the scheduler reads them. Approved by the owner.
