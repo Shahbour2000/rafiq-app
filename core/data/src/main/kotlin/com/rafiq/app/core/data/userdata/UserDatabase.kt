@@ -44,3 +44,10 @@ abstract class UserDatabase : RoomDatabase() {
         }
     }
 }
+
+private var shared: UserDatabase? = null
+private val sharedLock = Any()
+
+/** The process's one instance, for the stores the app opens. Blocking on first use. */
+internal fun sharedUserDatabase(context: Context): UserDatabase =
+    synchronized(sharedLock) { shared ?: UserDatabase.open(context.applicationContext).also { shared = it } }

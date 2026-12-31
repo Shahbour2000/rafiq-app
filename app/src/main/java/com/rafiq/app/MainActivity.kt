@@ -32,6 +32,8 @@ class MainActivity : AppCompatActivity() {
         // behaviour on older versions and lets the screens pad for the system bars themselves.
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // A force stop clears alarms; opening the app arms them again.
+        (application as RafiqApplication).reminders.refresh()
         // The activity can be recreated while the user is in system settings.
         savedInstanceState?.getString(FLOATING_STEP)?.let { floatingStep = FloatingStep.valueOf(it) }
         setContent {

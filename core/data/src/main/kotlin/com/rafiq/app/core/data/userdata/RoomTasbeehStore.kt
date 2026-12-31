@@ -12,7 +12,7 @@ import java.util.UUID
 fun openTasbeehStore(context: Context): TasbeehStore {
     val appContext = context.applicationContext
     // Opened by the first load or save, which runs off the main thread.
-    return RoomTasbeehStore(lazy { UserDatabase.open(appContext) })
+    return RoomTasbeehStore(lazy { sharedUserDatabase(appContext) })
 }
 
 /** Blocking calls: Room refuses them on the main thread, so the caller runs them on its own. */

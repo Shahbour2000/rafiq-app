@@ -30,6 +30,9 @@
     <string name="specimen_digits_arabic">تظهر عندما يكون التطبيق بالعربية</string>
     <string name="specimen_digits_english">تظهر عندما يكون التطبيق بالإنجليزية</string>
     <string name="specimen_digits_current">لغة التطبيق الحالية</string>
+    <string name="reminder_channel">التذكيرات</string>
+    <string name="reminder_title">وقت الذكر</string>
+    <string name="reminder_done">تم</string>
     <string name="reminder_moved_for_quiet">نُقل هذا التذكير بسبب وقت الهدوء</string>
     <string name="library_title">المكتبة</string>
     <string name="library_by_occasion">حسب المناسبة</string>

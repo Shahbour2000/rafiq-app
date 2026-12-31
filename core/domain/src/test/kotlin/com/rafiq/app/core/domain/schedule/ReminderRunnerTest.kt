@@ -118,6 +118,22 @@ class ReminderRunnerTest {
 
 
     @Test
+    fun whatQuietHoursHeldIsAnsweredThroughTheTimeItWasPostedWith() {
+        val quiet = QuietHours(LocalTime.parse("06:00"), LocalTime.parse("08:00"))
+        val held = Schedule("held", "held", TimeRule.Fixed(LocalTime.parse("07:00")), PriorityClass.P3,
+            EVERY_DAY, true, "held", catchUpAfterQuiet = true)
+        val runner = ReminderRunner(Store(listOf(held)), log, { _, _ -> null }, { posted.add(it) }) {
+            Duration.ofHours(1)
+        }
+
+        runner.wake(at("2026-12-28T08:00"), at("2026-12-28T00:00"), cairo, roomy, quiet)
+        val item = posted.single().items.single()
+        runner.done(item.schedule.id, item.at)
+
+        assertEquals(ReminderOutcome.DONE, log.rows.getValue("held" to seven).outcome)
+    }
+
+    @Test
     fun whatWasNeverShownTakesNoAnswer() {
         accepts = false
         wake(seven)

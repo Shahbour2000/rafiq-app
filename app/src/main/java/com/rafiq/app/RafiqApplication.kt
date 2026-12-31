@@ -27,6 +27,8 @@ class RafiqApplication : Application() {
     /** Null when there is no content to show. Its calls block, so screens read it off the main thread. */
     val library: Library? get() = testLibrary ?: bundledLibrary
 
+    internal val reminders by lazy { ReminderScheduler(this) }
+
     /** Does nothing when the counter was never opened, so leaving the app never creates the database. */
     fun flushTasbeeh() {
         if (lazyTasbeeh.isInitialized()) tasbeeh.flush()

@@ -26,6 +26,14 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-31: المنبّه والمستقبِلات والتنبيه (patch على `327b3cf`)
+
+- **جديدة:** `ReminderScheduler.kt` و`ReminderReceiver.kt` و`ReminderNotifications.kt` و`ReminderStores.kt` و`ReminderNotificationTest.kt` و`docs/DECISIONS/0039`. **معدّلة:** `AndroidManifest.xml` و`MainActivity.kt` و`RafiqApplication.kt` و`UserDatabase.kt` و`RoomTasbeehStore.kt` و`ReminderWake.kt` و`ReminderRunnerTest.kt` وملفا `strings.xml` والتوثيق. **محذوفة:** لا شيء.
+
+- لا migration ولا أذونات ولا تبعيات.
+- **نصوص جديدة:** «التذكيرات» / "Reminders"، «وقت الذكر» / "Time for dhikr"، «تم» / "Done".
+- **التحقق:** محليًا فقط. كود أندرويد لم يُترجم بعد؛ لم يُجرَّب Gradle ولا CI.
+
 ### التسليم 2026-12-31: اختبارات تحرك التذكيرات المربوطة بالصلاة (patch على `67b0666`)
 
 - **جديدة:** `PrayerAnchoredReminderTest.kt`. **معدّلة:** `STATUS.md` و`CLAUDE_CHANGELOG.md` و`CHANGES.md`. **محذوفة:** لا شيء.

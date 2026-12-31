@@ -68,7 +68,8 @@ fun wakeReminders(
     var heldUntil: Instant? = null
     for (notification in ready) {
         if (!quietNow) {
-            show += Notification(now, notification.items)
+            // Each item with its own time, as its row has it, so an answer finds the row.
+            show += Notification(now, notification.items.map { it.copy(at = own(it)) })
             record += notification.items.map { shownRow(it, own(it), now) }
             continue
         }
