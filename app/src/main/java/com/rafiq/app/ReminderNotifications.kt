@@ -46,10 +46,16 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
         )
         if (manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
 
-        // What was shown together is answered together.
-        val ids = notification.items.map { it.schedule.id }.toTypedArray()
-        val times = notification.items.map { it.at.toEpochMilli() }.toLongArray()
-        val tag = "${ids.first()}@${times.first()}"
+        val (ids, times) = answered(notification)
+        manager.notify(tagOf(ids, times), 0, build(notification))
+        return true
+    }
+
+    /** What [post] hands to the system. */
+    internal fun build(notification: Reminder): Notification {
+        val text = ContextCompat.getContextForLanguage(context)
+        val (ids, times) = answered(notification)
+        val tag = tagOf(ids, times)
         val occasions = notification.occasions().toTypedArray()
         val moved = if (notification.items.any { it.heldForQuiet }) {
             text.getString(R.string.reminder_moved_for_quiet)
@@ -63,9 +69,15 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
             val later = answer(ReminderReceiver.LATER, tag, ids, times, occasions)
             builder.addAction(action(R.string.reminder_later, later))
         }
-        manager.notify(tag, 0, builder.build())
-        return true
+        return builder.build()
     }
+
+    // What was shown together is answered together.
+    private fun answered(notification: Reminder): Pair<Array<String>, LongArray> =
+        notification.items.map { it.schedule.id }.toTypedArray() to
+            notification.items.map { it.at.toEpochMilli() }.toLongArray()
+
+    private fun tagOf(ids: Array<String>, times: LongArray) = "${ids.first()}@${times.first()}"
 
     /** "Later" was tapped: the same notification, silently, with the times to choose from. */
     fun offerSnooze(tag: String, ids: Array<String>, times: LongArray, occasions: Array<String>) {
@@ -91,6 +103,9 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
             .setSmallIcon(R.drawable.ic_counter)
             .setContentTitle(title)
             .setCategory(Notification.CATEGORY_REMINDER)
+            // The time it was due, however late it arrives (plan 19.1).
+            .setWhen(times.first())
+            .setShowWhen(true)
             .setContentIntent(open(tag, ids, times))
             .setDeleteIntent(answer(ReminderReceiver.DISMISSED, tag, ids, times, occasions))
         // The big style shows every line when the notification is opened out.

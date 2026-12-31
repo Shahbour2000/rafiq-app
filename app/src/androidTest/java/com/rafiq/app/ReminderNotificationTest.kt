@@ -16,6 +16,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -36,6 +37,19 @@ class ReminderNotificationTest {
         assertEquals(context.getString(R.string.reminders_evening), title)
         assertEquals(context.getString(R.string.reminders_sleep), others)
         assertEquals(context.getString(R.string.reminder_title) to "", reminderText(context, listOf("own")))
+    }
+
+    @Test
+    fun aReminderShowsTheTimeItWasDueNotTheTimeItArrives() {
+        val due = Instant.ofEpochMilli(1_000_000)
+        val schedule = Schedule("test", "test", TimeRule.Fixed(LocalTime.NOON), PriorityClass.P3, EVERY_DAY,
+            true, "test")
+        val item = Occurrence(schedule, LocalDate.parse("2027-01-01"), due)
+
+        val built = ReminderNotifications(context).build(Notification(Instant.now(), listOf(item)))
+
+        assertEquals(due.toEpochMilli(), built.`when`)
+        assertTrue(built.extras.getBoolean(android.app.Notification.EXTRA_SHOW_WHEN))
     }
 
     /** Android 13 and later refuse until the permission is given, and the log must hear of it. */

@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-31: a reminder shows the time it was due
+
+- `setWhen` and `setShowWhen` on the notification (plan 19.1); `ReminderNotifications.build` split from `post` so a test can read the result without the permission.
+- No migration, no new string, no new permission.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Android code and the instrumented tests were not compiled or run.
+
 ## 2026-12-31: a tap on a reminder is recorded
 
 - `ReminderOutcome.OPENED` and `ReminderRunner.opened`; the notification's tap carries its ids and times to `MainActivity`.
