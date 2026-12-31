@@ -77,8 +77,9 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 9. **Stored schedules and day changes** (plan 8, 19). Written: `user.db` version 3 (`schedule`, `schedule_override`), `ScheduleStore.kt`, `RoomScheduleStore.kt`, the two reminder permissions, and a time moved by hand into quiet hours waits for their end with a note. `docs/DECISIONS/0034`. Landed as `0c5a159`; CI green on `ff96019` (the sources heading, 0020), as reported by the owner.
 10. **A reminder's life in the log** (plan 19, 19.2). Written: `ReminderRunner.kt` and `ReminderRunnerTest.kt`: one wake saved, then done, dismissed or ignored. Proposed: `docs/DECISIONS/0035`. Nothing on Android calls it yet. Landed as `5d1169e`.
 11. **Delivery figures for lateness** (plan 19.1, T13). Written: `DeliveryReport.kt` and `DeliveryReportTest.kt`: per priority class, shown, too late, not delivered, median and worst lateness. Proposed: `docs/DECISIONS/0036`. No screen (0028). Landed as `b22ed65`; CI green, as reported by the owner.
-12. **Occasion window of prayer-anchored reminders** (plan 19.1). Written: `OccasionWindow.kt` and `OccasionWindowTest.kt`: shown until the next prayer starts. Proposed: `docs/DECISIONS/0037`. Nothing on Android calls it yet. Not run by CI.
-13. Still to do: the Android alarm and restart receivers and the notification itself (its wording, B22's permission); asking for the notification permission (a screen, 0028). The second prayer-time cross-check is dropped (owner, 2026-12-30).
+12. **Occasion window of prayer-anchored reminders** (plan 19.1). Written: `OccasionWindow.kt` and `OccasionWindowTest.kt`: shown until the next prayer starts. Proposed: `docs/DECISIONS/0037`. Nothing on Android calls it yet. Landed as `34fa1b8`; CI green, as reported by the owner.
+13. **No adhan in the build** (plan 18, acceptance 5). Written: `tools/check_no_adhan.py`, its tests and a CI step. Proposed: `docs/DECISIONS/0038`. Not run by CI.
+14. Still to do: the Android alarm and restart receivers and the notification itself (its wording, B22's permission); asking for the notification permission (a screen, 0028). The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
@@ -144,5 +145,6 @@ python3 tools/check_workflows.py .
 python3 tools/check_contrast.py .
 python3 tools/check_design_tokens.py .
 python3 tools/check_contracts.py .
+python3 tools/check_no_adhan.py .
 python3 tools/build_content.py content/schema/fixtures/valid/minimal.json --check
 ```

@@ -48,6 +48,9 @@ jobs:
       - name: Design tokens (no literal colour, size or dp in screens)
         run: python3 tools/check_design_tokens.py .
 
+      - name: No adhan in the build (no audio, no prayer notification code)
+        run: python3 tools/check_no_adhan.py .
+
       - name: Contracts (schemas, fixtures, derived size limits)
         run: python3 tools/check_contracts.py .
 

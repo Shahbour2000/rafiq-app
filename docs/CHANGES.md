@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-31: فحص عدم وجود أذان في البناء (patch على `34fa1b8`)
+
+- **جديدة:** `tools/check_no_adhan.py` و`tools/tests/test_check_no_adhan.py` و`docs/DECISIONS/0038`. **معدّلة:** `.github/workflows/ci.yml` و`STATUS.md` و`CLAUDE_CHANGELOG.md` و`CHANGES.md`. **محذوفة:** لا شيء.
+- الطبقة: `infra`. لا كود تطبيق ولا migration ولا أذونات ولا نصوص.
+- **التحقق:** محليًا فقط. لم يُجرَّب CI.
+
 ### التسليم 2026-12-30: نافذة المناسبة للتذكير المربوط بصلاة (patch على `b22ed65`)
 
 - **جديدة:** `OccasionWindow.kt` و`OccasionWindowTest.kt` و`docs/DECISIONS/0037`. **معدّلة:** `STATUS.md` و`CLAUDE_CHANGELOG.md` و`CHANGES.md`. **محذوفة:** لا شيء.
