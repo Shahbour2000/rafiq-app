@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-31: tests that prayer-anchored reminders move correctly
+
+`PrayerAnchoredReminderTest.kt` (domain, tests only): plan 18's acceptance test 3 on the real calculator. No app code, decision, migration, permission, dependency or user-visible string. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-31: a check that there is no adhan in the build
 
 `tools/check_no_adhan.py` and its tests, run by CI: no audio file, nothing that plays sound, no notification code in a prayer package. `docs/DECISIONS/0038`. No app code, migration, permission, dependency or user-visible string. Verified: Python tests, `tools/check_*.py`. Not verified: CI.

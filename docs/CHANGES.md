@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-31: اختبارات تحرك التذكيرات المربوطة بالصلاة (patch على `67b0666`)
+
+- **جديدة:** `PrayerAnchoredReminderTest.kt`. **معدّلة:** `STATUS.md` و`CLAUDE_CHANGELOG.md` و`CHANGES.md`. **محذوفة:** لا شيء.
+- الطبقة: `domain` (اختبارات فقط). لا كود تطبيق ولا migration ولا أذونات ولا نصوص.
+- **التحقق:** محليًا فقط. لم يُجرَّب بناء Gradle ولا CI.
+
 ### التسليم 2026-12-31: فحص عدم وجود أذان في البناء (patch على `34fa1b8`)
 
 - **جديدة:** `tools/check_no_adhan.py` و`tools/tests/test_check_no_adhan.py` و`docs/DECISIONS/0038`. **معدّلة:** `.github/workflows/ci.yml` و`STATUS.md` و`CLAUDE_CHANGELOG.md` و`CHANGES.md`. **محذوفة:** لا شيء.
