@@ -36,6 +36,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // A force stop clears alarms; opening the app arms them again.
         (application as RafiqApplication).reminders.refresh()
+        // Opened by a tap on a reminder. A recreated activity carries the same intent, already recorded.
+        if (savedInstanceState == null && intent.action == ReminderReceiver.OPENED) {
+            (application as RafiqApplication).reminders.handle(intent) {}
+        }
         // The activity can be recreated while the user is in system settings.
         savedInstanceState?.getString(FLOATING_STEP)?.let { floatingStep = FloatingStep.valueOf(it) }
         setContent {

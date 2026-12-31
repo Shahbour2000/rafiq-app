@@ -287,4 +287,47 @@ class ReminderRunnerTest {
         val again = item.copy(date = day.minusDays(1))
         assertEquals(listOf("morning"), Notification(seven, listOf(item, again)).occasions())
     }
+
+    @Test
+    fun aTappedOneIsNeverCountedAsIgnored() {
+        wake(seven)
+        runner.opened("morning", seven)
+        wake(seven + Duration.ofHours(2))
+
+        assertEquals(ReminderOutcome.OPENED, row().outcome)
+        assertEquals(listOf(ReminderAction.SHOWN), reminderEvents(listOf(row())).map { it.action })
+    }
+
+    @Test
+    fun aTapAfterTheWindowReplacesIgnored() {
+        wake(seven)
+        wake(seven + Duration.ofHours(2))
+        runner.opened("morning", seven)
+        assertEquals(ReminderOutcome.OPENED, row().outcome)
+    }
+
+    @Test
+    fun aTapNeverReplacesAnAnswer() {
+        wake(seven)
+        runner.done("morning", seven)
+        runner.opened("morning", seven)
+        assertEquals(ReminderOutcome.DONE, row().outcome)
+    }
+
+    @Test
+    fun whatWasTappedCanStillBeAnswered() {
+        wake(seven)
+        runner.opened("morning", seven)
+        runner.dismissed("morning", seven)
+        assertEquals(ReminderOutcome.DISMISSED, row().outcome)
+    }
+
+    @Test
+    fun aTapLeavesAPendingSnooze() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        runner.opened("morning", seven)
+        assertNull(row().outcome)
+        assertEquals(seven + tenMinutes, row().snoozedUntil)
+    }
 }

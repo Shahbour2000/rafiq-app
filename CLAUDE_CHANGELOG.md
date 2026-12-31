@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2026-12-31: a tap on a reminder is recorded
+
+- `ReminderOutcome.OPENED` and `ReminderRunner.opened`; the notification's tap carries its ids and times to `MainActivity`.
+- Replaces the reading of 0039 that a tap records nothing, which left a tapped reminder counted as ignored (plan 19.2).
+- No migration (the outcome is stored by name), no new string, no new permission.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Android code was not compiled.
+
 ## 2026-12-31: occasion names on the reminder notification
 
 - `Notification.occasions` in `core/domain`; returns from a snooze are ordered by class; `reminderText` gives the title and the list.

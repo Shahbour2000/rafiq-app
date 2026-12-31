@@ -17,7 +17,7 @@ Chosen by Claude on the owner's instruction of 2026-12-31 to pick simple wording
 - **Inexact alarm** (`setAndAllowWhileIdle`), one for the next wake. No permission is added; `USE_EXACT_ALARM` (0007) still waits.
 - **Quiet by default.** The channel has low importance: no sound.
 - **Wakes** come from the alarm, a restart, a change of clock or time zone, an update, and opening the app.
-- **One notification, one answer.** "Done" and a swipe apply to every item in it. A tap opens the app and records nothing.
+- **One notification, one answer.** "Done" and a swipe apply to every item in it. A tap opens the app; it is recorded as opened (0045).
 - **Window of a fixed time:** one hour, until T13 gives a number.
 
 - **Since when schedules count:** the install. When schedules can be added, each needs its own start.

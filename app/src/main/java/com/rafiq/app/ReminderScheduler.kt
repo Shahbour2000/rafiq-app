@@ -87,12 +87,14 @@ internal class ReminderScheduler(private val context: Context) {
                     val plannedAt = Instant.ofEpochMilli(time)
                     when (intent.action) {
                         ReminderReceiver.DONE -> runner.done(id, plannedAt)
+                        ReminderReceiver.OPENED -> runner.opened(id, plannedAt)
                         ReminderReceiver.DISMISSED -> runner.dismissed(id, plannedAt)
                         ReminderReceiver.SNOOZE ->
                             runner.snooze(id, plannedAt, Duration.ofMinutes(minutes), Instant.now())
                     }
                 }
-                notifications.cancel(tag)
+                // A tap only opens the app; the notification stays to be answered.
+                if (intent.action != ReminderReceiver.OPENED) notifications.cancel(tag)
             }
         }
     }

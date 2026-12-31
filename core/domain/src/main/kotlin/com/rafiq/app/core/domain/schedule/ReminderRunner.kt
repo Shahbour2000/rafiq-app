@@ -47,6 +47,15 @@ class ReminderRunner(
 
     fun dismissed(scheduleId: String, plannedAt: Instant) = answer(scheduleId, plannedAt, ReminderOutcome.DISMISSED)
 
+    /** A tap on the notification. It answers nothing, so it never replaces an answer. */
+    fun opened(scheduleId: String, plannedAt: Instant) {
+        val row = log.find(scheduleId, plannedAt) ?: return
+        if (row.shownAt == null || row.snoozedUntil != null) return
+        if (row.outcome == null || row.outcome == ReminderOutcome.IGNORED) {
+            log.save(row.copy(outcome = ReminderOutcome.OPENED))
+        }
+    }
+
     /** Brings it back after [choice] (plan 19). The schedule itself never changes. */
     fun snooze(scheduleId: String, plannedAt: Instant, choice: Duration, now: Instant) {
         val row = log.find(scheduleId, plannedAt) ?: return

@@ -3,7 +3,8 @@ package com.rafiq.app.core.domain.schedule
 import java.time.Instant
 import java.time.LocalDate
 
-enum class ReminderOutcome { DONE, DISMISSED, IGNORED }
+/** OPENED is a tap on the notification: an interaction, so not ignored, and no answer either (plan 19.2). */
+enum class ReminderOutcome { DONE, DISMISSED, IGNORED, OPENED }
 
 /**
  * One row of the notification log (plan 8, 19): one reminder of one schedule. [date] and [plannedAt] are the
@@ -47,7 +48,7 @@ fun reminderEvents(entries: List<ReminderEntry>): List<ReminderEvent> = entries.
         ReminderOutcome.DONE -> ReminderAction.DONE
         ReminderOutcome.DISMISSED -> ReminderAction.DISMISSED
         ReminderOutcome.IGNORED -> ReminderAction.IGNORED
-        null -> null
+        ReminderOutcome.OPENED, null -> null
     }
     (listOf(ReminderAction.SHOWN) + List(entry.snoozes) { ReminderAction.SNOOZED } + listOfNotNull(outcome))
         .map { ReminderEvent(entry.date, it, entry.priority) }

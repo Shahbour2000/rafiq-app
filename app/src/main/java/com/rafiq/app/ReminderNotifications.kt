@@ -87,18 +87,28 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
     ): Notification.Builder {
         val (title, others) = reminderText(ContextCompat.getContextForLanguage(context), occasions.asList())
         val body = listOfNotNull(others.ifEmpty { null }, note).joinToString("\n")
-        val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
-        )
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_counter)
             .setContentTitle(title)
             .setCategory(Notification.CATEGORY_REMINDER)
-            .setContentIntent(open)
+            .setContentIntent(open(tag, ids, times))
             .setDeleteIntent(answer(ReminderReceiver.DISMISSED, tag, ids, times, occasions))
         // The big style shows every line when the notification is opened out.
         if (body.isNotEmpty()) builder.setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))
         return builder
+    }
+
+    /** The tap goes to the activity itself: a receiver may not start one from Android 12 on. */
+    private fun open(tag: String, ids: Array<String>, times: LongArray): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(ReminderReceiver.OPENED)
+            .setData(Uri.fromParts("reminder", tag, null))
+            .putExtra(ReminderReceiver.TAG, tag)
+            .putExtra(ReminderReceiver.IDS, ids)
+            .putExtra(ReminderReceiver.TIMES, times)
+        return PendingIntent.getActivity(
+            context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
     }
 
     private fun action(label: Int, intent: PendingIntent, number: Int = 0): Notification.Action {
