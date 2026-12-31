@@ -33,6 +33,10 @@
     <string name="reminder_channel">التذكيرات</string>
     <string name="reminder_title">وقت الذكر</string>
     <string name="reminder_done">تم</string>
+    <string name="reminder_later">لاحقًا</string>
+    <string name="reminder_snooze_ten">%1$d دقائق</string>
+    <string name="reminder_snooze_thirty">%1$d دقيقة</string>
+    <string name="reminder_snooze_hour">ساعة</string>
     <string name="reminders_explain">يذكّرك رفيق بتنبيه هادئ في الوقت الذي تختاره.</string>
     <string name="reminders_morning">أذكار الصباح</string>
     <string name="reminders_evening">أذكار المساء</string>

@@ -36,7 +36,8 @@ class ReminderRunner(
             .flatMap { it.items }
             .mapTo(mutableSetOf()) { it.schedule.id to it.date }
         wake.record.forEach { row ->
-            val notDelivered = row.shownAt != null && (row.scheduleId to row.date) in refused
+            // One back from a snooze was delivered once already.
+            val notDelivered = row.shownAt != null && row.snoozes == 0 && (row.scheduleId to row.date) in refused
             log.save(if (notDelivered) row.copy(shownAt = null, suppressed = DropReason.NOT_DELIVERED) else row)
         }
         return wake.next
@@ -46,12 +47,21 @@ class ReminderRunner(
 
     fun dismissed(scheduleId: String, plannedAt: Instant) = answer(scheduleId, plannedAt, ReminderOutcome.DISMISSED)
 
+    /** Brings it back after [choice] (plan 19). The schedule itself never changes. */
+    fun snooze(scheduleId: String, plannedAt: Instant, choice: Duration, now: Instant) {
+        val row = log.find(scheduleId, plannedAt) ?: return
+        // Already waiting: the same notification tapped twice.
+        if (row.shownAt == null || row.outcome == ReminderOutcome.DONE || row.snoozedUntil != null) return
+        val until = snoozedUntil(now, choice, row.snoozes) ?: return
+        log.save(row.copy(outcome = null, snoozes = row.snoozes + 1, snoozedUntil = until))
+    }
+
     /** Done stays done. A later tap on one counted as ignored replaces that. */
     private fun answer(scheduleId: String, plannedAt: Instant, outcome: ReminderOutcome) {
 
         val row = log.find(scheduleId, plannedAt) ?: return
         if (row.shownAt == null || row.outcome == ReminderOutcome.DONE) return
-        log.save(row.copy(outcome = outcome))
+        log.save(row.copy(outcome = outcome, snoozedUntil = null))
     }
 
     /** The rows whose window has ended with no interaction at all; a snooze is one. */

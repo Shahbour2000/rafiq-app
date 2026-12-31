@@ -2,6 +2,7 @@ package com.rafiq.app.core.domain.schedule
 
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 
 private const val MAX_SNOOZES = 2
 
@@ -13,5 +14,56 @@ val SNOOZE_CHOICES: List<Duration> = listOf(10L, 30L, 60L).map(Duration::ofMinut
  */
 fun snoozedUntil(now: Instant, choice: Duration, snoozesSoFar: Int): Instant? {
     require(choice in SNOOZE_CHOICES) { "not a snooze choice: $choice" }
-    return if (snoozesSoFar < MAX_SNOOZES) now.plus(choice) else null
+    return if (canSnooze(snoozesSoFar)) now.plus(choice) else null
+}
+
+private fun canSnooze(snoozesSoFar: Int) = snoozesSoFar < MAX_SNOOZES
+
+/** What one wake does with the snoozed reminders; [next] is when the soonest one still waiting is due. */
+internal data class Returns(val show: Notification?, val record: List<ReminderEntry>, val next: Instant?)
+
+/**
+ * The snoozed rows of [logged] at [now]. Those that are due come back as one notification; those that no longer
+ * should, because the reminder is off, their window has passed or quiet hours dropped them, are let go.
+ */
+internal fun snoozedReturns(
+    now: Instant,
+    logged: List<ReminderEntry>,
+    schedules: List<Schedule>,
+    zone: ZoneId,
+    quiet: QuietHours?,
+    window: (Occurrence) -> Duration,
+): Returns {
+    val byId = schedules.associateBy { it.id }
+    val back = mutableListOf<Occurrence>()
+    val record = mutableListOf<ReminderEntry>()
+    val waiting = mutableListOf<Instant>()
+    var offerAgain = true
+    for (row in logged) {
+        val until = row.snoozedUntil ?: continue
+        val cleared = row.copy(snoozedUntil = null)
+        val schedule = byId[row.scheduleId]
+        if (schedule == null || !schedule.enabled) {
+            record += cleared
+            continue
+        }
+        if (until > now) {
+            waiting += until
+            continue
+        }
+        val item = Occurrence(schedule.copy(priority = row.priority), row.date, until)
+        val quietNow = quiet != null && now.atZone(zone).toLocalTime() in quiet
+        when {
+            deadline(item, window(item), quiet, zone) < now -> record += cleared
+            quietNow && item.waitsForQuiet -> waiting += quiet!!.endsAfter(now, zone)
+            quietNow -> record += cleared
+            else -> {
+                back += item.copy(at = row.plannedAt)
+                record += cleared
+                offerAgain = offerAgain && canSnooze(row.snoozes)
+            }
+        }
+    }
+    val show = if (back.isEmpty()) null else Notification(now, back, offerAgain)
+    return Returns(show, record, waiting.minOrNull())
 }

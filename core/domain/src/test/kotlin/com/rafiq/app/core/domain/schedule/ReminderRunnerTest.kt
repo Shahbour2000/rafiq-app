@@ -142,4 +142,121 @@ class ReminderRunnerTest {
         assertNull(row().outcome)
         assertEquals(1, log.rows.size)
     }
+
+    private val tenMinutes = Duration.ofMinutes(10)
+
+    @Test
+    fun aSnoozedOneComesBackWhenAskedWithoutANewRow() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+
+        assertEquals(seven + tenMinutes, wake(seven + Duration.ofMinutes(1)))
+        assertEquals(1, posted.size)
+
+        assertEquals(at("2026-12-29T07:00"), wake(seven + tenMinutes))
+        assertEquals(2, posted.size)
+        assertEquals(seven, posted.last().items.single().at)
+        assertEquals(seven, row().shownAt)
+        assertNull(row().snoozedUntil)
+        assertEquals(1, log.rows.size)
+    }
+
+    @Test
+    fun theSecondReturnOffersNoThirdSnooze() {
+        wake(seven)
+        assertEquals(true, posted.last().canSnooze)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        wake(seven + tenMinutes)
+        assertEquals(true, posted.last().canSnooze)
+        runner.snooze("morning", seven, tenMinutes, seven + tenMinutes)
+        wake(seven + Duration.ofMinutes(20))
+        assertEquals(false, posted.last().canSnooze)
+        runner.snooze("morning", seven, tenMinutes, seven + Duration.ofMinutes(20))
+
+        assertEquals(2, row().snoozes)
+        assertNull(row().snoozedUntil)
+    }
+
+    @Test
+    fun aSecondTapOnTheSameNotificationCountsOnce() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        assertEquals(1, row().snoozes)
+    }
+
+    @Test
+    fun aSnoozeReplacesIgnored() {
+        wake(seven)
+        wake(seven + Duration.ofHours(2))
+        runner.snooze("morning", seven, tenMinutes, seven + Duration.ofHours(2))
+        assertNull(row().outcome)
+    }
+
+    @Test
+    fun doneEndsAPendingSnooze() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        runner.done("morning", seven)
+        wake(seven + tenMinutes)
+        assertNull(row().snoozedUntil)
+        assertEquals(1, posted.size)
+    }
+
+    @Test
+    fun aReturnMissedPastItsWindowIsLetGo() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        wake(seven + Duration.ofMinutes(71))
+        assertEquals(1, posted.size)
+        assertNull(row().snoozedUntil)
+    }
+
+    @Test
+    fun aReturnInsideQuietHoursIsNotShown() {
+        val quiet = QuietHours(LocalTime.parse("07:05"), LocalTime.parse("08:00"))
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        runner.wake(seven + tenMinutes, at("2026-12-28T00:00"), cairo, roomy, quiet)
+        assertEquals(1, posted.size)
+        assertNull(row().snoozedUntil)
+    }
+
+    @Test
+    fun whatWaitsForQuietHoursComesBackAtTheirEnd() {
+        val quiet = QuietHours(LocalTime.parse("07:05"), LocalTime.parse("10:00"))
+        val waiting = Schedule("morning", "morning", TimeRule.Fixed(LocalTime.parse("07:00")), PriorityClass.P3,
+            EVERY_DAY, true, "morning", catchUpAfterQuiet = true)
+        val runner = ReminderRunner(Store(listOf(waiting)), log, { _, _ -> null }, { posted.add(it) }) {
+            Duration.ofHours(1)
+        }
+        fun wake(now: Instant) = runner.wake(now, at("2026-12-28T00:00"), cairo, roomy, quiet)
+
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        assertEquals(at("2026-12-28T10:00"), wake(seven + tenMinutes))
+        wake(at("2026-12-28T10:00"))
+        assertEquals(2, posted.size)
+    }
+
+    @Test
+    fun aReminderTurnedOffDoesNotComeBack() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        val off = ReminderRunner(Store(emptyList()), log, { _, _ -> null }, { posted.add(it) }) {
+            Duration.ofHours(1)
+        }
+        off.wake(seven + tenMinutes, at("2026-12-28T00:00"), cairo, roomy, null)
+        assertEquals(1, posted.size)
+        assertNull(row().snoozedUntil)
+    }
+
+    @Test
+    fun aRefusedReturnKeepsThatItWasShown() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        accepts = false
+        wake(seven + tenMinutes)
+        assertEquals(seven, row().shownAt)
+    }
 }

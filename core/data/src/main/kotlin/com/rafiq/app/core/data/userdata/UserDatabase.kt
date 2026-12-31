@@ -44,7 +44,7 @@ abstract class UserDatabase : RoomDatabase() {
         fun open(context: Context, name: String = FILE_NAME): UserDatabase {
             keepCopyBeforeMigration(context, name)
             return Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
         }
     }

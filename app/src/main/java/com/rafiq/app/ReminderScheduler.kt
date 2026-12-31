@@ -74,13 +74,24 @@ internal class ReminderScheduler(private val context: Context) {
     fun handle(intent: Intent, onDone: () -> Unit) = run(onDone) { runner ->
         val ids = intent.getStringArrayExtra(ReminderReceiver.IDS)
         val times = intent.getLongArrayExtra(ReminderReceiver.TIMES)
-        if (ids != null && times != null) {
-            val done = intent.action == ReminderReceiver.DONE
-            ids.zip(times.toList()).forEach { (id, time) ->
-                val plannedAt = Instant.ofEpochMilli(time)
-                if (done) runner.done(id, plannedAt) else runner.dismissed(id, plannedAt)
+        val tag = intent.getStringExtra(ReminderReceiver.TAG)
+        if (ids != null && times != null && tag != null) {
+            if (intent.action == ReminderReceiver.LATER) {
+                // Nothing is answered yet.
+                notifications.offerSnooze(tag, ids, times)
+            } else {
+                val minutes = intent.getIntExtra(ReminderReceiver.MINUTES, 0).toLong()
+                ids.zip(times.toList()).forEach { (id, time) ->
+                    val plannedAt = Instant.ofEpochMilli(time)
+                    when (intent.action) {
+                        ReminderReceiver.DONE -> runner.done(id, plannedAt)
+                        ReminderReceiver.DISMISSED -> runner.dismissed(id, plannedAt)
+                        ReminderReceiver.SNOOZE ->
+                            runner.snooze(id, plannedAt, Duration.ofMinutes(minutes), Instant.now())
+                    }
+                }
+                notifications.cancel(tag)
             }
-            intent.getStringExtra(ReminderReceiver.TAG)?.let(notifications::cancel)
         }
     }
 

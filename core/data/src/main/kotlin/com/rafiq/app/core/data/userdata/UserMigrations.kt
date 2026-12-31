@@ -67,6 +67,13 @@ internal val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/** Version 5 adds when a snoozed reminder comes back. Nothing older is touched. */
+internal val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `notification_log` ADD COLUMN `snoozed_until` INTEGER")
+    }
+}
+
 /**
  * The pre-migration copy of plan 22: before an older file is opened it is copied to "<name>.before-migration",
  * and the copy is deleted by the first launch that finds the migration done. Restoring from it is not automatic.

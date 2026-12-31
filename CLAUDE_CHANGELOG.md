@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2026-12-31: snooze on the reminder notification
+
+- `ReminderRunner.snooze`, `snoozedReturns` (in `Snooze.kt`), `Notification.canSnooze`; "Later" and three times on the notification.
+- `user.db` 4 to 5: `notification_log.snoozed_until`; `MIGRATION_4_5` and its instrumented test.
+- No new permission, no new screen.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Room, Android code and the instrumented tests were not compiled or run.
+
 ## 2026-12-31: quiet hours on the reminders screen
 
 - `QuietHoursSetting` in `core/domain`; `lastQuietHours` in the settings store; a switch and two times on the reminders screen.

@@ -37,7 +37,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** user.db files of versions 1 to 3, as earlier builds created them, opened by the current one. */
+/** user.db files of versions 1 to 4, as earlier builds created them, opened by the current one. */
 @RunWith(AndroidJUnit4::class)
 class UserDatabaseMigrationInstrumentedTest {
 
@@ -81,6 +81,17 @@ class UserDatabaseMigrationInstrumentedTest {
         "CREATE UNIQUE INDEX `index_schedule_override_schedule_id_date` " +
             "ON `schedule_override` (`schedule_id`, `date`)",
         "INSERT INTO schedule VALUES ('a', 'morning', 'morning', 450, NULL, NULL, 'P1', 127, 1, 0, 1, NULL)",
+    )
+
+    private val version4 = listOf(
+        "CREATE TABLE `prayer_settings` (`id` TEXT NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, " +
+            "`method` TEXT NOT NULL, `asr` TEXT NOT NULL, `high_latitude` TEXT, `adjustments` TEXT NOT NULL, " +
+            "`updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        "CREATE TABLE `quiet_hours` (`id` TEXT NOT NULL, `start_minute` INTEGER NOT NULL, " +
+            "`end_minute` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        "CREATE TABLE `cadence` (`id` TEXT NOT NULL, `level` INTEGER NOT NULL, `since` TEXT NOT NULL, " +
+            "`eased` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        "INSERT INTO quiet_hours VALUES ('q', 1380, 360, 1, NULL)",
     )
 
     @Before
@@ -156,6 +167,32 @@ class UserDatabaseMigrationInstrumentedTest {
         }
         SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
             assertEquals(3, it.version)
+        }
+    }
+
+    @Test
+    fun aVersion4FileKeepsItsLogAndCanHoldASnooze() {
+        context.deleteDatabase(name)
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { database ->
+            (version1 + version2 + version3 + version4).forEach(database::execSQL)
+            database.version = 4
+        }
+
+        withDatabase { database ->
+            assertEquals(41L, count(database))
+            assertEquals(
+                QuietHours(LocalTime.parse("23:00"), LocalTime.parse("06:00")),
+                RoomReminderSettingsStore(database) { 1L }.quietHours(),
+            )
+            val log = RoomReminderLog(database) { 1L }
+            val row = log.since(LocalDate.parse("2026-12-27")).single()
+            assertNull(row.snoozedUntil)
+            val snoozed = row.copy(snoozes = 1, snoozedUntil = Instant.ofEpochMilli(600_000))
+            log.save(snoozed)
+            assertEquals(listOf(snoozed), log.since(LocalDate.parse("2026-12-27")))
+        }
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
+            assertEquals(4, it.version)
         }
     }
 

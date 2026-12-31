@@ -28,6 +28,7 @@ class RoomReminderLog(database: UserDatabase, private val clock: () -> Long) : R
             snoozes = entry.snoozes,
             updatedAt = clock(),
             deletedAt = null,
+            snoozedUntil = entry.snoozedUntil?.toEpochMilli(),
         ),
     )
 
@@ -43,5 +44,6 @@ class RoomReminderLog(database: UserDatabase, private val clock: () -> Long) : R
         outcome = outcome?.let(ReminderOutcome::valueOf),
         suppressed = suppressionReason?.let(DropReason::valueOf),
         snoozes = snoozes,
+        snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
     )
 }

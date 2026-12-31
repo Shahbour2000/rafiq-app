@@ -8,7 +8,8 @@ enum class ReminderOutcome { DONE, DISMISSED, IGNORED }
 /**
  * One row of the notification log (plan 8, 19): one reminder of one schedule. [date] and [plannedAt] are the
  * schedule's own day and time, also when the notification was moved or merged. [priority] is stored because the
- * schedule can change later. Shown or [suppressed], never both.
+ * schedule can change later. Shown or [suppressed], never both. [snoozedUntil] is set only while a snoozed one is
+ * still to come back.
  */
 data class ReminderEntry(
     val id: String,
@@ -20,10 +21,12 @@ data class ReminderEntry(
     val outcome: ReminderOutcome?,
     val suppressed: DropReason?,
     val snoozes: Int,
+    val snoozedUntil: Instant? = null,
 ) {
     init {
         require(shownAt == null || suppressed == null) { "shown and suppressed: $id" }
         require(shownAt != null || outcome == null) { "an outcome without being shown: $id" }
+        require(snoozedUntil == null || (shownAt != null && outcome == null)) { "snoozed, but not waiting: $id" }
     }
 }
 

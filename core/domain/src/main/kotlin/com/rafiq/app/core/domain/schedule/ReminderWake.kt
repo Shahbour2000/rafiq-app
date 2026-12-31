@@ -82,12 +82,16 @@ fun wakeReminders(
         record += dropped.map { suppressedRow(it, own(it), DropReason.QUIET_HOURS) }
     }
 
-    val next = listOfNotNull(coming.minOfOrNull { it.at }, heldUntil).minOrNull()
+    val snoozed = snoozedReturns(now, logged, schedules, zone, quiet, window)
+    snoozed.show?.let { show += it }
+    record += snoozed.record
+
+    val next = listOfNotNull(coming.minOfOrNull { it.at }, heldUntil, snoozed.next).minOrNull()
     return ReminderWake(show, record, next)
 }
 
 /** The last instant [item] may still be shown. For one that waits for quiet hours, its window starts over. */
-private fun deadline(item: Occurrence, window: Duration, quiet: QuietHours?, zone: ZoneId): Instant {
+internal fun deadline(item: Occurrence, window: Duration, quiet: QuietHours?, zone: ZoneId): Instant {
     val end = item.at + window
     if (quiet == null || !item.waitsForQuiet) return end
     fun isQuiet(instant: Instant) = instant.atZone(zone).toLocalTime() in quiet
