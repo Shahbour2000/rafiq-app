@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-30: occasion window of prayer-anchored reminders
+
+`OccasionWindow.kt` (domain): until the next prayer starts; a caller-given length for the rest. `docs/DECISIONS/0037`. No migration, permission, dependency or user-visible string. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
+
+---
+
 ## 2026-12-30: delivery figures from the log
 
 `DeliveryReport.kt` (domain): per priority class, what was shown, what never arrived and how late. `docs/DECISIONS/0036`. No migration, permission, dependency or user-visible string. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, Python tests, `tools/check_*.py`. Not verified: the Gradle build, CI.
