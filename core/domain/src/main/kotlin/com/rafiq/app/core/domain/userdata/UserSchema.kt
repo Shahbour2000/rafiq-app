@@ -22,7 +22,7 @@ data class UserTable(val name: String, val retention: RetentionClass, val create
  * creates exactly these tables. A later retention job may act only on A1 and W entries.
  */
 object UserSchema {
-    const val VERSION = 3
+    const val VERSION = 4
 
     val counter = UserTable(
         "tasbeeh_counter",
@@ -144,5 +144,59 @@ object UserSchema {
         """.trimIndent(),
     )
 
-    val tables = listOf(counter, selection, session, completion, notificationLog, schedule, scheduleOverride)
+    /** One row. The place and how its prayer times are computed; it never leaves the phone. */
+    val prayerSettings = UserTable(
+        "prayer_settings",
+        RetentionClass.B,
+        """
+        CREATE TABLE prayer_settings (
+            id TEXT NOT NULL PRIMARY KEY,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            method TEXT NOT NULL,
+            asr TEXT NOT NULL,
+            high_latitude TEXT,
+            adjustments TEXT NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+        """.trimIndent(),
+    )
+
+    /** One row. */
+    val quietHours = UserTable(
+        "quiet_hours",
+        RetentionClass.B,
+        """
+        CREATE TABLE quiet_hours (
+            id TEXT NOT NULL PRIMARY KEY,
+            start_minute INTEGER NOT NULL,
+            end_minute INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+
+        """.trimIndent(),
+    )
+
+    /** One row: the level of the cadence rule (0013), never shown to the user. */
+    val cadence = UserTable(
+        "cadence",
+        RetentionClass.B,
+        """
+        CREATE TABLE cadence (
+            id TEXT NOT NULL PRIMARY KEY,
+            level INTEGER NOT NULL,
+            since TEXT NOT NULL,
+            eased INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+        """.trimIndent(),
+    )
+
+    val tables = listOf(
+        counter, selection, session, completion, notificationLog, schedule, scheduleOverride,
+        prayerSettings, quietHours, cadence,
+    )
 }

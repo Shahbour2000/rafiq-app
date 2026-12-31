@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-31: stored place, quiet hours and cadence level
+
+- `user.db` 3 to 4: `prayer_settings`, `quiet_hours`, `cadence`; `MIGRATION_3_4`; `ReminderSettingsStore` and its Room implementation; the scheduler reads them. Approved by the owner.
+- No screen, no new string, no new permission.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Room, Android code and the instrumented tests were not compiled.
+
 ## 2026-12-31: reminders screen and the notification permission
 
 - Added `RemindersScreen.kt`, a Shell button and a destination; `EssentialReminders` in `core/domain`; `ScheduleStore.changedAt` so a schedule owes nothing from before it was last saved.

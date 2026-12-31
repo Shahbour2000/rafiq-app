@@ -89,3 +89,36 @@ data class ScheduleOverrideEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
 )
+
+@Entity(tableName = "prayer_settings")
+data class PrayerSettingsEntity(
+    @PrimaryKey val id: String,
+
+    val latitude: Double,
+    val longitude: Double,
+    val method: String,
+    val asr: String,
+    @ColumnInfo(name = "high_latitude") val highLatitude: String?,
+    val adjustments: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+@Entity(tableName = "quiet_hours")
+data class QuietHoursEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "start_minute") val startMinute: Int,
+    @ColumnInfo(name = "end_minute") val endMinute: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+@Entity(tableName = "cadence")
+data class CadenceEntity(
+    @PrimaryKey val id: String,
+    val level: Int,
+    val since: String,
+    val eased: Boolean,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)

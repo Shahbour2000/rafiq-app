@@ -4,13 +4,20 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rafiq.app.core.data.userdata.RoomReminderLog
+import com.rafiq.app.core.data.userdata.RoomReminderSettingsStore
 import com.rafiq.app.core.data.userdata.RoomScheduleStore
 import com.rafiq.app.core.data.userdata.RoomTasbeehStore
 import com.rafiq.app.core.data.userdata.UserDatabase
+import com.rafiq.app.core.domain.prayer.AsrConvention
+import com.rafiq.app.core.domain.prayer.CalculationMethod
+import com.rafiq.app.core.domain.prayer.HighLatitudeRule
+import com.rafiq.app.core.domain.prayer.PrayerSettings
+import com.rafiq.app.core.domain.schedule.Cadence
 import com.rafiq.app.core.domain.schedule.DayOverride
 import com.rafiq.app.core.domain.schedule.EVERY_DAY
 import com.rafiq.app.core.domain.schedule.Prayer
 import com.rafiq.app.core.domain.schedule.PriorityClass
+import com.rafiq.app.core.domain.schedule.QuietHours
 import com.rafiq.app.core.domain.schedule.ReminderEntry
 import com.rafiq.app.core.domain.schedule.ReminderOutcome
 import com.rafiq.app.core.domain.schedule.Schedule
@@ -25,11 +32,12 @@ import java.time.LocalTime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** user.db files of versions 1 and 2, as earlier builds created them, opened by the current one. */
+/** user.db files of versions 1 to 3, as earlier builds created them, opened by the current one. */
 @RunWith(AndroidJUnit4::class)
 class UserDatabaseMigrationInstrumentedTest {
 
@@ -60,6 +68,19 @@ class UserDatabaseMigrationInstrumentedTest {
         "CREATE UNIQUE INDEX `index_notification_log_schedule_id_planned_at` " +
             "ON `notification_log` (`schedule_id`, `planned_at`)",
         "INSERT INTO notification_log VALUES ('r', 's', 'P3', '2026-12-27', 1, 1, NULL, NULL, 0, 1, NULL)",
+    )
+
+    private val version3 = listOf(
+        "CREATE TABLE `schedule` (`id` TEXT NOT NULL, `collection_key` TEXT NOT NULL, " +
+            "`occasion_key` TEXT NOT NULL, `fixed_minute` INTEGER, `prayer` TEXT, `offset_seconds` INTEGER, " +
+            "`priority` TEXT NOT NULL, `days` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, " +
+            "`catch_up` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        "CREATE TABLE `schedule_override` (`id` TEXT NOT NULL, `schedule_id` TEXT NOT NULL, " +
+            "`date` TEXT NOT NULL, `moved_to` TEXT, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, " +
+            "PRIMARY KEY(`id`))",
+        "CREATE UNIQUE INDEX `index_schedule_override_schedule_id_date` " +
+            "ON `schedule_override` (`schedule_id`, `date`)",
+        "INSERT INTO schedule VALUES ('a', 'morning', 'morning', 450, NULL, NULL, 'P1', 127, 1, 0, 1, NULL)",
     )
 
     @Before
@@ -113,6 +134,59 @@ class UserDatabaseMigrationInstrumentedTest {
             val log = RoomReminderLog(database) { 1L }
             assertEquals(1, log.since(LocalDate.parse("2026-12-27")).size)
             assertEquals(emptyList<Schedule>(), RoomScheduleStore(database) { 1L }.schedules())
+        }
+    }
+
+    @Test
+    fun aVersion3FileKeepsItsDataAndGainsTheSettingsTables() {
+        context.deleteDatabase(name)
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { database ->
+            (version1 + version2 + version3).forEach(database::execSQL)
+            database.version = 3
+        }
+
+        withDatabase { database ->
+            assertEquals(41L, count(database))
+            assertEquals(1, RoomReminderLog(database) { 1L }.since(LocalDate.parse("2026-12-27")).size)
+            assertEquals(listOf("a"), RoomScheduleStore(database) { 1L }.schedules().map { it.id })
+            val settings = RoomReminderSettingsStore(database) { 1L }
+            assertNull(settings.prayerSettings())
+            assertNull(settings.quietHours())
+            assertNull(settings.cadence())
+        }
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
+            assertEquals(3, it.version)
+        }
+    }
+
+    @Test
+    fun theSettingsReadBackAndCanBeCleared() {
+        val place = PrayerSettings(
+            30.0444, 31.2357, CalculationMethod.EGYPTIAN, AsrConvention.STANDARD, HighLatitudeRule.TWILIGHT_ANGLE,
+            mapOf(Prayer.FAJR to Duration.ofMinutes(2), Prayer.ISHA to Duration.ofMinutes(-1)),
+        )
+        val quiet = QuietHours(LocalTime.parse("23:00"), LocalTime.parse("06:30"))
+        val cadence = Cadence(1, LocalDate.parse("2026-12-31"), eased = true)
+        withDatabase { database ->
+            val settings = RoomReminderSettingsStore(database) { 1L }
+
+            settings.savePrayerSettings(place)
+            settings.saveQuietHours(quiet)
+            settings.saveCadence(cadence)
+
+            assertEquals(place, settings.prayerSettings())
+            assertEquals(quiet, settings.quietHours())
+            assertEquals(cadence, settings.cadence())
+
+            settings.savePrayerSettings(null)
+            settings.saveQuietHours(null)
+
+            assertNull(settings.prayerSettings())
+            assertNull(settings.quietHours())
+
+            val plain = place.copy(highLatitude = null, adjustments = emptyMap())
+            settings.savePrayerSettings(plain)
+            assertEquals(plain, settings.prayerSettings())
         }
     }
 

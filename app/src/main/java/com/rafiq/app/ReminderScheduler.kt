@@ -9,6 +9,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.rafiq.app.core.data.userdata.openReminderStores
+import com.rafiq.app.core.domain.prayer.AdhanPrayerCalculator
+import com.rafiq.app.core.domain.prayer.PrayerTimetable
 import com.rafiq.app.core.domain.schedule.EssentialReminders
 import com.rafiq.app.core.domain.schedule.Limits
 import com.rafiq.app.core.domain.schedule.PrayerTimes
@@ -34,8 +36,7 @@ internal class ReminderScheduler(private val context: Context) {
     private val stores by lazy { openReminderStores(context) }
     private val main = Handler(Looper.getMainLooper())
 
-    // No place is stored yet (it needs a screen), so reminders anchored to a prayer have no time.
-    private val prayers = PrayerTimes { _, _ -> null }
+    private val calculator = AdhanPrayerCalculator()
 
     fun refresh() = run(null) {}
 
@@ -70,15 +71,21 @@ internal class ReminderScheduler(private val context: Context) {
     private fun run(onDone: (() -> Unit)?, first: (ReminderRunner) -> Unit) {
         io.execute {
             try {
+                val zone = ZoneId.systemDefault()
+                // Without a stored place, reminders anchored to a prayer have no time.
+                val prayers = stores.settings.prayerSettings()
+                    ?.let { PrayerTimetable(it, zone, calculator) }
+                    ?: PrayerTimes { _, _ -> null }
                 val runner = ReminderRunner(
                     stores.schedules, stores.log, prayers, notifications,
                     occasionWindow(prayers, FIXED_TIME_WINDOW),
                 )
                 first(runner)
-                // Quiet hours and the cadence level are not stored yet: none, and the first level.
+                // The stored level only; the cadence rule that moves it is not run yet (0041).
                 val next = runner.wake(
-                    Instant.now(), installedAt(), ZoneId.systemDefault(),
-                    Limits.defaults(essentialOccasions(0)), null,
+                    Instant.now(), installedAt(), zone,
+                    Limits.defaults(essentialOccasions(stores.settings.cadence()?.level ?: 0)),
+                    stores.settings.quietHours(),
                 )
                 arm(next)
             } catch (e: RuntimeException) {

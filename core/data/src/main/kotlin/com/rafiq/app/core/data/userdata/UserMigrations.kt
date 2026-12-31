@@ -45,6 +45,28 @@ internal val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** Version 4 adds the place, the quiet hours and the cadence level. Nothing older is touched. */
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `prayer_settings` (`id` TEXT NOT NULL, `latitude` REAL NOT NULL, " +
+                "`longitude` REAL NOT NULL, `method` TEXT NOT NULL, `asr` TEXT NOT NULL, `high_latitude` TEXT, " +
+                "`adjustments` TEXT NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, " +
+                "PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `quiet_hours` (`id` TEXT NOT NULL, `start_minute` INTEGER NOT NULL, " +
+                "`end_minute` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, " +
+                "PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `cadence` (`id` TEXT NOT NULL, `level` INTEGER NOT NULL, " +
+                "`since` TEXT NOT NULL, `eased` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "`deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
 /**
  * The pre-migration copy of plan 22: before an older file is opened it is copied to "<name>.before-migration",
  * and the copy is deleted by the first launch that finds the migration done. Restoring from it is not automatic.

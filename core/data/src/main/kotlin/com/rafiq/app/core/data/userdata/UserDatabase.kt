@@ -19,6 +19,9 @@ import com.rafiq.app.core.domain.userdata.UserSchema
         ReminderLogEntity::class,
         ScheduleEntity::class,
         ScheduleOverrideEntity::class,
+        PrayerSettingsEntity::class,
+        QuietHoursEntity::class,
+        CadenceEntity::class,
     ],
     version = UserSchema.VERSION,
 )
@@ -28,6 +31,8 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun reminderLogDao(): ReminderLogDao
 
     abstract fun scheduleDao(): ScheduleDao
+
+    abstract fun reminderSettingsDao(): ReminderSettingsDao
 
     companion object {
         const val FILE_NAME = "user.db"
@@ -39,7 +44,7 @@ abstract class UserDatabase : RoomDatabase() {
         fun open(context: Context, name: String = FILE_NAME): UserDatabase {
             keepCopyBeforeMigration(context, name)
             return Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
         }
     }
