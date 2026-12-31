@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-31: daylight-saving days
+
+- `LocalDateTime.instantIn`: a skipped time is the first minute after the gap (plan 19), replacing the reading of 0025.
+- Fix: `QuietHours.endsAfter` could return a past instant in a repeated hour.
+- `core/domain` only. Run here: its tests, the tool tests and the repository checks.
+
 ## 2026-12-31: a reminder shows the time it was due
 
 - `setWhen` and `setShowWhen` on the notification (plan 19.1); `ReminderNotifications.build` split from `post` so a test can read the result without the permission.

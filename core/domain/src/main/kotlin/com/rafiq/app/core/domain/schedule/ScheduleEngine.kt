@@ -2,15 +2,14 @@ package com.rafiq.app.core.domain.schedule
 
 import java.time.Instant
 import java.time.ZoneId
-import java.time.ZonedDateTime
 
 /** Yesterday, for an offset that passes midnight, then a full week ahead. */
 private val SEARCH_DAYS = -1L..8L
 
 /**
- * The first time [schedule] is due strictly after [after], or null if it never is. A fixed time the clock skips
- * moves forward by the gap; one the clock repeats is due at the first of the two only. [overrides] are applied
- * on top of the rule, whoever wrote it; the last one for a day stands.
+ * The first time [schedule] is due strictly after [after], or null if it never is. A fixed or moved time the clock
+ * skips is due at the first minute after the gap; one the clock repeats is due at the first of the two only.
+ * [overrides] are applied on top of the rule, whoever wrote it; the last one for a day stands.
  */
 fun nextOccurrence(
     schedule: Schedule,
@@ -30,10 +29,10 @@ fun nextOccurrence(
         .mapNotNull { date ->
             val change = changed[date]
             if (change != null) {
-                change.movedTo?.let { Occurrence(own, date, it.atZone(zone).toInstant(), movedByHand = true) }
+                change.movedTo?.let { Occurrence(own, date, it.instantIn(zone), movedByHand = true) }
             } else {
                 val at = when (val rule = schedule.rule) {
-                    is TimeRule.Fixed -> ZonedDateTime.of(date, rule.time, zone).toInstant()
+                    is TimeRule.Fixed -> date.atTime(rule.time).instantIn(zone)
                     is TimeRule.AtPrayer -> prayers.timeOf(date, rule.prayer)?.plus(rule.offset)
                 }
                 at?.let { Occurrence(schedule, date, it) }

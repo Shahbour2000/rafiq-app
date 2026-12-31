@@ -85,9 +85,34 @@ class ScheduleEngineTest {
         assertThrows(IllegalArgumentException::class.java) { TimeRule.AtPrayer(Prayer.ASR, Duration.ofHours(-24)) }
     }
 
+    // In New York 02:00 to 03:00 does not exist on 2027-03-14, and 01:00 to 02:00 comes twice on 2027-11-07.
     @Test
-    fun aTimeTheClockSkipsMovesForwardByTheGap() {
-        assertEquals(at("2027-03-14T03:30", newYork), next(fixed("02:30"), "2027-03-14T00:00", zone = newYork))
+    fun aTimeTheClockSkipsMovesToTheFirstMinuteAfter() {
+        assertEquals(at("2027-03-14T03:00", newYork), next(fixed("02:30"), "2027-03-14T00:00", zone = newYork))
+        assertEquals(at("2027-03-15T02:30", newYork), next(fixed("02:30"), "2027-03-14T03:00", zone = newYork))
+    }
+
+    @Test
+    fun soDoesATimeMovedByHand() {
+        val moved = DayOverride("s", LocalDate.parse("2027-03-14"), LocalDateTime.parse("2027-03-14T02:30"))
+        val due = nextOccurrence(fixed("07:00"), at("2027-03-14T00:00", newYork), newYork, noPrayers, listOf(moved))
+        assertEquals(at("2027-03-14T03:00", newYork), due?.at)
+    }
+
+    @Test
+    fun soDoesTheEndOfQuietHours() {
+        val quiet = QuietHours(LocalTime.parse("23:00"), LocalTime.parse("02:30"))
+        assertEquals(at("2027-03-14T03:00", newYork), quiet.endsAfter(at("2027-03-14T01:00", newYork), newYork))
+    }
+
+    @Test
+    fun quietHoursNeverEndBeforeTheInstantAsked() {
+        val quiet = QuietHours(LocalTime.parse("23:00"), LocalTime.parse("01:30"))
+        // 01:10 the first time, then 01:10 again an hour later.
+        val first = java.time.Instant.parse("2027-11-07T05:10:00Z")
+        val second = java.time.Instant.parse("2027-11-07T06:10:00Z")
+        assertEquals(java.time.Instant.parse("2027-11-07T05:30:00Z"), quiet.endsAfter(first, newYork))
+        assertEquals(java.time.Instant.parse("2027-11-07T06:30:00Z"), quiet.endsAfter(second, newYork))
     }
 
     @Test

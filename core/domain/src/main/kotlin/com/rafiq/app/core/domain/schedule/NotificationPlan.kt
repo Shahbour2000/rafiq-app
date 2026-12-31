@@ -31,7 +31,11 @@ data class QuietHours(val start: LocalTime, val end: LocalTime) {
     fun endsAfter(instant: Instant, zone: ZoneId): Instant {
         val local = instant.atZone(zone)
         val date = if (local.toLocalTime() < end) local.toLocalDate() else local.toLocalDate().plusDays(1)
-        return ZonedDateTime.of(date, end, zone).toInstant()
+        val at = date.atTime(end)
+        val first = at.instantIn(zone)
+        if (first > instant) return first
+        // [instant] is in the second run of a repeated hour: the end that comes again is the one ahead.
+        return ZonedDateTime.of(at, zone).withLaterOffsetAtOverlap().toInstant()
     }
 }
 

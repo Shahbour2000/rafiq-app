@@ -12,7 +12,7 @@ His rule for any other item that stops on him: skip it, build the next one, and 
 
 ## Readings of section 19 in `core/domain/.../schedule`
 
-- A fixed time the clock skips (daylight saving) is due that much later; one the clock repeats is due once, the first time.
+- A fixed time the clock skips (daylight saving) is due at the first minute after the gap (changed to plan 19, 0047); one the clock repeats is due once, the first time.
 - A prayer-anchored schedule's repeat days are the prayer's days, even when the offset passes midnight.
 - An offset is less than a day either way.
 - A date with no known prayer time (no location yet) has no occurrence. Nothing is said about it.
