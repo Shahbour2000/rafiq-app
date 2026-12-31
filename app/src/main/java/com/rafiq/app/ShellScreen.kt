@@ -36,6 +36,7 @@ fun ShellScreen(
     onOpenSpecimen: () -> Unit,
     onOpenTasbeeh: () -> Unit,
     onStartFloatingCounter: () -> Unit,
+    onOpenReminders: () -> Unit,
     onOpenLibrary: (() -> Unit)?,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = RafiqTheme.colors.background) {
@@ -110,6 +111,16 @@ fun ShellScreen(
                     .heightIn(min = RafiqTheme.spacing.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.floating_counter))
+            }
+
+            Button(
+                onClick = onOpenReminders,
+                shape = RafiqTheme.shapes.interactive,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = RafiqTheme.spacing.minTouchTarget),
+            ) {
+                Text(text = stringResource(R.string.reminder_channel))
             }
 
             Button(

@@ -39,6 +39,7 @@ fun wakeReminders(
     limits: Limits,
     quiet: QuietHours?,
     logged: List<ReminderEntry>,
+    changedAt: Map<String, Instant> = emptyMap(),
     window: (Occurrence) -> Duration,
 ): ReminderWake {
     val decided = logged.mapTo(mutableSetOf()) { it.scheduleId to it.plannedAt }
@@ -47,6 +48,8 @@ fun wakeReminders(
     val due = occurrencesBetween(schedules, maxOf(notBefore, now - LOOK_BACK), now + LOOK_AHEAD, zone, prayers,
         overrides)
         .filter { (it.schedule.id to it.at) !in decided && (it.schedule.id to it.date) !in shownDays }
+        // A schedule turned on or edited today does not owe what was due before that.
+        .filter { item -> changedAt[item.schedule.id].let { it == null || item.at >= it } }
 
     // Too late ones leave before the plan, so they take no place under a limit.
     val (expired, live) = due.partition { deadline(it, window(it), quiet, zone) < now }

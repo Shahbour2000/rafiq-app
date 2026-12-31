@@ -35,6 +35,13 @@
     <string name="reminder_channel">Reminders</string>
     <string name="reminder_title">Time for dhikr</string>
     <string name="reminder_done">Done</string>
+    <string name="reminders_explain">Rafiq reminds you with a quiet notification at the time you choose.</string>
+    <string name="reminders_morning">Morning adhkar</string>
+    <string name="reminders_evening">Evening adhkar</string>
+    <string name="reminders_sleep">Before sleep</string>
+    <string name="reminders_time">Time: %1$s</string>
+    <string name="reminders_blocked">Notifications are off for Rafiq on this phone.</string>
+    <string name="reminders_open_settings">Open settings</string>
     <string name="reminder_moved_for_quiet">Moved because of quiet hours</string>
     <string name="library_title">Library</string>
     <string name="library_by_occasion">By occasion</string>

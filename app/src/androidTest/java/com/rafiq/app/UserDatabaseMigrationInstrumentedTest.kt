@@ -137,6 +137,7 @@ class UserDatabaseMigrationInstrumentedTest {
             store.save(skipped)
 
             assertEquals(listOf(fixed, anchored), store.schedules())
+            assertEquals(mapOf("a" to Instant.ofEpochMilli(1), "b" to Instant.ofEpochMilli(1)), store.changedAt())
             assertEquals(listOf(moved, skipped), store.overridesSince(day))
 
             store.removeOverride("b", day)

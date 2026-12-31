@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2026-12-31: reminders screen and the notification permission
+
+- Added `RemindersScreen.kt`, a Shell button and a destination; `EssentialReminders` in `core/domain`; `ScheduleStore.changedAt` so a schedule owes nothing from before it was last saved.
+- `POST_NOTIFICATIONS` is asked for when a reminder is turned on. No new permission in the manifest, no migration.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Android code was not compiled.
+
 ## 2026-12-31: alarm, receivers and notification
 
 `ReminderScheduler`, `ReminderReceiver`, `ReminderNotifications` (app), `openReminderStores` and one shared `UserDatabase` instance (data). A wake now posts each item with its own planned time (domain), so an answer to one held by quiet hours finds its row. `docs/DECISIONS/0039`. No migration, permission or dependency. New user-visible strings: `reminder_channel`, `reminder_title`, `reminder_done`. Verified: core/domain tests with the Kotlin 2.0.21 compiler alone, the three app files type-checked against stubs of the Android APIs, Python tests, `tools/check_*.py`. Not verified: the Gradle build, lint, the instrumented tests, CI.

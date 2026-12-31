@@ -29,7 +29,7 @@ class ReminderRunner(
         ignoredBy(now, logged, schedules).forEach(log::save)
 
         val wake = wakeReminders(now, notBefore, schedules, store.overridesSince(since), prayers, zone, limits,
-            quiet, logged, window)
+            quiet, logged, store.changedAt(), window)
         // Posted before saved: stopped in between, a reminder comes twice rather than never.
 
         val refused = wake.show.filterNot(notifier::post)

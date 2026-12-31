@@ -1,5 +1,6 @@
 package com.rafiq.app
 
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -26,6 +27,7 @@ import com.rafiq.app.core.domain.floating.FloatingTransition
 /** AppCompatActivity is required for the runtime language switch on Android 8 to 12 (0005 R11). */
 class MainActivity : AppCompatActivity() {
     private var floatingStep by mutableStateOf(FloatingStep.IDLE)
+    private var notificationsAllowed by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15 (API 35) draws every app edge to edge whether or not it asks. Calling this keeps the same
@@ -38,7 +40,10 @@ class MainActivity : AppCompatActivity() {
         savedInstanceState?.getString(FLOATING_STEP)?.let { floatingStep = FloatingStep.valueOf(it) }
         setContent {
             RafiqTheme {
-                Root(onStartFloatingCounter = { apply(FloatingCounterFlow.request(overlayGranted())) })
+                Root(
+                    notificationsAllowed = notificationsAllowed,
+                    onStartFloatingCounter = { apply(FloatingCounterFlow.request(overlayGranted())) },
+                )
                 if (floatingStep == FloatingStep.EXPLAINING) {
                     FloatingExplanation(
                         onAccept = { apply(FloatingCounterFlow.accept(floatingStep)) },
@@ -51,6 +56,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Read again on every return: the user may have changed it in the system settings or in its dialog.
+        notificationsAllowed = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         apply(FloatingCounterFlow.resume(floatingStep, overlayGranted()))
     }
 
@@ -96,6 +103,7 @@ private sealed interface Destination {
     data object Specimen : Destination
     data object Tasbeeh : Destination
     data object Library : Destination
+    data object Reminders : Destination
 }
 
 /** Survives activity recreation, which the language switch causes on every supported version. */
@@ -106,6 +114,7 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
             Destination.Specimen -> "specimen"
             Destination.Tasbeeh -> "tasbeeh"
             Destination.Library -> "library"
+            Destination.Reminders -> "reminders"
         }
     },
     restore = { name ->
@@ -113,13 +122,14 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
             "specimen" -> Destination.Specimen
             "tasbeeh" -> Destination.Tasbeeh
             "library" -> Destination.Library
+            "reminders" -> Destination.Reminders
             else -> Destination.Shell
         }
     },
 )
 
 @Composable
-private fun Root(onStartFloatingCounter: () -> Unit) {
+private fun Root(notificationsAllowed: Boolean, onStartFloatingCounter: () -> Unit) {
     var destination by rememberSaveable(stateSaver = DestinationSaver) {
         mutableStateOf<Destination>(Destination.Shell)
     }
@@ -133,6 +143,7 @@ private fun Root(onStartFloatingCounter: () -> Unit) {
             onOpenSpecimen = { destination = Destination.Specimen },
             onOpenTasbeeh = { destination = Destination.Tasbeeh },
             onStartFloatingCounter = onStartFloatingCounter,
+            onOpenReminders = { destination = Destination.Reminders },
             onOpenLibrary = library?.let { { destination = Destination.Library } },
         )
 
@@ -145,6 +156,12 @@ private fun Root(onStartFloatingCounter: () -> Unit) {
         Destination.Tasbeeh -> {
             BackHandler { destination = Destination.Shell }
             TasbeehScreen((LocalContext.current.applicationContext as RafiqApplication).tasbeeh)
+        }
+
+        Destination.Reminders -> {
+            BackHandler { destination = Destination.Shell }
+            val app = LocalContext.current.applicationContext as RafiqApplication
+            RemindersRoute(app.reminders, notificationsAllowed)
         }
 
         // As on the counter, the system back gesture is the way out. The screen handles back inside itself.

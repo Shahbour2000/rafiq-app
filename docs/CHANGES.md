@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2026-12-31: شاشة التذكيرات وإذن التنبيه (patch على `f411dde`)
+
+- شاشة «التذكيرات»: أذكار الصباح والمساء والنوم، لكلٍّ تشغيل ووقت يختاره المستخدم. الثلاثة متوقفة في البداية.
+- إذن التنبيه (Android 13+) يُطلب عند تشغيل تذكير فقط. إن كانت التنبيهات متوقفة يظهر سطر واحد وزر الإعدادات.
+- التذكير الذي شُغّل أو عُدّل اليوم لا يستدعي ما فات قبل ذلك (من عمود `updated_at` الموجود؛ لا migration).
+- كود Android لم يُبنَ هنا. النصوص الجديدة في `docs/DECISIONS/0040`.
+
 ### التسليم 2026-12-31: المنبّه والمستقبِلات والتنبيه (patch على `327b3cf`)
 
 - **جديدة:** `ReminderScheduler.kt` و`ReminderReceiver.kt` و`ReminderNotifications.kt` و`ReminderStores.kt` و`ReminderNotificationTest.kt` و`docs/DECISIONS/0039`. **معدّلة:** `AndroidManifest.xml` و`MainActivity.kt` و`RafiqApplication.kt` و`UserDatabase.kt` و`RoomTasbeehStore.kt` و`ReminderWake.kt` و`ReminderRunnerTest.kt` وملفا `strings.xml` والتوثيق. **محذوفة:** لا شيء.

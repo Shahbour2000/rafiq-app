@@ -76,7 +76,7 @@ class PrayerAnchoredReminderTest {
         val due = next(start("2027-01-15"))
         fun wake(now: Instant, zone: ZoneId, logged: List<ReminderEntry>) =
             wakeReminders(now, start("2027-01-15"), listOf(schedule), emptyList(), times(zone), zone,
-                Limits(20, 20, 20, 20), null, logged, occasionWindow(times(zone), Duration.ofHours(1)))
+                Limits(20, 20, 20, 20), null, logged, window = occasionWindow(times(zone), Duration.ofHours(1)))
 
         val first = wake(due, cairo, emptyList())
         assertEquals(1, first.show.size)

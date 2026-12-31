@@ -80,8 +80,9 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 12. **Occasion window of prayer-anchored reminders** (plan 19.1). Written: `OccasionWindow.kt` and `OccasionWindowTest.kt`: shown until the next prayer starts. Proposed: `docs/DECISIONS/0037`. Nothing on Android calls it yet. Landed as `34fa1b8`; CI green, as reported by the owner.
 13. **No adhan in the build** (plan 18, acceptance 5). Written: `tools/check_no_adhan.py`, its tests and a CI step. Proposed: `docs/DECISIONS/0038`. Landed as `67b0666`; CI green, as reported by the owner.
 14. **Prayer-anchored reminders move correctly** (plan 18, acceptance 3). Written: `PrayerAnchoredReminderTest.kt`, on the real calculator: another day, daylight saving, a new time zone, a new place. Tests only. Landed as `327b3cf`; CI green, as reported by the owner.
-15. **Alarm, receivers and notification** (plan 19, 19.1). Written: `ReminderScheduler.kt`, `ReminderReceiver.kt`, `ReminderNotifications.kt`, `ReminderStores.kt`, `ReminderNotificationTest.kt`. Nothing creates a schedule yet, so nothing is shown. Proposed: `docs/DECISIONS/0039`. The Android code is not compiled yet; not run by CI.
-16. Still to do: asking for the notification permission and every reminder screen (0028); storing the place, quiet hours and cadence level (needs a migration); exact alarms (B22, 0007); snooze. The second prayer-time cross-check is dropped (owner, 2026-12-30).
+15. **Alarm, receivers and notification** (plan 19, 19.1). Written: `ReminderScheduler.kt`, `ReminderReceiver.kt`, `ReminderNotifications.kt`, `ReminderStores.kt`, `ReminderNotificationTest.kt`. Proposed: `docs/DECISIONS/0039`. Landed as `f411dde`; CI built the Android code, as reported by the owner.
+16. **Reminders screen and the notification permission** (plan 19, 19.1). Written: `RemindersScreen.kt` (morning, evening, before sleep: on or off, and a time), `EssentialReminders.kt`, `ScheduleStore.changedAt` from the existing `updated_at` column (no migration), `EssentialRemindersTest.kt`, `RemindersScreenTest.kt`. All three start off. Proposed: `docs/DECISIONS/0040`. The Android code is not compiled yet; not run by CI.
+17. Still to do: the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); storing the place, quiet hours and cadence level (needs a migration); exact alarms (B22, 0007); snooze. The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
@@ -102,7 +103,7 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 
 - Prayer-time settings and display (plan 18).
 - The About screen with the attribution (0023) and the open-source notices (0031).
-- Every screen of the reminders: settings, the "not delivered" list, the reliability guide and the owner diagnostics (plan 19.1).
+- The other screens of the reminders: the rest of the settings, the "not delivered" list, the reliability guide and the owner diagnostics (plan 19.1).
 
 ## Owner's items of 2026-12-25, in order
 

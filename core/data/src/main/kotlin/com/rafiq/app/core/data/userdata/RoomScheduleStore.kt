@@ -8,6 +8,7 @@ import com.rafiq.app.core.domain.schedule.ScheduleStore
 import com.rafiq.app.core.domain.schedule.TimeRule
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -20,6 +21,9 @@ class RoomScheduleStore(database: UserDatabase, private val clock: () -> Long) :
     private val dao = database.scheduleDao()
 
     override fun schedules(): List<Schedule> = dao.schedules().map { it.toSchedule() }
+
+    override fun changedAt(): Map<String, Instant> =
+        dao.schedules().associate { it.id to Instant.ofEpochMilli(it.updatedAt) }
 
     override fun save(schedule: Schedule) {
         val fixed = schedule.rule as? TimeRule.Fixed

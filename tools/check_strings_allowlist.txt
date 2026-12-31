@@ -16,6 +16,9 @@ app/src/main/java/com/rafiq/app/TasbeehScreen.kt|tasbeeh_button
 # Language tags passed to localizeDigits by the specimen.
 app/src/main/java/com/rafiq/app/SpecimenScreen.kt|ar
 app/src/main/java/com/rafiq/app/SpecimenScreen.kt|en
+# The reminders screen's saved-state name and test tag.
+app/src/main/java/com/rafiq/app/MainActivity.kt|reminders
+app/src/main/java/com/rafiq/app/RemindersScreen.kt|reminder_switch_
 # The Library's saved-state name and test tags.
 app/src/main/java/com/rafiq/app/MainActivity.kt|library
 app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_open

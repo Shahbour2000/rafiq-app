@@ -5,10 +5,14 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.rafiq.app.core.data.userdata.openReminderStores
+import com.rafiq.app.core.domain.schedule.EssentialReminders
 import com.rafiq.app.core.domain.schedule.Limits
 import com.rafiq.app.core.domain.schedule.PrayerTimes
+import com.rafiq.app.core.domain.schedule.ReminderChoice
 import com.rafiq.app.core.domain.schedule.ReminderRunner
 import com.rafiq.app.core.domain.schedule.essentialOccasions
 import com.rafiq.app.core.domain.schedule.occasionWindow
@@ -28,12 +32,27 @@ internal class ReminderScheduler(private val context: Context) {
     private val io = Executors.newSingleThreadExecutor()
     private val notifications = ReminderNotifications(context)
     private val stores by lazy { openReminderStores(context) }
+    private val main = Handler(Looper.getMainLooper())
 
     // No place is stored yet (it needs a screen), so reminders anchored to a prayer have no time.
     private val prayers = PrayerTimes { _, _ -> null }
 
     fun refresh() = run(null) {}
 
+    /** [onResult] is called on the main thread. */
+    fun choices(onResult: (List<ReminderChoice>) -> Unit) = run(null) { deliver(onResult) }
+
+    /** Saves the choice, arms for it, and returns all of them on the main thread. */
+    fun set(choice: ReminderChoice, onResult: (List<ReminderChoice>) -> Unit) = run(null) {
+        EssentialReminders(stores.schedules).set(choice)
+        deliver(onResult)
+    }
+
+    private fun deliver(onResult: (List<ReminderChoice>) -> Unit) {
+        val choices = EssentialReminders(stores.schedules).choices()
+        main.post { onResult(choices) }
+
+    }
 
     fun handle(intent: Intent, onDone: () -> Unit) = run(onDone) { runner ->
         val ids = intent.getStringArrayExtra(ReminderReceiver.IDS)

@@ -33,6 +33,14 @@
     <string name="reminder_channel">التذكيرات</string>
     <string name="reminder_title">وقت الذكر</string>
     <string name="reminder_done">تم</string>
+    <string name="reminders_explain">يذكّرك رفيق بتنبيه هادئ في الوقت الذي تختاره.</string>
+    <string name="reminders_morning">أذكار الصباح</string>
+    <string name="reminders_evening">أذكار المساء</string>
+    <string name="reminders_sleep">أذكار النوم</string>
+
+    <string name="reminders_time">الوقت: %1$s</string>
+    <string name="reminders_blocked">تنبيهات رفيق متوقفة على هذا الهاتف.</string>
+    <string name="reminders_open_settings">فتح الإعدادات</string>
     <string name="reminder_moved_for_quiet">نُقل هذا التذكير بسبب وقت الهدوء</string>
     <string name="library_title">المكتبة</string>
     <string name="library_by_occasion">حسب المناسبة</string>

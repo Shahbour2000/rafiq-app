@@ -65,7 +65,7 @@ class OccasionWindowTest {
     fun aWakeShowsItJustBeforeTheNextPrayerAndNotAfter() {
         val schedule = item(at("2026-12-28T12:00")).schedule
         fun wake(now: Instant) = wakeReminders(now, at("2026-12-28T00:00"), listOf(schedule), emptyList(), prayers,
-            cairo, Limits(20, 20, 20, 20), null, emptyList(), occasionWindow(prayers, otherwise))
+            cairo, Limits(20, 20, 20, 20), null, emptyList(), window = occasionWindow(prayers, otherwise))
 
         assertEquals(1, wake(at("2026-12-28T14:44")).show.size)
         val after = wake(at("2026-12-28T14:46"))
