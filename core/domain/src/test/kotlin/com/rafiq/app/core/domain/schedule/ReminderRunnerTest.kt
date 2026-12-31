@@ -259,4 +259,32 @@ class ReminderRunnerTest {
         wake(seven + tenMinutes)
         assertEquals(seven, row().shownAt)
     }
+
+    private fun schedule(id: String, priority: PriorityClass, time: String) =
+        Schedule(id, id, TimeRule.Fixed(LocalTime.parse(time)), priority, EVERY_DAY, true, id)
+
+    @Test
+    fun whatComesBackFromASnoozeIsNamedByClassAsItWasShown() {
+        val runner = ReminderRunner(
+            Store(listOf(schedule("evening", PriorityClass.P3, "07:00"), schedule("own", PriorityClass.P1, "07:05"))),
+            log, { _, _ -> null }, { posted.add(it) },
+        ) { Duration.ofHours(1) }
+        fun wake(now: Instant) = runner.wake(now, at("2026-12-28T00:00"), cairo, roomy, null)
+        val later = seven + Duration.ofMinutes(5)
+
+        wake(later)
+        assertEquals(listOf("own", "evening"), posted.last().occasions())
+        posted.last().items.forEach { runner.snooze(it.schedule.id, it.at, tenMinutes, later) }
+        wake(later + tenMinutes)
+
+        assertEquals(listOf("own", "evening"), posted.last().occasions())
+    }
+
+    @Test
+    fun anOccasionIsNamedOnce() {
+        val day = LocalDate.parse("2026-12-28")
+        val item = Occurrence(schedule("morning", PriorityClass.P1, "07:00"), day, seven)
+        val again = item.copy(date = day.minusDays(1))
+        assertEquals(listOf("morning"), Notification(seven, listOf(item, again)).occasions())
+    }
 }

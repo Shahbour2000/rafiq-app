@@ -124,7 +124,7 @@ private fun RemindersScreen(
             view.choices.forEach { choice ->
                 Column {
                     SwitchRow(
-                        label = stringResource(name(choice.occasion)),
+                        label = stringResource(occasionName(choice.occasion)),
                         key = choice.occasion.key,
                         checked = choice.on,
                         onToggle = { onToggle(choice, it) },
@@ -196,7 +196,7 @@ private fun Note(text: String) {
     Text(text = text, style = RafiqTheme.typography.bodyMedium, color = RafiqTheme.colors.onSurfaceVariant)
 }
 
-private fun name(occasion: EssentialOccasion): Int = when (occasion) {
+internal fun occasionName(occasion: EssentialOccasion): Int = when (occasion) {
     EssentialOccasion.MORNING -> R.string.reminders_morning
     EssentialOccasion.EVENING -> R.string.reminders_evening
     EssentialOccasion.BEFORE_SLEEP -> R.string.reminders_sleep

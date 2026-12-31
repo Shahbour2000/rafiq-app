@@ -38,13 +38,16 @@ data class QuietHours(val start: LocalTime, val end: LocalTime) {
 /** One notification: the first item gives the title, the rest are listed inside. */
 data class Notification(val at: Instant, val items: List<Occurrence>, val canSnooze: Boolean = true)
 
+/** What the notification names: its items' occasions, in their order, each once (plan 19). */
+fun Notification.occasions(): List<String> = items.map { it.schedule.occasionKey }.distinct()
+
 enum class DropReason { ALREADY_SHOWN, QUIET_HOURS, ALLOWANCE, DAY_LIMIT, HOUR_LIMIT, LATE, NOT_DELIVERED }
 
 data class Dropped(val occurrence: Occurrence, val reason: DropReason)
 
 data class NotificationPlan(val notifications: List<Notification>, val dropped: List<Dropped>)
 
-private val byClass = compareBy<Occurrence>({ it.schedule.priority }, { it.at })
+internal val byClass = compareBy<Occurrence>({ it.schedule.priority }, { it.at })
 
 private val Occurrence.isContextual get() = schedule.priority >= PriorityClass.P4
 

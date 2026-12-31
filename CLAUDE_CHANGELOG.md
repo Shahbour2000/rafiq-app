@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2026-12-31: occasion names on the reminder notification
+
+- `Notification.occasions` in `core/domain`; returns from a snooze are ordered by class; `reminderText` gives the title and the list.
+- Fix: the numbers on the snooze buttons go through `localizeDigits`.
+- No migration, no new string, no new permission.
+- Run here: the `core/domain` tests, the tool tests and the repository checks. Android code and the instrumented tests were not compiled or run.
+
 ## 2026-12-31: snooze on the reminder notification
 
 - `ReminderRunner.snooze`, `snoozedReturns` (in `Snooze.kt`), `Notification.canSnooze`; "Later" and three times on the notification.

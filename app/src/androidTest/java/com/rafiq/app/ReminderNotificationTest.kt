@@ -30,6 +30,14 @@ class ReminderNotificationTest {
         assertFalse(context.packageManager.getReceiverInfo(receiver, 0).exported)
     }
 
+    @Test
+    fun theFirstOccasionIsTheTitleAndTheOthersAreListed() {
+        val (title, others) = reminderText(context, listOf("evening", "before_sleep"))
+        assertEquals(context.getString(R.string.reminders_evening), title)
+        assertEquals(context.getString(R.string.reminders_sleep), others)
+        assertEquals(context.getString(R.string.reminder_title) to "", reminderText(context, listOf("own")))
+    }
+
     /** Android 13 and later refuse until the permission is given, and the log must hear of it. */
     @Test
     fun postingSaysWhetherTheSystemTookIt() {

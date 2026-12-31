@@ -9,8 +9,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.ContextCompat
 
+import com.rafiq.app.core.domain.localizeDigits
+import com.rafiq.app.core.domain.schedule.EssentialOccasion
 import com.rafiq.app.core.domain.schedule.ReminderNotifier
 import com.rafiq.app.core.domain.schedule.SNOOZE_CHOICES
+import com.rafiq.app.core.domain.schedule.occasions
 import com.rafiq.app.core.domain.schedule.Notification as Reminder
 
 private const val CHANNEL = "reminders"
@@ -18,6 +21,18 @@ private const val CHANNEL = "reminders"
 /** One label for each of [SNOOZE_CHOICES], in their order. */
 private val SNOOZE_LABELS =
     listOf(R.string.reminder_snooze_ten, R.string.reminder_snooze_thirty, R.string.reminder_snooze_hour)
+
+/**
+ * The title and the list under it: the first occasion names the notification and the others follow, one a line
+ * (plan 19). One without a name of its own gives the general title, or is left out of the list.
+ */
+internal fun reminderText(text: Context, occasions: List<String>): Pair<String, String> {
+    val names = occasions.map { key ->
+        EssentialOccasion.values().find { it.key == key }?.let { text.getString(occasionName(it)) }
+    }
+    return (names.firstOrNull() ?: text.getString(R.string.reminder_title)) to
+        names.drop(1).filterNotNull().joinToString("\n")
+}
 
 /** Shows a reminder in the status bar, quietly: the channel has no sound unless the user gives it one (0039). */
 internal class ReminderNotifications(private val context: Context) : ReminderNotifier {
@@ -35,46 +50,63 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
         val ids = notification.items.map { it.schedule.id }.toTypedArray()
         val times = notification.items.map { it.at.toEpochMilli() }.toLongArray()
         val tag = "${ids.first()}@${times.first()}"
-        val builder = reminder(tag, ids, times).addAction(
-            action(R.string.reminder_done, answer(ReminderReceiver.DONE, tag, ids, times)),
+        val occasions = notification.occasions().toTypedArray()
+        val moved = if (notification.items.any { it.heldForQuiet }) {
+            text.getString(R.string.reminder_moved_for_quiet)
+        } else {
+            null
+        }
+        val builder = reminder(tag, ids, times, occasions, moved).addAction(
+            action(R.string.reminder_done, answer(ReminderReceiver.DONE, tag, ids, times, occasions)),
         )
         if (notification.canSnooze) {
-            builder.addAction(action(R.string.reminder_later, answer(ReminderReceiver.LATER, tag, ids, times)))
-        }
-        if (notification.items.any { it.heldForQuiet }) {
-            builder.setContentText(text.getString(R.string.reminder_moved_for_quiet))
+            val later = answer(ReminderReceiver.LATER, tag, ids, times, occasions)
+            builder.addAction(action(R.string.reminder_later, later))
         }
         manager.notify(tag, 0, builder.build())
         return true
     }
 
     /** "Later" was tapped: the same notification, silently, with the times to choose from. */
-    fun offerSnooze(tag: String, ids: Array<String>, times: LongArray) {
-        val builder = reminder(tag, ids, times).setOnlyAlertOnce(true)
+    fun offerSnooze(tag: String, ids: Array<String>, times: LongArray, occasions: Array<String>) {
+        val builder = reminder(tag, ids, times, occasions).setOnlyAlertOnce(true)
         SNOOZE_CHOICES.zip(SNOOZE_LABELS).forEach { (choice, label) ->
             val minutes = choice.toMinutes().toInt()
-            val snooze = answer(ReminderReceiver.SNOOZE, tag, ids, times, minutes)
+            val snooze = answer(ReminderReceiver.SNOOZE, tag, ids, times, occasions, minutes)
             builder.addAction(action(label, snooze, minutes))
         }
         manager.notify(tag, 0, builder.build())
     }
 
-    private fun reminder(tag: String, ids: Array<String>, times: LongArray): Notification.Builder {
+    private fun reminder(
+        tag: String,
+        ids: Array<String>,
+        times: LongArray,
+        occasions: Array<String>,
+        note: String? = null,
+    ): Notification.Builder {
+        val (title, others) = reminderText(ContextCompat.getContextForLanguage(context), occasions.asList())
+        val body = listOfNotNull(others.ifEmpty { null }, note).joinToString("\n")
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Builder(context, CHANNEL)
+        val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_counter)
-            .setContentTitle(ContextCompat.getContextForLanguage(context).getString(R.string.reminder_title))
+            .setContentTitle(title)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(open)
-            .setDeleteIntent(answer(ReminderReceiver.DISMISSED, tag, ids, times))
+            .setDeleteIntent(answer(ReminderReceiver.DISMISSED, tag, ids, times, occasions))
+        // The big style shows every line when the notification is opened out.
+        if (body.isNotEmpty()) builder.setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))
+        return builder
     }
 
-    private fun action(label: Int, intent: PendingIntent, number: Int = 0): Notification.Action =
-        Notification.Action.Builder(
-            null, ContextCompat.getContextForLanguage(context).getString(label, number), intent,
-        ).build()
+    private fun action(label: Int, intent: PendingIntent, number: Int = 0): Notification.Action {
+        val text = ContextCompat.getContextForLanguage(context)
+        val language = text.resources.configuration.locales[0].toLanguageTag()
+        return Notification.Action.Builder(null, localizeDigits(text.getString(label, number), language), intent)
+            .build()
+    }
 
     fun cancel(tag: String) = manager.cancel(tag, 0)
 
@@ -83,6 +115,7 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
         tag: String,
         ids: Array<String>,
         times: LongArray,
+        occasions: Array<String>,
         minutes: Int = 0,
     ): PendingIntent {
         val intent = Intent(context, ReminderReceiver::class.java)
@@ -92,6 +125,7 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
             .putExtra(ReminderReceiver.TAG, tag)
             .putExtra(ReminderReceiver.IDS, ids)
             .putExtra(ReminderReceiver.TIMES, times)
+            .putExtra(ReminderReceiver.OCCASIONS, occasions)
             .putExtra(ReminderReceiver.MINUTES, minutes)
         return PendingIntent.getBroadcast(
             context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

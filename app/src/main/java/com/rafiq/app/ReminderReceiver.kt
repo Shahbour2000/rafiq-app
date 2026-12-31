@@ -23,6 +23,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val LATER = "com.rafiq.app.reminder.LATER"
         const val SNOOZE = "com.rafiq.app.reminder.SNOOZE"
         const val MINUTES = "minutes"
+        const val OCCASIONS = "occasions"
         const val TAG = "tag"
         const val IDS = "ids"
         const val TIMES = "times"

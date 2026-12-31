@@ -64,6 +64,6 @@ internal fun snoozedReturns(
             }
         }
     }
-    val show = if (back.isEmpty()) null else Notification(now, back, offerAgain)
+    val show = if (back.isEmpty()) null else Notification(now, back.sortedWith(byClass), offerAgain)
     return Returns(show, record, waiting.minOrNull())
 }

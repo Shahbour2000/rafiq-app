@@ -78,7 +78,9 @@ internal class ReminderScheduler(private val context: Context) {
         if (ids != null && times != null && tag != null) {
             if (intent.action == ReminderReceiver.LATER) {
                 // Nothing is answered yet.
-                notifications.offerSnooze(tag, ids, times)
+                // A notification from before an update has none, and keeps the general title.
+                val occasions = intent.getStringArrayExtra(ReminderReceiver.OCCASIONS) ?: emptyArray()
+                notifications.offerSnooze(tag, ids, times, occasions)
             } else {
                 val minutes = intent.getIntExtra(ReminderReceiver.MINUTES, 0).toLong()
                 ids.zip(times.toList()).forEach { (id, time) ->
