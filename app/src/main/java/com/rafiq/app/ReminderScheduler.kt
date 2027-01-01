@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import com.rafiq.app.core.data.userdata.openReminderStores
 import com.rafiq.app.core.domain.prayer.AdhanPrayerCalculator
@@ -113,10 +114,13 @@ internal class ReminderScheduler(private val context: Context) {
                 )
                 first(runner)
                 // The stored level only; the cadence rule that moves it is not run yet (0041).
+                val now = Instant.now()
                 val next = runner.wake(
-                    Instant.now(), installedAt(), zone,
+                    now, installedAt(), zone,
                     Limits.defaults(essentialOccasions(stores.settings.cadence()?.level ?: 0)),
                     stores.settings.quietHours(),
+                    // The time since the phone started, sleep included.
+                    now.minusMillis(SystemClock.elapsedRealtime()),
                 )
                 arm(next)
             } catch (e: RuntimeException) {

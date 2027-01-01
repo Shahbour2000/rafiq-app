@@ -44,6 +44,11 @@ class ReminderLogTest {
     }
 
     @Test
+    fun oneARestartClearedIsNoEvidence() {
+        assertTrue(actions(entry(outcome = ReminderOutcome.CLEARED)).isEmpty())
+    }
+
+    @Test
     fun aSuppressedReminderIsNoEvidence() {
         assertTrue(actions(entry(shownAt = null, suppressed = DropReason.QUIET_HOURS)).isEmpty())
     }

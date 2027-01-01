@@ -21,12 +21,22 @@ class ReminderRunner(
     private val notifier: ReminderNotifier,
     private val window: (Occurrence) -> Duration,
 ) {
-    /** One wake, saved. Returns when to wake again. The arguments are those of [wakeReminders]. */
-    fun wake(now: Instant, notBefore: Instant, zone: ZoneId, limits: Limits, quiet: QuietHours?): Instant? {
+    /**
+     * One wake, saved. Returns when to wake again. [restartedAt] is when the phone last started; the other
+     * arguments are those of [wakeReminders].
+     */
+    fun wake(
+        now: Instant,
+        notBefore: Instant,
+        zone: ZoneId,
+        limits: Limits,
+        quiet: QuietHours?,
+        restartedAt: Instant = Instant.MIN,
+    ): Instant? {
         val since = logNeededFrom(now, zone)
         val schedules = store.schedules()
         val logged = log.since(since)
-        ignoredBy(now, logged, schedules).forEach(log::save)
+        unanswered(now, restartedAt, logged, schedules).forEach(log::save)
 
         val wake = wakeReminders(now, notBefore, schedules, store.overridesSince(since), prayers, zone, limits,
             quiet, logged, store.changedAt(), window)
@@ -73,17 +83,25 @@ class ReminderRunner(
         log.save(row.copy(outcome = outcome, snoozedUntil = null))
     }
 
-    /** The rows whose window has ended with no interaction at all; a snooze is one. */
-    private fun ignoredBy(now: Instant, logged: List<ReminderEntry>, schedules: List<Schedule>): List<ReminderEntry> {
+    /**
+     * The rows nothing more can happen to: cleared by a restart (plan 19.2, phone off), or left alone until the
+     * window ended, which is ignored. A snooze is an interaction.
+     */
+    private fun unanswered(
+        now: Instant,
+        restartedAt: Instant,
+        logged: List<ReminderEntry>,
+        schedules: List<Schedule>,
+    ): List<ReminderEntry> {
         val byId = schedules.associateBy { it.id }
         return logged.mapNotNull { row ->
             val shownAt = row.shownAt ?: return@mapNotNull null
             if (row.outcome != null || row.snoozes > 0) return@mapNotNull null
+            if (shownAt < restartedAt) return@mapNotNull row.copy(outcome = ReminderOutcome.CLEARED)
             // A schedule that is gone has no window to judge by.
             val schedule = byId[row.scheduleId] ?: return@mapNotNull null
             val ends = shownAt + window(Occurrence(schedule, row.date, shownAt))
             row.takeIf { ends < now }?.copy(outcome = ReminderOutcome.IGNORED)
         }
-
     }
 }

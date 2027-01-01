@@ -330,4 +330,44 @@ class ReminderRunnerTest {
         assertNull(row().outcome)
         assertEquals(seven + tenMinutes, row().snoozedUntil)
     }
+
+    /** A wake after the phone restarted at [restart]: the restart emptied the status bar. */
+    private fun wakeAfterRestart(now: Instant, restart: Instant) =
+        runner.wake(now, at("2026-12-28T00:00"), cairo, roomy, null, restartedAt = restart)
+
+    @Test
+    fun oneClearedByARestartIsNotIgnored() {
+        wake(seven)
+        wakeAfterRestart(seven + Duration.ofMinutes(30), seven + Duration.ofMinutes(29))
+        assertEquals(ReminderOutcome.CLEARED, row().outcome)
+        assertEquals(1, posted.size)
+
+        wakeAfterRestart(seven + Duration.ofHours(3), seven + Duration.ofMinutes(29))
+        assertEquals(ReminderOutcome.CLEARED, row().outcome)
+    }
+
+    @Test
+    fun oneShownSinceTheRestartIsIgnoredAsBefore() {
+        val restart = seven - Duration.ofHours(1)
+        wakeAfterRestart(seven, restart)
+        wakeAfterRestart(seven + Duration.ofHours(2), restart)
+        assertEquals(ReminderOutcome.IGNORED, row().outcome)
+    }
+
+    @Test
+    fun aRestartTakesNoAnswerBack() {
+        wake(seven)
+        runner.dismissed("morning", seven)
+        wakeAfterRestart(seven + Duration.ofHours(2), seven + Duration.ofHours(1))
+        assertEquals(ReminderOutcome.DISMISSED, row().outcome)
+    }
+
+    @Test
+    fun aRestartKeepsASnoozedOneComingBack() {
+        wake(seven)
+        runner.snooze("morning", seven, tenMinutes, seven)
+        wakeAfterRestart(seven + tenMinutes, seven + Duration.ofMinutes(5))
+        assertEquals(2, posted.size)
+        assertNull(row().outcome)
+    }
 }

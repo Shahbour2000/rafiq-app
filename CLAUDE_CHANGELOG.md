@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: a restart is not ignoring a reminder
+
+- A reminder shown before the phone restarted, with no answer, is `CLEARED` instead of `IGNORED` (plan 19.2). It is no evidence for the cadence rule and is not shown again.
+- No migration, no new string. Checked here: the domain tests (226), the tool tests, the repository checks, and a type check of the reminder files against stubs. The Android build is CI's.
+
 ## 2026-12-31: daylight-saving days
 
 - `LocalDateTime.instantIn`: a skipped time is the first minute after the gap (plan 19), replacing the reading of 0025.
