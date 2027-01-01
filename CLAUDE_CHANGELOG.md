@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: a network security configuration
+
+- `network_security_config.xml`, its rules in `check_manifest.py` and a device test (plan 15).
+- Run here: the tool tests (211) and the repository checks. The APK and the device test have not been built or run: there is no Android SDK here, so the first CI run is their test.
+
 ## 2027-01-01: the Library in the accessibility walk
 
 - `AccessibleControlsTest` walks the Library too; the fixture rule moved to `LibraryTestSupport.kt` (plan 16, 25). No app code changed.

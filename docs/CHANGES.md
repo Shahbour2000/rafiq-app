@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-01: إعداد أمان الشبكة (patch على `5012ff6`)
+- `network_security_config.xml` يمنع أي اتصال غير مشفَّر لأي مضيف، ويثق بشهادات النظام فقط. هذه افتراضيات أندرويد أصلًا، فلا يتغير سلوك التطبيق.
+- CI يفشل إن غاب الإعداد، أو سمح بغير المشفَّر، أو وثق بشهادات أضافها المستخدم، أو فيه `debug-overrides`. واختبار على الجهاز يتأكد أن أندرويد يرفض غير المشفَّر.
+- القرار: `docs/DECISIONS/0058-network-security-configuration.md`. بلا شاشة ولا migration ولا نص واجهة ولا صلاحية.
+- **جديدة:** `network_security_config.xml`، `CleartextRefusedInstrumentedTest.kt`، `tools/tests/test_check_network_config.py`، `docs/DECISIONS/0058-network-security-configuration.md`.
+- **معدّلة:** `AndroidManifest.xml`، `tools/check_manifest.py`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-01: المكتبة في اختبار سهولة الوصول (patch على `9871110`)
 - اختبار العناصر يمرّ الآن على المكتبة أيضًا (بالمحتوى التجريبي) باللغتين وبالحجمين: صفوف القوائم لها اسم ومقاس 48dp، ولا نص مقصوص.
 - القرار: `docs/DECISIONS/0057-library-accessibility.md`. بلا شاشة ولا migration ولا نص واجهة، ولا تغيير في كود التطبيق.

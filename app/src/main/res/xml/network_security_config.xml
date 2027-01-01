@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan 15: no cleartext traffic to anyone, and only the system's certificates, never ones a user added.
+     tools/check_manifest.py holds this file to that. No certificate is pinned, on purpose. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

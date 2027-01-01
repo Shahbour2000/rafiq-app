@@ -4,7 +4,9 @@
 Fails on: no allowBackup=false; usesCleartextTraffic not false; missing backup rule files; a
 uses-permission outside ALLOWED_PERMISSIONS (and any uses-permission-sdk-23); an exported component that is
 neither a MAIN/LAUNCHER entry nor listed in SYSTEM_BOUND_SERVICES with its system permission; a specialUse
-foreground service without its written justification; missing autoStoreLocales metadata.
+foreground service without its written justification; missing autoStoreLocales metadata; a network security
+configuration that is missing, permits cleartext anywhere, trusts other than the system's certificates or has
+debug overrides.
 """
 import re
 import subprocess
@@ -36,6 +38,27 @@ SYSTEM_BOUND_SERVICES = {
 SPECIAL_USE_PROPERTY = "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
 
 
+def network_problems(app, res: Path):
+    ref = app.get(A + "networkSecurityConfig")
+    if not ref:
+        return ["android:networkSecurityConfig missing"]
+    path = res / "xml" / (ref.split("/")[-1] + ".xml")
+    if not path.exists():
+        return [f"android:networkSecurityConfig points to a missing file ({ref})"]
+    config = ET.parse(path).getroot()
+    problems = []
+    base = config.find("base-config")
+    if base is None or base.get("cleartextTrafficPermitted") != "false":
+        problems.append(f"{path.name}: base-config must set cleartextTrafficPermitted to false")
+    if any(el.get("cleartextTrafficPermitted") == "true" for el in config.iter()):
+        problems.append(f"{path.name}: cleartext is permitted")
+    if any(el.get("src") != "system" for el in config.iter("certificates")):
+        problems.append(f"{path.name}: only the system's certificates are trusted")
+    if config.find("debug-overrides") is not None:
+        problems.append(f"{path.name}: debug-overrides is not used here")
+    return problems
+
+
 def check(manifest: Path):
     problems = []
     root = ET.parse(manifest).getroot()
@@ -47,6 +70,7 @@ def check(manifest: Path):
     if app.get(A + "usesCleartextTraffic") != "false":
         problems.append("android:usesCleartextTraffic must be false")
     res = manifest.parent / "res"
+    problems += network_problems(app, res)
     for attr, kind in (("dataExtractionRules", "xml"), ("fullBackupContent", "xml")):
         ref = app.get(A + attr)
         if not ref:
