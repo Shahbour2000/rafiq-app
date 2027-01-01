@@ -26,6 +26,7 @@ import com.rafiq.app.core.domain.schedule.deliveryLines
 import com.rafiq.app.core.domain.schedule.deliverySince
 import com.rafiq.app.core.domain.schedule.essentialOccasions
 import com.rafiq.app.core.domain.schedule.occasionWindow
+import com.rafiq.app.core.domain.schedule.runCadence
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -118,7 +119,7 @@ internal class ReminderScheduler(private val context: Context) {
                     occasionWindow(prayers, FIXED_TIME_WINDOW),
                 )
                 first(runner)
-                // The stored level only; the cadence rule that moves it is not run yet (0041).
+                // The level the cadence rule last stored; a move made below counts from the next wake (0059).
                 val now = Instant.now()
                 val next = runner.wake(
                     now, installedAt(), zone,
@@ -128,6 +129,11 @@ internal class ReminderScheduler(private val context: Context) {
                     now.minusMillis(SystemClock.elapsedRealtime()),
                 )
                 arm(next)
+                // After the wake, which records what was ignored.
+                runCadence(
+                    now.atZone(zone).toLocalDate(), installedAt().atZone(zone).toLocalDate(),
+                    stores.settings, stores.log,
+                )
                 if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) logDelivery(now, zone)
             } catch (e: RuntimeException) {
                 Log.e("RafiqReminder", "reminders were not refreshed", e)

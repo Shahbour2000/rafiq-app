@@ -56,6 +56,11 @@ Run here: `python3 -m unittest discover -s tools/tests` (211, OK) and the eleven
 clean; `check_room_schema.py` needs a Gradle build and was not run). There is no Android SDK here, so CI is the
 first compile of the Kotlin change.
 
+## 2027-01-01: the cadence rule runs
+
+- `runCadence` in the domain and its tests; `ReminderScheduler.kt` calls it after each wake (0013, 0027, 0059).
+- Run here: the domain tests (236), the tool tests and the repository checks. The Android call has not been built or run: there is no Android SDK here, so the CI run is its first build.
+
 ## 2027-01-01: a network security configuration
 
 - `network_security_config.xml`, its rules in `check_manifest.py` and a device test (plan 15).

@@ -73,3 +73,16 @@ fun cadenceOn(today: LocalDate, current: Cadence, events: List<ReminderEvent>): 
     }
     return current
 }
+
+/**
+ * Runs the rule over the log and stores what it says. Until something moves, the first level counts from
+ * [installDay] (0027). Run it after a wake, which is what records the ignored ones.
+ */
+fun runCadence(today: LocalDate, installDay: LocalDate, settings: ReminderSettingsStore, log: ReminderLog): Cadence {
+    val stored = settings.cadence()
+    val current = stored ?: Cadence(0, installDay)
+    val events = reminderEvents(log.since(today.minusDays(WINDOW_AFTER_EASING_DAYS)))
+    val next = cadenceOn(today, current, events)
+    if (next != stored) settings.saveCadence(next)
+    return next
+}
