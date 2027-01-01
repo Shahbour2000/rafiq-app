@@ -44,6 +44,9 @@
     <string name="reminders_evening">Evening adhkar</string>
     <string name="reminders_sleep">Before sleep</string>
     <string name="reminders_time">Time: %1$s</string>
+    <!-- How a time is written. Not words to translate: the device's 12- or 24-hour setting picks one. -->
+    <string name="time_format_24" translatable="false">HH:mm</string>
+    <string name="time_format_12" translatable="false">h:mm a</string>
     <string name="reminders_blocked">Notifications are off for Rafiq on this phone.</string>
     <string name="reminders_open_settings">Open settings</string>
     <string name="reminders_quiet">Quiet hours</string>
