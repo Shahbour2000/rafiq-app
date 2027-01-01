@@ -25,8 +25,11 @@ private const val RAISE_DISMISSAL = 15
 private const val EASE_COMPLETION = 35
 private const val EASE_DISMISSAL = 40
 
-/** How many essential occasions a day [level] stands for; the top one is "up to" this many. */
-fun essentialOccasions(level: Int): Int = OCCASIONS[level]
+/**
+ * How many essential occasions a day [level] stands for; the top one is "up to" this many. The level is read from
+ * the database, so one out of range counts as the nearest: throwing would stop every reminder.
+ */
+fun essentialOccasions(level: Int): Int = OCCASIONS[level.coerceIn(0, OCCASIONS.lastIndex)]
 
 private class Evidence(events: List<ReminderEvent>) {
     val shown = events.count { it.action == ReminderAction.SHOWN }

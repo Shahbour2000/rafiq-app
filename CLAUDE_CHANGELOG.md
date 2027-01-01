@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2027-01-02: a stored cadence level out of range
+
+- Item 2 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: `essentialOccasions` coerces the level to 0..2, so a bad row no longer stops every reminder. Test in `CadenceTest.kt`.
+- Run here: the domain tests (238), the tool tests and the repository checks.
+- Still open: item 1 of that list. The rule that now runs after each wake counts P2 and P3 only, and the essential reminders are stored as P1, so it moves nothing until the owner answers.
+
 ## 2027-01-01: owner-side fixes outside the plan's items, and a fix list for this session
 
 Four small defects the owner asked Instinct to fix itself, because they are not part of any plan item Claude owns.

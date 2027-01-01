@@ -30,6 +30,11 @@ class CadenceTest {
     }
 
     @Test
+    fun aStoredLevelOutOfRangeStandsForTheNearestOne() {
+        assertEquals(listOf(3, 8, 8), listOf(-1, 3, Int.MAX_VALUE).map { essentialOccasions(it) })
+    }
+
+    @Test
     fun aConsistentUserMovesUpOneLevel() {
         assertEquals(Cadence(2, today), cadenceOn(today, settled, history(shown = 20, done = 14, dismissed = 3)))
     }
