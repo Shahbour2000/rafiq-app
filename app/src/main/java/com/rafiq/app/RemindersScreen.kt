@@ -156,7 +156,10 @@ private fun RemindersScreen(
             }
             if (blocked) {
                 Text(text = stringResource(R.string.reminders_blocked), style = RafiqTheme.typography.bodyMedium)
-                TextButton(onClick = onOpenSettings) {
+                TextButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget),
+                ) {
                     Text(text = stringResource(R.string.reminders_open_settings))
                 }
             }
@@ -183,7 +186,7 @@ private fun SwitchRow(label: String, key: String, checked: Boolean, onToggle: (B
 /** [label] has one place for the time. */
 @Composable
 private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick) {
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget)) {
         Text(
             text = stringResource(label, localizeDigits(time.toString(), language)),
             style = RafiqTheme.typography.bodyLarge,

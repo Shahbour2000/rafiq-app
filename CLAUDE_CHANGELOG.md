@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: controls named and at least 48 dp
+
+- `AccessibleControlsTest` (plan 16, 25); 48 dp height on the text buttons of reminders and the floating counter's dialog.
+- Run here: the tool tests and the repository checks. The new test and the Compose change have not been compiled or run: there is no Android SDK here, so the first CI run is their test.
+
 ## 2027-01-01: network and permission rules
 
 - `tools/check_network.py` and `check_manifest.py --apk` (plan 15), two CI steps.

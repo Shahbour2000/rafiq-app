@@ -3,6 +3,7 @@ package com.rafiq.app
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -22,10 +23,14 @@ fun FloatingExplanation(onAccept: () -> Unit, onDecline: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDecline,
         confirmButton = {
-            TextButton(onClick = onAccept) { Text(stringResource(android.R.string.ok)) }
+            TextButton(onClick = onAccept, modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget)) {
+                Text(stringResource(android.R.string.ok))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDecline) { Text(stringResource(android.R.string.cancel)) }
+            TextButton(onClick = onDecline, modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget)) {
+                Text(stringResource(android.R.string.cancel))
+            }
         },
         title = {
             Text(text = stringResource(R.string.floating_counter), style = RafiqTheme.typography.titleLarge)
