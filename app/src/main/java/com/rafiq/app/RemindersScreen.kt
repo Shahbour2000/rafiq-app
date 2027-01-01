@@ -45,6 +45,8 @@ import com.rafiq.app.core.domain.schedule.EssentialOccasion
 import com.rafiq.app.core.domain.schedule.QuietChoice
 import com.rafiq.app.core.domain.schedule.ReminderChoice
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 const val REMINDER_SWITCH_TAG = "reminder_switch_"
 
@@ -183,12 +185,23 @@ private fun SwitchRow(label: String, key: String, checked: Boolean, onToggle: (B
     }
 }
 
-/** [label] has one place for the time. */
+/**
+ * [label] has one place for the time. The device's own 12- or 24-hour choice decides how it is written, as the
+ * time picker above already does, and the digits then follow the app language (0010).
+ */
 @Composable
 private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: () -> Unit) {
+    val context = LocalContext.current
+    // The app language, not the device's: reading the system default here is not observable (lint), and the
+    // digits are rewritten for the language afterwards anyway.
+    val locale = Locale.forLanguageTag(language)
+    val pattern = stringResource(
+        if (DateFormat.is24HourFormat(context)) R.string.time_format_24 else R.string.time_format_12,
+    )
+    val shown = localizeDigits(time.format(DateTimeFormatter.ofPattern(pattern, locale)), language)
     TextButton(onClick = onClick, modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget)) {
         Text(
-            text = stringResource(label, localizeDigits(time.toString(), language)),
+            text = stringResource(label, shown),
             style = RafiqTheme.typography.bodyLarge,
         )
     }

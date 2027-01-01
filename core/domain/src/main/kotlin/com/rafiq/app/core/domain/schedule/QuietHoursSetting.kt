@@ -18,11 +18,16 @@ class QuietHoursSetting(private val store: ReminderSettingsStore) {
         return QuietChoice(hours.start, hours.end, active != null)
     }
 
-    /** A start equal to the end would be quiet for no time at all, so it is not saved. */
+    /** A start equal to the end would be quiet for no time at all, so it is never saved as on. */
     fun set(choice: QuietChoice) {
+        if (!choice.on) {
+            // Turning them off always takes effect, whatever the times say. Saved before it is cleared, so that
+            // the times are kept.
+            store.saveQuietHours(QuietHours(choice.start, choice.end))
+            store.saveQuietHours(null)
+            return
+        }
         if (choice.start == choice.end) return
-        // Saved before it is cleared, so that the times are kept.
         store.saveQuietHours(QuietHours(choice.start, choice.end))
-        if (!choice.on) store.saveQuietHours(null)
     }
 }

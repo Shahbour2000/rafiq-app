@@ -2,7 +2,7 @@
 
 Current state of this repository. Written to be checked, not believed: every "done" line names the file that carries it and the check that proves it. Anything that exists only as a claim in an older document is listed under "Not in the repo".
 
-Last verified: 2026-12-26 against `main` at `625bc95` (floating counter and Quick Settings tile landed; CI green; the owner's device test on the Honor X7b is recorded under his items below).
+Last verified: 2027-01-01 against `main` at `b5783c5` (items 26 to 34 landed; the five CI jobs green on run 53147028097). The floating counter and Quick Settings tile were tried by the owner on the Honor X7b on 2026-12-26; nothing after that has been on his phone.
 
 ## Current phase
 

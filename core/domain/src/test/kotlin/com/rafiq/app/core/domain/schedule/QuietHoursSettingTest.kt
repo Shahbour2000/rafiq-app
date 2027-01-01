@@ -55,6 +55,19 @@ class QuietHoursSettingTest {
         assertNull(store.active)
     }
 
+    /** The times are only refused as an on span; turning them off must always take effect. */
+    @Test
+    fun turningThemOffWorksEvenWhenBothTimesAreTheSame() {
+        setting.set(QuietChoice(time("08:00"), time("08:00"), true))
+        assertNull(store.active)
+
+        store.active = QuietHours(time("23:00"), time("06:00"))
+        setting.set(QuietChoice(time("08:00"), time("08:00"), false))
+
+        assertNull(store.active)
+        assertEquals(time("08:00"), setting.choice().start)
+    }
+
     @Test
     fun aTimeInsideThemIsSilencedOnlyWhileTheyAreOn() {
         val night = QuietChoice(time("23:00"), time("06:00"), true)

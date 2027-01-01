@@ -15,6 +15,47 @@ How to use this file:
 
 ---
 
+## 2027-01-01: owner-side fixes outside the plan's items, and a fix list for this session
+
+Four small defects the owner asked Instinct to fix itself, because they are not part of any plan item Claude owns.
+Nothing in the reminder, prayer or cadence logic was touched.
+
+- `app/build.gradle.kts:75`: `versionName` was still `0.0.0-phase0`, so every APK since Phase 0 called itself Phase 0
+  in Settings. It is now `0.2.0-phase2`. `versionCode` stays 1 and the debug key is unchanged, so a new APK still
+  installs over the last one.
+- `docs/STATUS.md:7`: the "Last verified" line still named 2026-12-26 and `625bc95` while items 26 to 34 had
+  landed. It now names 2027-01-01 and `b5783c5`, the CI run that proves it, and says plainly that nothing after
+  2026-12-26 has been on the owner's phone.
+- `core/domain/src/main/kotlin/com/rafiq/app/core/domain/schedule/QuietHoursSetting.kt:21-32`: turning quiet hours
+  off did nothing when the two times were equal, because the empty-span guard returned first. Turning them off now
+  always takes effect; the guard applies only to an "on" span. New test
+  `turningThemOffWorksEvenWhenBothTimesAreTheSame` in `QuietHoursSettingTest.kt`.
+- `app/src/main/java/com/rafiq/app/RemindersScreen.kt` (`TimeButton`) and `app/src/main/res/values/strings.xml`
+  (`time_format_24`, `time_format_12`, both `translatable="false"`): a time on the reminders screen was always
+  written in 24 hours while the picker beside it followed the phone's 12- or 24-hour setting. The two now agree,
+  and the digits still follow the app language (0010).
+
+New: `docs/CLAUDE_FIX_LIST_2027-01-01.md`. Everything the review found inside the plan's own items: the essential
+occasions stored as P1 against a cadence rule that reads P2 and P3, the missing bounds on the stored level, the
+one-hour window that drops a late reminder, the prayer engine that never runs because nothing stores a place, the
+missing prayer-time cache, the untested Android glue, the missing retention job, the rest of plan 18 and 19.1, and
+the single PendingIntent request code. Read it before touching any of them: one of them needs the owner's answer
+first, and none of them was changed here.
+
+Deliberately not changed:
+
+- The notification channel's name: `ReminderNotifications.kt:44-46` already re-creates the channel with the current
+  language on every post, and Android updates a channel's name from that call.
+- The font specimen screen and its button on the shell: two instrumented tests reach it through that button
+  (`AccessibleControlsTest.kt:110`, `SpecimenScreenshotTest.kt:61`), and the owner still needs it for the design
+  decision he has not made (0028).
+- The public debug key in `ci/debug.keystore`: changing it changes the signature of every future APK and breaks
+  installing over the current one. That needs the owner's approval first.
+
+Run here: `python3 -m unittest discover -s tools/tests` (211, OK) and the eleven `tools/check_*.py` scripts (all
+clean; `check_room_schema.py` needs a Gradle build and was not run). There is no Android SDK here, so CI is the
+first compile of the Kotlin change.
+
 ## 2027-01-01: a network security configuration
 
 - `network_security_config.xml`, its rules in `check_manifest.py` and a device test (plan 15).
