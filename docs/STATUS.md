@@ -27,7 +27,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 ## Not in the repo, needs doing
 
 - **The exported Room schema** (`core/data/schemas/`) is not committed, although `docs/DATABASE.md` says it must be. A local Gradle build writes it.
-- **What the string check does not cover** is listed under "Limits" in `tools/check_strings.py` (XML and the manifest are not scanned, among others).
+- **What the string check does not cover** is listed under "Limits" in `tools/check_strings.py` (a text scanner, not a Kotlin parser).
 
 ## Next items, in order, each as an acceptance test
 
@@ -91,8 +91,9 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 23. **Daylight-saving days** (plan 19). Written: a time the clock skips is due at the first minute after the gap, and quiet hours never end in the past in a repeated hour; `LocalTimes.kt` and the tests. No migration, no new string. Proposed: `docs/DECISIONS/0047`. Landed as `96b52c8`; CI green, as reported by the owner.
 24. **A restart is not ignoring a reminder** (plan 19.2). Written: a reminder shown before the phone restarted and not answered is recorded `CLEARED`, not ignored; `ReminderRunnerTest.kt`, `ReminderLogTest.kt`. No migration, no new string. Proposed: `docs/DECISIONS/0048`. Landed as `148c4d0`; CI green, as reported by the owner.
 25. **Delivery figures readable on a phone** (plan 19.1, T13). Written: a debug build writes the last 14 days by class, and the standby bucket, to logcat (`adb logcat -d -s RafiqDelivery`); `deliveryLines` and its tests. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0049`. Landed as `1ed7df4`; CI green, as reported by the owner.
-26. **Secret scan of the repository and the APK** (plan 15, 25). Written: `tools/check_secrets.py`, its tests and two CI steps. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0050`.
-27. Still to do: a screen for the place; running the cadence rule; the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
+26. **Secret scan of the repository and the APK** (plan 15, 25). Written: `tools/check_secrets.py`, its tests and two CI steps. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0050`. Landed as `027f5d9`; CI green, as reported by the owner.
+27. **The string check covers XML, plurals and format values** (plan 25). Written: `tools/check_strings.py` and its tests. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0051`.
+28. Still to do: a screen for the place; running the cadence rule; the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 

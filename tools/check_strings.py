@@ -7,11 +7,14 @@
      assignment (contentDescription =, tile.label =, ...), a notification, a toast, a snackbar.
    Never flagged: annotation arguments, Log.* and testTag(...) arguments, == / != operands, `when` branch labels,
    and literals with no words of their own ("$count", "%", digits).
-2. Resource parity: every translatable string/plural in res/values must exist in each res/values-<lang>
-   folder and the reverse.
+2. Hard-coded UI text in the same modules' XML, the manifest included: a text-like attribute (android:label,
+   android:text, ...) with words instead of a resource. tools: attributes are design-time only.
+3. Resource parity: every translatable string/plural in res/values must exist in each res/values-<lang>
+   folder and the reverse; a translation takes the same %-values as the default; plurals have the forms their
+   language needs (all six in Arabic).
 
 Limits: a text scanner, not a Kotlin parser. In a file without a @Composable it does not follow a literal held
-in a variable first, or one inside an `if { }` block body. XML and the manifest are not scanned.
+in a variable first, or one inside an `if { }` block body. The items of a string-array are not compared.
 What is left over (identifiers in screen files) is listed in tools/check_strings_allowlist.txt as
 `relative/path.kt|exact literal`; an entry covers that literal everywhere in that file.
 Usage: check_strings.py [repo_root]
@@ -33,6 +36,12 @@ SINK_NAMES = {
     "text", "contentDescription", "label", "placeholder", "title", "subtitle", "supportingText", "hint",
     "stateDescription",
 }
+XML_TEXT = {"label", "text", "hint", "title", "description", "summary", "contentDescription"}
+TOOLS_NS = "{http://schemas.android.com/tools}"
+# %s, %1$d, %.1f; not %% or %n. No space flag, so that "50% done" is not read as one.
+VALUE = re.compile(r"%(?:%|n|(?:(\d+)\$)?[-#+0,(]*\d*(?:\.\d+)?([a-zA-Z]))")
+# What each language needs; any other needs "other".
+PLURAL_FORMS = {"values": ("one", "other"), "values-ar": ("zero", "one", "two", "few", "many", "other")}
 CALLEE = re.compile(r"(@?)([\w.:]+)\s*$")
 ASSIGNED = re.compile(r"\b(\w+)\s*=(?!=)[ \t]*(?:\n\s*)?[^=\n]*$")
 
@@ -193,6 +202,68 @@ def scan_kotlin(root: Path, allow):
     return sorted(set(problems))
 
 
+def scan_xml(root: Path):
+    problems = []
+    for rel_dir in UI_SOURCE_DIRS:
+        for path in sorted((root / rel_dir).rglob("*.xml")):
+            if path.parent.name.startswith("values"):
+                continue
+            for element in ET.parse(path).getroot().iter():
+                for name, value in element.attrib.items():
+                    if name.startswith(TOOLS_NS) or name.rsplit("}", 1)[-1] not in XML_TEXT:
+                        continue
+                    if not value.startswith(("@", "?")) and any(c.isalpha() for c in value):
+                        rel = path.relative_to(root).as_posix()
+                        problems.append(f'{rel}: hard-coded UI text "{value}"')
+    return problems
+
+
+def _values(text: str):
+    """The (position, conversion) of each value [text] takes."""
+    found, order = set(), 0
+    for match in VALUE.finditer(text):
+        if match.group(2) is None:
+            continue
+        order += 1
+        found.add((int(match.group(1) or order), match.group(2)))
+    return found
+
+
+def _texts(folder: Path):
+    """name -> {quantity: text} for the strings (quantity "") and plurals of a values folder."""
+    result = {}
+    for f in sorted(folder.glob("*.xml")):
+        for el in ET.parse(f).getroot():
+            if el.tag == "string" and el.get("formatted") != "false":
+                result[el.get("name")] = {"": "".join(el.itertext())}
+            elif el.tag == "plurals":
+                result[el.get("name")] = {i.get("quantity"): "".join(i.itertext()) for i in el}
+    return result
+
+
+def _missing_forms(folder: str, texts):
+    problems = []
+    for name, items in sorted(texts.items()):
+        if "" in items:
+            continue
+        missing = [q for q in PLURAL_FORMS.get(folder.split("-r")[0], ("other",)) if q not in items]
+        if missing:
+            problems.append(f"{folder}: plurals '{name}' lacks the forms: {', '.join(missing)}")
+    return problems
+
+
+def _different_values(folder: str, default, found):
+    problems = []
+    for name in sorted(set(default) & set(found)):
+        expected = set().union(*map(_values, default[name].values()))
+        taken = [_values(text) for text in found[name].values()]
+        # A plural form may leave the number out ("two dhikr" needs none); a string may not drop a value.
+        same = all(t <= expected for t in taken) if "" not in found[name] else taken == [expected]
+        if not same:
+            problems.append(f"{folder}: '{name}' does not take the same values as the default")
+    return problems
+
+
 def _names(xml_path: Path):
     tree = ET.parse(xml_path)
     result = {}
@@ -211,6 +282,8 @@ def check_parity(res_dir: Path):
     for f in sorted(base.glob("*.xml")):
         default.update(_names(f))
     translatable = {k for k, t in default.items() if t}
+    default_texts = _texts(base)
+    problems += _missing_forms("values", default_texts)
     for loc in sorted(res_dir.glob("values-*")):
         if not re.fullmatch(r"values-[a-z]{2,3}(-r[A-Z]{2})?", loc.name):
             continue
@@ -221,13 +294,16 @@ def check_parity(res_dir: Path):
             problems.append(f"{loc.name}: missing translation of '{k}'")
         for k in sorted(set(found) - set(default)):
             problems.append(f"{loc.name}: '{k}' has no default in values")
+        texts = _texts(loc)
+        problems += _missing_forms(loc.name, texts)
+        problems += _different_values(loc.name, default_texts, texts)
     return problems
 
 
 def main(argv):
     root = Path(argv[1]).resolve() if len(argv) > 1 else Path.cwd()
     allow = load_allowlist(root / "tools" / "check_strings_allowlist.txt")
-    problems = scan_kotlin(root, allow)
+    problems = scan_kotlin(root, allow) + scan_xml(root)
     for rel in RES_DIRS:
         if (root / rel).exists():
             problems += check_parity(root / rel)

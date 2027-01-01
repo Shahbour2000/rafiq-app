@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: the string check covers XML, plurals and format values
+
+- `tools/check_strings.py` (plan 25): hard-coded text in XML and the manifest, the plural forms per language, and equal format values in translations.
+- Run here: the tool tests (180) and the repository checks. No app code changed.
+
 ## 2027-01-01: secret scan of the repository and the APK
 
 - `tools/check_secrets.py` and two CI steps (plan 15, 25). Findings name the file, line and kind, never the value.

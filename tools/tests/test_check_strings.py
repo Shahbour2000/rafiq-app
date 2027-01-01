@@ -162,5 +162,74 @@ class Cli(unittest.TestCase):
             self.assertEqual(cs.main(["x", str(root)]), 1)
 
 
+class XmlScan(unittest.TestCase):
+    ANDROID = 'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"'
+
+    def scan(self, attributes: str, path="app/src/main/res/layout/a.xml"):
+        with tempfile.TemporaryDirectory() as d:
+            write(Path(d), path, f"<View {self.ANDROID}>\n<Child {attributes} />\n</View>")
+            return cs.scan_xml(Path(d))
+
+    def test_a_literal_the_user_would_read_fails(self):
+        for name in ("label", "text", "hint", "title", "description", "summary", "contentDescription"):
+            self.assertEqual(1, len(self.scan(f'android:{name}="Hello"')), name)
+        self.assertEqual(1, len(self.scan('android:label="رفيق"', "app/src/main/AndroidManifest.xml")))
+
+    def test_the_problem_names_the_file_and_the_text(self):
+        found = self.scan('android:text="Hello"')
+        self.assertEqual(['app/src/main/res/layout/a.xml: hard-coded UI text "Hello"'], found)
+
+    def test_resources_numbers_and_design_time_text_pass(self):
+        for attributes in ('android:text="@string/a"', 'android:text="?attr/b"', 'android:text="0"',
+                           'tools:text="Preview"', 'android:name="com.rafiq.app.Main"'):
+            self.assertEqual([], self.scan(attributes), attributes)
+
+
+class Resources(unittest.TestCase):
+    def parity(self, english: str, arabic: str):
+        with tempfile.TemporaryDirectory() as d:
+            res = Path(d) / "res"
+            write(res, "values/strings.xml", f"<resources>{english}</resources>")
+            write(res, "values-ar/strings.xml", f"<resources>{arabic}</resources>")
+            return cs.check_parity(res)
+
+    @staticmethod
+    def plural(*quantities, text="%d"):
+        items = "".join(f'<item quantity="{q}">{text}</item>' for q in quantities)
+        return f'<plurals name="p">{items}</plurals>'
+
+    SIX = ("zero", "one", "two", "few", "many", "other")
+
+    def test_arabic_needs_all_six_plural_forms(self):
+        english = self.plural("one", "other")
+        self.assertEqual([], self.parity(english, self.plural(*self.SIX)))
+        self.assertEqual(["values-ar: plurals 'p' lacks the forms: two, few"],
+                         self.parity(english, self.plural("zero", "one", "many", "other")))
+
+    def test_english_needs_one_and_other(self):
+        self.assertEqual(["values: plurals 'p' lacks the forms: one"],
+                         self.parity(self.plural("other"), self.plural(*self.SIX)))
+
+    def test_a_plural_form_may_leave_the_number_out_but_not_add_one(self):
+        english = self.plural("one", "other")
+        self.assertEqual([], self.parity(english, self.plural(*self.SIX, text="ذكر")))
+        self.assertEqual(1, len(self.parity(english, self.plural(*self.SIX, text="%1$s"))))
+
+    def test_a_translation_takes_the_same_values(self):
+        english = '<string name="a">%1$s of %2$d</string>'
+        self.assertEqual([], self.parity(english, '<string name="a">%2$d من %1$s</string>'))
+        for arabic in ("%1$s", "%1$s من %2$s", "من"):
+            self.assertEqual(["values-ar: 'a' does not take the same values as the default"],
+                             self.parity(english, f'<string name="a">{arabic}</string>'), arabic)
+
+    def test_numbering_by_position_equals_numbering_by_order(self):
+        self.assertEqual([], self.parity('<string name="a">%s %d</string>',
+                                         '<string name="a">%1$s %2$d</string>'))
+
+    def test_a_percent_sign_is_not_a_value(self):
+        self.assertEqual([], self.parity('<string name="a">50% done, 100%%</string>',
+                                         '<string name="a">تم</string>'))
+
+
 if __name__ == "__main__":
     unittest.main()

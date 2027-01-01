@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-01: استكمال فحص النصوص (patch على `027f5d9`)
+- `tools/check_strings.py` يفحص الآن XML والـmanifest (نص مقروء بدل مرجع)، وصيغ الجمع (الستة كلها في العربية، و`one` و`other` في الإنجليزية)، وأن الترجمة تأخذ نفس متغيرات التنسيق (`%1$s` وأمثالها) بأي ترتيب.
+- المستودع يمر. لا صيغ جمع فيه بعد. بلا شاشة ولا migration ولا نص واجهة.
+- القرار: `docs/DECISIONS/0051-string-check-completed.md`.
+- **جديدة:** `docs/DECISIONS/0051-string-check-completed.md`.
+- **معدّلة:** `tools/check_strings.py`، `tools/tests/test_check_strings.py`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-01: فحص الأسرار في المستودع والـAPK (patch على `1ed7df4`)
 - `tools/check_secrets.py` يرفض أشكال المفاتيح المعروفة (مفاتيح خاصة، AWS، Google، GitHub، Groq، مفتاح Supabase السري، مفاتيح `sk-`) ومخازن المفاتيح وملفات `.env`، ويستثني `ci/debug.keystore` و`.env.example`. لا يطبع ما وجده، بل الملف والسطر والنوع.
 - يعمل في CI على ملفات المستودع، وعلى محتويات APK الـdebug قبل رفعه.
