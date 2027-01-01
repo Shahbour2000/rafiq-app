@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: the screens at twice the font size
+
+- Two more cases of `AccessibleControlsTest` (plan 16, 25). No app code changed.
+- Run here: the repository checks. The test has not been compiled or run: there is no Android SDK here, so the first CI run is its test.
+
 ## 2027-01-01: a damaged user.db is copied first
 
 - `keepDamagedCopy` in `core:domain`, `isSound` in `core:data`, used by `UserDatabase.open` (plan 22).
