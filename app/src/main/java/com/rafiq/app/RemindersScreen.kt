@@ -192,8 +192,9 @@ private fun SwitchRow(label: String, key: String, checked: Boolean, onToggle: (B
 @Composable
 private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: () -> Unit) {
     val context = LocalContext.current
-    val locales = LocalConfiguration.current.locales
-    val locale = if (locales.isEmpty) Locale.getDefault() else locales[0]
+    // The app language, not the device's: reading the system default here is not observable (lint), and the
+    // digits are rewritten for the language afterwards anyway.
+    val locale = Locale.forLanguageTag(language)
     val pattern = stringResource(
         if (DateFormat.is24HourFormat(context)) R.string.time_format_24 else R.string.time_format_12,
     )
