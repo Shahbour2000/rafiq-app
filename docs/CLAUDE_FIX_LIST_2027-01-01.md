@@ -105,3 +105,13 @@ diagnostics screen.
 - `docs/DELETION_LIST.md` rows 1 to 28 are all gone from the tree (PR #3 and PR #4).
 - The notification channel already follows the language: `ReminderNotifications.kt:44-46` re-creates it with the
   localized name on every post, and Android updates a channel's name from that call.
+
+## Known environment issue (seen 2027-01-01, not caused by the code)
+
+- The `language switch on API 34` job hangs inside `ReactiveCircus/android-emulator-runner` and is then killed
+  by the job's 40-minute timeout. Seen twice on 2027-01-01: on the merge commit `2e79f48d` the first attempt hung
+  for 30 minutes, and the re-run was still inside the same step after 9 minutes, where a healthy run finishes that
+  whole job in under 4 minutes. The same tree passed all five jobs on the branch (run 217), and the other two
+  emulator jobs (API 26 and API 35) passed in the same runs.
+- Next time: re-run that one job first. If it hangs again, change the API 34 system image or put a retry around
+  the emulator step instead of re-running the whole matrix.
