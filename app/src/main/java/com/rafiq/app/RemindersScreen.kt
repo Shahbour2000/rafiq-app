@@ -156,6 +156,28 @@ private fun RemindersScreen(
                     }
                 }
             }
+            // Until the Today screen exists, this is where plan 19.1's "not delivered" list is (0060).
+            if (view.missed.isNotEmpty()) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.reminders_not_delivered),
+                        style = RafiqTheme.typography.titleMedium,
+                    )
+                    view.missed.forEach { missed ->
+                        Note(
+                            stringResource(
+                                if (missed.yesterday) {
+                                    R.string.reminders_not_delivered_yesterday
+                                } else {
+                                    R.string.reminders_not_delivered_today
+                                },
+                                stringResource(occasionName(missed.occasion)),
+                                clockTime(missed.time, language),
+                            ),
+                        )
+                    }
+                }
+            }
             if (blocked) {
                 Text(text = stringResource(R.string.reminders_blocked), style = RafiqTheme.typography.bodyMedium)
                 TextButton(
@@ -185,12 +207,24 @@ private fun SwitchRow(label: String, key: String, checked: Boolean, onToggle: (B
     }
 }
 
-/**
- * [label] has one place for the time. The device's own 12- or 24-hour choice decides how it is written, as the
- * time picker above already does, and the digits then follow the app language (0010).
- */
+/** [label] has one place for the time. */
 @Composable
 private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: () -> Unit) {
+    val shown = clockTime(time, language)
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget)) {
+        Text(
+            text = stringResource(label, shown),
+            style = RafiqTheme.typography.bodyLarge,
+        )
+    }
+}
+
+/**
+ * The device's own 12- or 24-hour choice decides how a time is written, as the time picker above already does, and
+ * the digits then follow the app language (0010).
+ */
+@Composable
+private fun clockTime(time: LocalTime, language: String): String {
     val context = LocalContext.current
     // The app language, not the device's: reading the system default here is not observable (lint), and the
     // digits are rewritten for the language afterwards anyway.
@@ -198,13 +232,7 @@ private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: (
     val pattern = stringResource(
         if (DateFormat.is24HourFormat(context)) R.string.time_format_24 else R.string.time_format_12,
     )
-    val shown = localizeDigits(time.format(DateTimeFormatter.ofPattern(pattern, locale)), language)
-    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget)) {
-        Text(
-            text = stringResource(label, shown),
-            style = RafiqTheme.typography.bodyLarge,
-        )
-    }
+    return localizeDigits(time.format(DateTimeFormatter.ofPattern(pattern, locale)), language)
 }
 
 @Composable

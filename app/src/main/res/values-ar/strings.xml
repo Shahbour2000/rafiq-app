@@ -51,6 +51,9 @@
     <string name="reminders_quiet_to">إلى: %1$s</string>
     <string name="reminders_in_quiet">هذا الوقت داخل ساعات الهدوء، فلن يظهر التذكير.</string>
     <string name="reminder_moved_for_quiet">نُقل هذا التذكير بسبب وقت الهدوء</string>
+    <string name="reminders_not_delivered">تذكيرات لم تصل</string>
+    <string name="reminders_not_delivered_today">%1$s: %2$s</string>
+    <string name="reminders_not_delivered_yesterday">%1$s: أمس %2$s</string>
     <string name="library_title">المكتبة</string>
     <string name="library_by_occasion">حسب المناسبة</string>
     <string name="library_by_context">حسب السياق</string>

@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +30,36 @@ class EssentialRemindersTest {
         override fun save(change: DayOverride) = error("not used")
 
         override fun removeOverride(scheduleId: String, date: LocalDate) = error("not used")
+    }
+
+    private fun row(id: String, planned: String, reason: DropReason?): ReminderEntry {
+        val at = LocalDateTime.parse(planned).atZone(ZoneOffset.UTC).toInstant()
+        val shown = if (reason == null) at else null
+        return ReminderEntry("$id@$planned", id, PriorityClass.P3, LocalDateTime.parse(planned).toLocalDate(), at,
+            shown, null, reason, 0)
+    }
+
+    @Test
+    fun whatNeverArrivedTodayAndYesterdayIsListedNewestFirst() {
+        val log = Log()
+        listOf(
+            row("essential:morning", "2026-12-27T07:00", DropReason.LATE),
+            row("essential:evening", "2026-12-29T17:00", DropReason.LATE),
+            row("essential:morning", "2026-12-30T07:00", DropReason.NOT_DELIVERED),
+            row("essential:before_sleep", "2026-12-29T22:00", DropReason.QUIET_HOURS),
+            row("essential:evening", "2026-12-30T17:00", null),
+            row("something:else", "2026-12-30T09:00", DropReason.LATE),
+        ).forEach(log::save)
+
+        val missed = EssentialReminders(Store()).missed(log, LocalDate.parse("2026-12-30"), ZoneOffset.UTC)
+
+        assertEquals(
+            listOf(
+                MissedReminder(EssentialOccasion.MORNING, LocalTime.of(7, 0), yesterday = false),
+                MissedReminder(EssentialOccasion.EVENING, LocalTime.of(17, 0), yesterday = true),
+            ),
+            missed,
+        )
     }
 
     private class Log : ReminderLog {

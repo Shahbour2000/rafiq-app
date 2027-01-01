@@ -27,7 +27,8 @@ fun logNeededFrom(now: Instant, zone: ZoneId): LocalDate = now.minus(LOOK_BACK).
  * showing [ReminderWake.show].
  *
  * [notBefore] is when these schedules took effect: nothing due earlier counts as missed. [window] is how long
- * after its time a reminder may still be shown; the plan sets no number until T13 is measured (19.1).
+ * after its time a reminder may still be shown; the plan sets no number until T13 is measured (19.1). One of the
+ * user's own (P1) is not held to it: it gives way only to a later one of the same schedule.
  */
 fun wakeReminders(
     now: Instant,
@@ -51,8 +52,16 @@ fun wakeReminders(
         // A schedule turned on or edited today does not owe what was due before that.
         .filter { item -> changedAt[item.schedule.id].let { it == null || item.at >= it } }
 
+    // The last day of each schedule that has come, whether decided before or due now.
+    val reached = (logged.map { it.scheduleId to it.date } +
+        due.filter { it.at <= now }.map { it.schedule.id to it.date })
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, days) -> days.maxOf { it } }
+    fun gaveWay(item: Occurrence) = reached[item.schedule.id].let { it != null && it > item.date }
+    fun tooLate(item: Occurrence) = deadline(item, window(item), quiet, zone) < now
+
     // Too late ones leave before the plan, so they take no place under a limit.
-    val (expired, live) = due.partition { deadline(it, window(it), quiet, zone) < now }
+    val (expired, live) = due.partition { tooLate(it) && (it.schedule.priority != PriorityClass.P1 || gaveWay(it)) }
     val plan = planNotifications(live, limits, quiet, zone, shownBefore(logged, schedules))
 
     // The plan moves a waiting item to the end of quiet hours; its row keeps its own time.
@@ -67,9 +76,12 @@ fun wakeReminders(
 
     val (ready, coming) = plan.notifications.partition { it.at <= now }
     val quietNow = quiet != null && now.atZone(zone).toLocalTime() in quiet
+    // Only the user's own are still here past their time. Several of them are one notification, not a burst.
+    val (late, onTime) = ready.partition { n -> n.items.all { tooLate(it.copy(at = own(it))) } }
+    val caughtUp = late.flatMap { it.items }.sortedWith(byClass)
     val show = mutableListOf<Notification>()
     var heldUntil: Instant? = null
-    for (notification in ready) {
+    for (notification in onTime + listOfNotNull(caughtUp.ifEmpty { null }?.let { Notification(now, it) })) {
         if (!quietNow) {
             // Each item with its own time, as its row has it, so an answer finds the row.
             show += Notification(now, notification.items.map { it.copy(at = own(it)) })
@@ -77,12 +89,14 @@ fun wakeReminders(
             continue
         }
         // Delivered late, into quiet hours: nothing is shown now (plan 19).
-        val (held, dropped) = notification.items.partition { it.waitsForQuiet }
+        val (held, dropped) = notification.items.partition {
+            it.waitsForQuiet || it.schedule.priority == PriorityClass.P1
+        }
         if (held.isNotEmpty()) heldUntil = quiet!!.endsAfter(now, zone)
         record += dropped.map { suppressedRow(it, own(it), DropReason.QUIET_HOURS) }
     }
 
-    val snoozed = snoozedReturns(now, logged, schedules, zone, quiet, window)
+    val snoozed = snoozedReturns(now, logged + record, schedules, zone, quiet, window)
     snoozed.show?.let { show += it }
     record += snoozed.record
 

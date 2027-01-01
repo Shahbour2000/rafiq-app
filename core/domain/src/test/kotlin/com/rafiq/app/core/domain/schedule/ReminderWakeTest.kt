@@ -184,6 +184,71 @@ class ReminderWakeTest {
         assertEquals(listOf(listOf("own", "occasion")), phone.wake(at("2026-12-28T07:05")).ids())
     }
 
+    private fun own(id: String, time: String) = daily(id, time, PriorityClass.P1)
+
+    @Test
+    fun oneOfTheUsersOwnShowsHoweverLateAndKeepsItsTime() {
+        val phone = Phone(own("morning", "07:00"))
+        val wake = phone.wake(at("2026-12-28T15:00"))
+        assertEquals(listOf(listOf("morning")), wake.ids())
+        assertEquals(at("2026-12-28T07:00"), wake.show.single().items.single().at)
+        assertEquals(emptyMap<String, DropReason?>(), wake.suppressed())
+    }
+
+    @Test
+    fun severalLateOnesOfHisOwnComeAsOneNotification() {
+        val phone = Phone(own("morning", "07:00"), own("noon", "12:00"))
+        val wake = phone.wake(at("2026-12-28T18:00"))
+        assertEquals(listOf(listOf("morning", "noon")), wake.ids())
+        assertEquals(emptyList<List<String>>(), phone.wake(at("2026-12-28T18:01")).ids())
+    }
+
+    @Test
+    fun anOlderOneOfHisOwnGivesWayToTheNextAndIsLoggedLate() {
+        val phone = Phone(own("morning", "07:00"))
+        val wake = phone.wake(at("2026-12-29T09:00"))
+        assertEquals(listOf(listOf("morning")), wake.ids())
+        assertEquals(at("2026-12-29T07:00"), wake.show.single().items.single().at)
+        assertEquals(DropReason.LATE, wake.record.single { it.plannedAt == at("2026-12-28T07:00") }.suppressed)
+    }
+
+    @Test
+    fun oneOfHisOwnDeliveredIntoQuietHoursWaitsForTheirEnd() {
+        val phone = Phone(own("late", "21:50"))
+        val held = phone.wake(at("2026-12-28T22:05"), quiet = night)
+        assertEquals(emptyList<ReminderEntry>(), held.record)
+        assertEquals(at("2026-12-29T06:00"), held.next)
+        assertEquals(listOf(listOf("late")), phone.wake(at("2026-12-29T06:00"), quiet = night).ids())
+    }
+
+    @Test
+    fun oneOfHisOwnDueInsideQuietHoursIsStillSilenced() {
+        val phone = Phone(own("night", "23:00"))
+        val wake = phone.wake(at("2026-12-28T23:00"), quiet = night)
+        assertEquals(mapOf("night" to DropReason.QUIET_HOURS), wake.suppressed())
+    }
+
+    private fun snoozed(priority: PriorityClass, until: String) = ReminderEntry(
+        "row", "morning", priority, at("2026-12-28T07:00").atZone(cairo).toLocalDate(), at("2026-12-28T07:00"),
+        at("2026-12-28T07:00"), null, null, 1, at(until),
+    )
+
+    @Test
+    fun aSnoozedOneOfHisOwnComesBackHoweverLate() {
+        val phone = Phone(own("morning", "07:00"))
+        phone.log += snoozed(PriorityClass.P1, "2026-12-28T07:30")
+        assertEquals(listOf(listOf("morning")), phone.wake(at("2026-12-28T15:00")).ids())
+    }
+
+    @Test
+    fun aSnoozedOneOfHisOwnThatLandsInQuietHoursWaits() {
+        val phone = Phone(own("morning", "07:00"))
+        phone.log += snoozed(PriorityClass.P1, "2026-12-28T22:30")
+        val wake = phone.wake(at("2026-12-28T22:30"), quiet = night)
+        assertEquals(emptyList<ReminderEntry>(), wake.record)
+        assertEquals(at("2026-12-29T06:00"), wake.next)
+    }
+
     @Test
     fun withNoSchedulesThereIsNoNextAlarm() {
         assertNull(Phone().wake(at("2026-12-28T07:00")).next)

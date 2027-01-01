@@ -1,6 +1,8 @@
 package com.rafiq.app.core.domain.schedule
 
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 /**
  * The three essential occasions (0013) as the user can switch them on. [suggested] is only where the time picker
@@ -14,6 +16,9 @@ enum class EssentialOccasion(val key: String, val suggested: LocalTime) {
 
 data class ReminderChoice(val occasion: EssentialOccasion, val time: LocalTime, val on: Boolean)
 
+/** A reminder that never reached the user (plan 19.1). */
+data class MissedReminder(val occasion: EssentialOccasion, val time: LocalTime, val yesterday: Boolean)
+
 /** The reminder screen's view of the stored schedules. Blocking calls; keep them off the main thread. */
 class EssentialReminders(private val store: ScheduleStore) {
     fun choices(): List<ReminderChoice> {
@@ -25,6 +30,25 @@ class EssentialReminders(private val store: ScheduleStore) {
         }
     }
 
+
+    /**
+     * Those of today and yesterday that were too late or could not be shown, newest first. Older ones are let go:
+     * the list is not a record of what was missed (0012).
+     */
+    fun missed(log: ReminderLog, today: LocalDate, zone: ZoneId): List<MissedReminder> {
+        val occasions = EssentialOccasion.values().associateBy(::id)
+        // A day more: a time moved past midnight belongs to the schedule's day before.
+        return log.since(today.minusDays(2))
+            .filter { it.suppressed == DropReason.LATE || it.suppressed == DropReason.NOT_DELIVERED }
+            .sortedByDescending { it.plannedAt }
+            .mapNotNull { row ->
+                val occasion = occasions[row.scheduleId] ?: return@mapNotNull null
+                val planned = row.plannedAt.atZone(zone)
+                val date = planned.toLocalDate()
+                if (date !in today.minusDays(1)..today) return@mapNotNull null
+                MissedReminder(occasion, planned.toLocalTime(), yesterday = date < today)
+            }
+    }
 
     /** A time the user chose is his own reminder, so class P1 (plan 19). */
     fun set(choice: ReminderChoice) = store.save(

@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: لا يضيع تذكير في صمت (patch على `f668d9d`)
+- تذكير المستخدم (P1) لا يُلغى لتأخره: يظهر بوقته الأصلي، وعدة متأخرة تأتي في تنبيه واحد، ولا يحل محله إلا التالي من نفس الجدول. وإن وصل متأخرًا داخل ساعات الهدوء ينتظر انتهاءها.
+- شاشة التذكيرات تعرض ما لم يصل اليوم وأمس، بلا عدّاد ولا شارة ولا تنبيه.
+- القرار: `docs/DECISIONS/0060-no-reminder-lost-in-silence.md`. بلا migration ولا صلاحية، والنافذة ساعة كما هي.
+- **جديدة:** `docs/DECISIONS/0060-no-reminder-lost-in-silence.md`.
+- **معدّلة:** `ReminderWake.kt`، `Snooze.kt`، `EssentialReminders.kt`، `ReminderScheduler.kt`، `RemindersScreen.kt`، `strings.xml` (اللغتان)، `ReminderWakeTest.kt`، `EssentialRemindersTest.kt`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: مستوى وتيرة خارج المدى لا يوقف التذكيرات (patch على `ae8121d`)
 - مستوى محفوظ أقل من 0 أو أكبر من 2 يُعامل كأقرب مستوى، بدل خطأ كان يوقف كل التذكيرات (بند 2 من `docs/CLAUDE_FIX_LIST_2027-01-01.md`).
 - بلا قرار جديد ولا شاشة ولا migration ولا نص واجهة ولا صلاحية.

@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2027-01-02: no reminder lost in silence
+
+- Item 3 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: P1 no longer expires (`ReminderWake.kt`, `Snooze.kt`); what did not arrive is listed on the reminders screen (0060).
+- Run here: the domain tests (246), the tool tests and the repository checks. The app code has not been built or run: there is no Android SDK here.
+- Still open: item 1 of that list also decides this one. Every essential reminder is P1 today; if they become P3 they expire after the hour again, and only the list says so. B22 and T13 are untouched.
+
 ## 2027-01-02: a stored cadence level out of range
 
 - Item 2 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: `essentialOccasions` coerces the level to 0..2, so a bad row no longer stops every reminder. Test in `CadenceTest.kt`.

@@ -17,6 +17,7 @@ import com.rafiq.app.core.domain.prayer.AdhanPrayerCalculator
 import com.rafiq.app.core.domain.prayer.PrayerTimetable
 import com.rafiq.app.core.domain.schedule.EssentialReminders
 import com.rafiq.app.core.domain.schedule.Limits
+import com.rafiq.app.core.domain.schedule.MissedReminder
 import com.rafiq.app.core.domain.schedule.PrayerTimes
 import com.rafiq.app.core.domain.schedule.QuietChoice
 import com.rafiq.app.core.domain.schedule.QuietHoursSetting
@@ -29,6 +30,7 @@ import com.rafiq.app.core.domain.schedule.occasionWindow
 import com.rafiq.app.core.domain.schedule.runCadence
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.Executors
 
@@ -36,7 +38,11 @@ import java.util.concurrent.Executors
 private val FIXED_TIME_WINDOW = Duration.ofHours(1)
 
 /** What the reminders screen shows. */
-internal data class ReminderView(val choices: List<ReminderChoice>, val quiet: QuietChoice)
+internal data class ReminderView(
+    val choices: List<ReminderChoice>,
+    val quiet: QuietChoice,
+    val missed: List<MissedReminder>,
+)
 
 /**
  * Runs the domain's reminder rules on the phone and keeps one alarm armed for the next of them (plan 19).
@@ -53,7 +59,11 @@ internal class ReminderScheduler(private val context: Context) {
     fun refresh() = run(null) {}
 
     /** [onResult] is called on the main thread. */
-    fun view(onResult: (ReminderView) -> Unit) = run(null) { deliver(onResult) }
+    fun view(onResult: (ReminderView) -> Unit) {
+        // A wake first, so what has just been found too late is already in the list.
+        refresh()
+        run(null) { deliver(onResult) }
+    }
 
     /** Saves the choice, arms for it, and returns all of them on the main thread. */
     fun set(choice: ReminderChoice, onResult: (ReminderView) -> Unit) = run(null) {
@@ -71,9 +81,12 @@ internal class ReminderScheduler(private val context: Context) {
     }
 
     private fun deliver(onResult: (ReminderView) -> Unit) {
+        val reminders = EssentialReminders(stores.schedules)
+        val zone = ZoneId.systemDefault()
         val view = ReminderView(
-            EssentialReminders(stores.schedules).choices(),
+            reminders.choices(),
             QuietHoursSetting(stores.settings).choice(),
+            reminders.missed(stores.log, LocalDate.now(zone), zone),
         )
         main.post { onResult(view) }
     }

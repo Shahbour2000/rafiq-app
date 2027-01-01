@@ -24,7 +24,8 @@ internal data class Returns(val show: Notification?, val record: List<ReminderEn
 
 /**
  * The snoozed rows of [logged] at [now]. Those that are due come back as one notification; those that no longer
- * should, because the reminder is off, their window has passed or quiet hours dropped them, are let go.
+ * should, because the reminder is off, their window has passed or quiet hours dropped them, are let go. One of the
+ * user's own waits out quiet hours instead, and passes only when a later one of its schedule has come.
  */
 internal fun snoozedReturns(
     now: Instant,
@@ -53,9 +54,11 @@ internal fun snoozedReturns(
         }
         val item = Occurrence(schedule.copy(priority = row.priority), row.date, until)
         val quietNow = quiet != null && now.atZone(zone).toLocalTime() in quiet
+        val own = row.priority == PriorityClass.P1
+        val gaveWay = logged.any { it.scheduleId == row.scheduleId && it.date > row.date }
         when {
-            deadline(item, window(item), quiet, zone) < now -> record += cleared
-            quietNow && item.waitsForQuiet -> waiting += quiet!!.endsAfter(now, zone)
+            deadline(item, window(item), quiet, zone) < now && (!own || gaveWay) -> record += cleared
+            quietNow && (item.waitsForQuiet || own) -> waiting += quiet!!.endsAfter(now, zone)
             quietNow -> record += cleared
             else -> {
                 back += item.copy(at = row.plannedAt)

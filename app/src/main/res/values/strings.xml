@@ -55,6 +55,9 @@
     <string name="reminders_quiet_to">Until: %1$s</string>
     <string name="reminders_in_quiet">This time is in quiet hours, so the reminder will not show.</string>
     <string name="reminder_moved_for_quiet">Moved because of quiet hours</string>
+    <string name="reminders_not_delivered">Reminders that did not arrive</string>
+    <string name="reminders_not_delivered_today">%1$s: %2$s</string>
+    <string name="reminders_not_delivered_yesterday">%1$s: yesterday %2$s</string>
     <string name="library_title">Library</string>
     <string name="library_by_occasion">By occasion</string>
     <string name="library_by_context">By context</string>
