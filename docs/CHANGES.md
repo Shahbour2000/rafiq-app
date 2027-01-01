@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-01: المكتبة في اختبار سهولة الوصول (patch على `9871110`)
+- اختبار العناصر يمرّ الآن على المكتبة أيضًا (بالمحتوى التجريبي) باللغتين وبالحجمين: صفوف القوائم لها اسم ومقاس 48dp، ولا نص مقصوص.
+- القرار: `docs/DECISIONS/0057-library-accessibility.md`. بلا شاشة ولا migration ولا نص واجهة، ولا تغيير في كود التطبيق.
+- **جديدة:** `app/src/androidTest/java/com/rafiq/app/LibraryTestSupport.kt`، `docs/DECISIONS/0057-library-accessibility.md`.
+- **معدّلة:** `AccessibleControlsTest.kt`، `LibraryScreenTest.kt`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-01: الشاشات بخط مضاعف (patch على `caf9413`)
 - اختبار العناصر يعمل الآن أيضًا بحجم خط النظام 200% باللغتين، ويفشل إن قُصّ نص من أسفله، أو اختفى عدد المسبحة أو زرها، أو فقد عنصر اسمه أو مقاسه.
 - القرار: `docs/DECISIONS/0056-twice-the-font-size.md`. بلا شاشة ولا migration ولا نص واجهة.

@@ -14,38 +14,14 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.rafiq.app.core.data.content.openContentStore
 import com.rafiq.app.core.domain.LanguageChoice
-import com.rafiq.app.core.domain.content.Library
 import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 
-private const val DATABASE = "content-test.db"
 private const val WAIT_MS = 10_000L
-
-/**
- * Gives the app the synthetic content.db before the activity starts. The asset is built by
- * `tools/build_content.py content/schema/fixtures/valid/library.json` into src/androidTest/assets.
- */
-private class FixtureLibraryRule : ExternalResource() {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val app get() = instrumentation.targetContext.applicationContext as RafiqApplication
-
-    override fun before() {
-        app.deleteDatabase(DATABASE)
-        app.testLibrary = Library(
-            openContentStore(app, DATABASE) { instrumentation.context.assets.open("content-fixture.db") },
-        )
-    }
-
-    override fun after() {
-        app.testLibrary = null
-        app.deleteDatabase(DATABASE)
-    }
-}
 
 /** The Library in both languages, over Room and a real database file. No religious text is involved. */
 @RunWith(AndroidJUnit4::class)

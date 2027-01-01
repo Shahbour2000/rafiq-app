@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: the Library in the accessibility walk
+
+- `AccessibleControlsTest` walks the Library too; the fixture rule moved to `LibraryTestSupport.kt` (plan 16, 25). No app code changed.
+- Run here: the repository checks. The tests have not been compiled or run: there is no Android SDK here, so the first CI run is their test.
+
 ## 2027-01-01: the screens at twice the font size
 
 - Two more cases of `AccessibleControlsTest` (plan 16, 25). No app code changed.

@@ -11,8 +11,10 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,7 +41,8 @@ private class NormalFontRule : ExternalResource() {
 
 /**
  * Every control has words for TalkBack and is at least 48 dp each way, in both languages (plan 16, 25). Walks the
- * screens that need no content: the shell, the explanation dialog, the counter, reminders and the specimen.
+ * screens: the shell, the explanation dialog, the counter, reminders, the specimen and, over the synthetic content,
+ * the Library.
  * The layout size is measured, not the touch bounds, which Compose widens by itself and so would always pass.
  * Problems are collected over the whole walk, so that one run names them all.
  *
@@ -55,6 +58,9 @@ class AccessibleControlsTest {
     val font: ExternalResource = NormalFontRule()
 
     @get:Rule(order = 2)
+    val content: ExternalResource = FixtureLibraryRule()
+
+    @get:Rule(order = 3)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val problems = mutableListOf<String>()
@@ -86,9 +92,10 @@ class AccessibleControlsTest {
         compose.waitForIdle()
 
         await(button(R.string.reminder_channel))
-        // Three languages, the counter, the floating counter, reminders and the specimen.
-        check("shell", atLeast = 7)
+        // Three languages, the counter, the Library, the floating counter, reminders and the specimen.
+        check("shell", atLeast = 8)
         explanationDialog()
+        library()
 
         open(R.string.tasbeeh_title)
         await(hasTestTag(TASBEEH_BUTTON_TAG))
@@ -121,6 +128,28 @@ class AccessibleControlsTest {
         compose.waitForIdle()
     }
 
+    /** The list of collections, then one of them opened. */
+    private fun library() {
+        compose.onNodeWithTag(LIBRARY_OPEN_TAG).performScrollTo().performClick()
+        val collection = hasTestTag(LIBRARY_COLLECTION_TAG + "fixture_collection")
+        scrollInLibrary(collection)
+        // Only the tagged rows are controls here: a link inside an attribution is a run of text.
+        check("library", atLeast = 1, hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.TestTag))
+        compose.onNode(collection).performClick()
+        scrollInLibrary(hasText("عينة اختبار ثانية"))
+        cutText("library collection")
+        back()
+        scrollInLibrary(collection)
+        back()
+    }
+
+    /** content.db is read off the main thread, and the list composes only what is near the screen. */
+    private fun scrollInLibrary(matcher: SemanticsMatcher) {
+        compose.waitUntil(LanguageTestSupport.TIMEOUT_MS) {
+            runCatching { compose.onNodeWithTag(LIBRARY_LIST_TAG).performScrollToNode(matcher) }.isSuccess
+        }
+    }
+
     /** With quiet hours on, for their two times, and off again so the next test starts the same. */
     private fun reminders() {
         open(R.string.reminder_channel)
@@ -150,10 +179,10 @@ class AccessibleControlsTest {
         }
     }
 
-    private fun check(screen: String, atLeast: Int) {
+    private fun check(screen: String, atLeast: Int, controls: SemanticsMatcher = hasClickAction()) {
         cutText(screen)
         val smallest = with(compose.density) { 48.dp.roundToPx() }
-        val nodes = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        val nodes = compose.onAllNodes(controls).fetchSemanticsNodes()
         if (nodes.size < atLeast) problems += "$screen: ${nodes.size} controls, expected at least $atLeast"
         nodes.forEach { node ->
             val words = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
