@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: the Room schema from CI
+
+- CI rebuilds `core:data` without the cache, checks that no committed schema changed and uploads `core/data/schemas` as `room-schema` (`tools/check_room_schema.py`).
+- Run here: the tool tests (186) and the repository checks. The Gradle step has not run: there is no Android SDK here, so the first CI run is its test.
+
 ## 2027-01-01: the string check covers XML, plurals and format values
 
 - `tools/check_strings.py` (plan 25): hard-coded text in XML and the manifest, the plural forms per language, and equal format values in translations.

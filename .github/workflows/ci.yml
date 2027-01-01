@@ -163,6 +163,25 @@ jobs:
       - name: No secrets in the APK
         run: python3 tools/check_secrets.py --apk app/build/outputs/apk/debug/*.apk
 
+      # The build cache restores compiled classes without the schema files, so this module is built again.
+      - name: Export the Room schema
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain --stacktrace --no-build-cache --rerun-tasks :core:data:assembleDebug 2>&1 |
+            tee schema.log || { python3 tools/ci_annotate.py schema.log "Room schema export"; exit 1; }
+
+      - name: Committed Room schemas are unchanged
+        run: python3 tools/check_room_schema.py .
+
+      - name: Upload the Room schema
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: room-schema
+          path: core/data/schemas/
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Upload debug APK (main only)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

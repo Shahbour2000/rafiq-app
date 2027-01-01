@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-01: مخطط Room من CI (patch على `b8476cd`)
+- CI يصدّر مخطط `user.db` ويرفعه artifact باسم `room-schema`، ويفشل إن تغيّر مخطط إصدار مسجَّل في المستودع (التغيير يحتاج إصدارًا جديدًا وترحيلًا). الإصدار غير المسجَّل بعد تحذير فقط.
+- **المطلوب من صاحب المشروع:** من run أخضر، نزّل `room-schema` وفكّه في `core/data/schemas/` دون تعديل، ثم commit. ويتكرر مع كل إصدار جديد.
+- القرار: `docs/DECISIONS/0052-room-schema.md`. بلا migration ولا نص واجهة.
+- **جديدة:** `tools/check_room_schema.py`، `tools/tests/test_check_room_schema.py`، `docs/DECISIONS/0052-room-schema.md`.
+- **معدّلة:** `.github/workflows/ci.yml`، `docs/STATUS.md`، `docs/DATABASE.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-01: استكمال فحص النصوص (patch على `027f5d9`)
 - `tools/check_strings.py` يفحص الآن XML والـmanifest (نص مقروء بدل مرجع)، وصيغ الجمع (الستة كلها في العربية، و`one` و`other` في الإنجليزية)، وأن الترجمة تأخذ نفس متغيرات التنسيق (`%1$s` وأمثالها) بأي ترتيب.
 - المستودع يمر. لا صيغ جمع فيه بعد. بلا شاشة ولا migration ولا نص واجهة.

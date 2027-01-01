@@ -26,7 +26,7 @@ What that closure does not prove: the owner-side items below (signing-key backup
 
 ## Not in the repo, needs doing
 
-- **The exported Room schema** (`core/data/schemas/`) is not committed, although `docs/DATABASE.md` says it must be. A local Gradle build writes it.
+- **The exported Room schema** (`core/data/schemas/`) is not committed, although `docs/DATABASE.md` says it must be. CI hands it out as the artifact `room-schema` (0052).
 - **What the string check does not cover** is listed under "Limits" in `tools/check_strings.py` (a text scanner, not a Kotlin parser).
 
 ## Next items, in order, each as an acceptance test
@@ -92,8 +92,9 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 24. **A restart is not ignoring a reminder** (plan 19.2). Written: a reminder shown before the phone restarted and not answered is recorded `CLEARED`, not ignored; `ReminderRunnerTest.kt`, `ReminderLogTest.kt`. No migration, no new string. Proposed: `docs/DECISIONS/0048`. Landed as `148c4d0`; CI green, as reported by the owner.
 25. **Delivery figures readable on a phone** (plan 19.1, T13). Written: a debug build writes the last 14 days by class, and the standby bucket, to logcat (`adb logcat -d -s RafiqDelivery`); `deliveryLines` and its tests. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0049`. Landed as `1ed7df4`; CI green, as reported by the owner.
 26. **Secret scan of the repository and the APK** (plan 15, 25). Written: `tools/check_secrets.py`, its tests and two CI steps. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0050`. Landed as `027f5d9`; CI green, as reported by the owner.
-27. **The string check covers XML, plurals and format values** (plan 25). Written: `tools/check_strings.py` and its tests. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0051`.
-28. Still to do: a screen for the place; running the cadence rule; the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
+27. **The string check covers XML, plurals and format values** (plan 25). Written: `tools/check_strings.py` and its tests. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0051`. Landed as `b8476cd`; CI green, as reported by the owner.
+28. **The Room schema from CI** (plan 25). Written: `tools/check_room_schema.py`, its tests, and CI steps that export the schema, refuse a change to a committed version and upload it. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0052`.
+29. Still to do: a screen for the place; running the cadence rule; the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
@@ -101,6 +102,7 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 - The sunnah.com licence.
 - The Rowwad translation's licence: its page does not mention apps or offline copies (0023).
 - Which second source verses are compared with (0030; recommendation pending in 0023).
+- The Room schema file: download the `room-schema` artifact of a green run into `core/data/schemas/` and commit it (0052).
 - Measured lateness (T13) and the 24-hour battery test: his phones (the figures: item 25 above).
 
 ## Stated by the owner on 2026-12-30
@@ -160,6 +162,7 @@ python3 tools/check_contrast.py .
 python3 tools/check_design_tokens.py .
 python3 tools/check_contracts.py .
 python3 tools/check_no_adhan.py .
+python3 tools/check_room_schema.py .    # after a build
 python3 tools/check_secrets.py .
 python3 tools/build_content.py content/schema/fixtures/valid/minimal.json --check
 ```
