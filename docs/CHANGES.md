@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-01: فحص الأسرار في المستودع والـAPK (patch على `1ed7df4`)
+- `tools/check_secrets.py` يرفض أشكال المفاتيح المعروفة (مفاتيح خاصة، AWS، Google، GitHub، Groq، مفتاح Supabase السري، مفاتيح `sk-`) ومخازن المفاتيح وملفات `.env`، ويستثني `ci/debug.keystore` و`.env.example`. لا يطبع ما وجده، بل الملف والسطر والنوع.
+- يعمل في CI على ملفات المستودع، وعلى محتويات APK الـdebug قبل رفعه.
+- القرار: `docs/DECISIONS/0050-secret-scan.md`.
+- **جديدة:** `tools/check_secrets.py`، `tools/tests/test_check_secrets.py`، `docs/DECISIONS/0050-secret-scan.md`.
+- **معدّلة:** `.github/workflows/ci.yml`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-01: قراءة تأخير التذكيرات من الهاتف (patch على `148c4d0`)
 - نسخة الـdebug تكتب في logcat أرقام آخر 14 يومًا لكل فئة أولوية (عُرض، تأخر أكثر من اللازم، لم يُسلَّم، وسيط التأخير وأقصاه) وفئة الاستعداد (standby bucket). للقراءة: `adb logcat -d -s RafiqDelivery` بعد تذكير بقليل. فتح التطبيق يكتب الأرقام أيضًا، لكن فئة الاستعداد حينها تكون دائمًا 10 (نشط).
 - أعداد ومدد فقط، ولا يخرج شيء من الهاتف، ونسخة الإصدار لا تكتب شيئًا. بلا شاشة ولا migration ولا نص واجهة.

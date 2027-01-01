@@ -51,6 +51,9 @@ jobs:
       - name: No adhan in the build (no audio, no prayer notification code)
         run: python3 tools/check_no_adhan.py .
 
+      - name: No secrets in the repository
+        run: python3 tools/check_secrets.py .
+
       - name: Contracts (schemas, fixtures, derived size limits)
         run: python3 tools/check_contracts.py .
 
@@ -156,6 +159,9 @@ jobs:
 
       - name: APK size report
         run: python3 tools/apk_size_report.py app/build/outputs/apk/debug/*.apk >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No secrets in the APK
+        run: python3 tools/check_secrets.py --apk app/build/outputs/apk/debug/*.apk
 
       - name: Upload debug APK (main only)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

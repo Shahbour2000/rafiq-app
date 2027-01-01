@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: secret scan of the repository and the APK
+
+- `tools/check_secrets.py` and two CI steps (plan 15, 25). Findings name the file, line and kind, never the value.
+- Run here: the tool tests (171) and the repository checks; the scan passes on the repository. It has not run on a Rafiq APK: the first CI run does that.
+
 ## 2027-01-01: delivery figures readable on a phone
 
 - A debuggable build writes the delivery figures of the last 14 days and the standby bucket to logcat, tag `RafiqDelivery` (plan 19.1, T13). No screen.
