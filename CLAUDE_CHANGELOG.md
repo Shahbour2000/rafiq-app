@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: network and permission rules
+
+- `tools/check_network.py` and `check_manifest.py --apk` (plan 15), two CI steps.
+- Run here: the tool tests (203) and the repository checks. `aapt2` is not available here, so the APK check ran only against a stand-in; the first CI run is its test on a real APK.
+
 ## 2027-01-01: the Room schema from CI
 
 - CI rebuilds `core:data` without the cache, checks that no committed schema changed and uploads `core/data/schemas` as `room-schema` (`tools/check_room_schema.py`).

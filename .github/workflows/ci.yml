@@ -54,6 +54,9 @@ jobs:
       - name: No secrets in the repository
         run: python3 tools/check_secrets.py .
 
+      - name: Web addresses and libraries the app must not have
+        run: python3 tools/check_network.py .
+
       - name: Contracts (schemas, fixtures, derived size limits)
         run: python3 tools/check_contracts.py .
 
@@ -162,6 +165,12 @@ jobs:
 
       - name: No secrets in the APK
         run: python3 tools/check_secrets.py --apk app/build/outputs/apk/debug/*.apk
+
+      # Libraries merge their manifests into the APK, which the check of the source manifest cannot see.
+      - name: Permissions of the built APK
+        run: >-
+          python3 tools/check_manifest.py --apk "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          app/build/outputs/apk/debug/*.apk
 
       # The build cache restores compiled classes without the schema files, so this module is built again.
       - name: Export the Room schema

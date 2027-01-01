@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-01: فحص الشبكة وصلاحيات الـAPK (patch على `1fb2f67`)
+- CI يفشل إن كان في كود التطبيق أو موارده عنوان ويب (لا مضيف مسموح حاليًا، والعنوان غير المشفَّر مرفوض دائمًا)، أو مكتبة تقارير أعطال أو تتبّع أو إعلانات.
+- CI يقرأ صلاحيات الـAPK المبني نفسه بعد دمج manifests المكتبات، ويطبّق عليها قائمة الصلاحيات المسموحة. لا صلاحية جديدة.
+- القرار: `docs/DECISIONS/0053-network-and-permission-checks.md`. بلا شاشة ولا migration ولا نص واجهة.
+- **جديدة:** `tools/check_network.py`، `tools/tests/test_check_network.py`، `tools/tests/test_check_apk_permissions.py`، `docs/DECISIONS/0053-network-and-permission-checks.md`.
+- **معدّلة:** `tools/check_manifest.py`، `.github/workflows/ci.yml`، `README.md`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-01: مخطط Room من CI (patch على `b8476cd`)
 - CI يصدّر مخطط `user.db` ويرفعه artifact باسم `room-schema`، ويفشل إن تغيّر مخطط إصدار مسجَّل في المستودع (التغيير يحتاج إصدارًا جديدًا وترحيلًا). الإصدار غير المسجَّل بعد تحذير فقط.
 - **المطلوب من صاحب المشروع:** من run أخضر، نزّل `room-schema` وفكّه في `core/data/schemas/` دون تعديل، ثم commit. ويتكرر مع كل إصدار جديد.

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Manifest security baseline check (0005 R12). Usage: check_manifest.py [repo_root]
+   or: check_manifest.py --apk AAPT2 APK...  (the permissions of the built APK, libraries' manifests merged in)
 Fails on: no allowBackup=false; usesCleartextTraffic not false; missing backup rule files; a
 uses-permission outside ALLOWED_PERMISSIONS (and any uses-permission-sdk-23); an exported component that is
 neither a MAIN/LAUNCHER entry nor listed in SYSTEM_BOUND_SERVICES with its system permission; a specialUse
 foreground service without its written justification; missing autoStoreLocales metadata.
 """
+import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -92,10 +95,51 @@ def check(manifest: Path):
     return problems
 
 
+# androidx.core declares and uses this one, under the app's own name, to keep runtime receivers private.
+OWN_PERMISSION = ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+USES = re.compile(r"^(uses-permission(?:-sdk-23)?): name='([^']+)'")
+
+
+def apk_problems(dump: str):
+    """Reads the output of `aapt2 dump permissions`."""
+    package = re.search(r"^package: (\S+)", dump, re.M)
+    if not package:
+        return ["the dump names no package: nothing was checked"]
+    allowed = ALLOWED_PERMISSIONS | {package.group(1) + OWN_PERMISSION}
+    problems = []
+    for found in filter(None, map(USES.match, dump.splitlines())):
+        element, name = found.groups()
+        if element != "uses-permission":
+            problems.append(f"{element} is not used here: {name}")
+        elif name not in allowed:
+            problems.append(f"permission not in the allowlist: {name}")
+    return problems
+
+
+def check_apks(aapt2: str, apks):
+    problems = []
+    for apk in apks:
+        run = subprocess.run([aapt2, "dump", "permissions", apk], capture_output=True, text=True)
+        if run.returncode:
+            found = [f"aapt2 failed: {run.stderr.strip()}"]
+        else:
+            found = apk_problems(run.stdout)
+        problems += [f"{Path(apk).name}: {p}" for p in found]
+    return problems
+
+
 def main(argv):
+    if argv[1:2] == ["--apk"]:
+        if len(argv) < 4:
+            print("check_manifest: --apk needs aapt2 and at least one APK")
+            return 2
+        return report(check_apks(argv[2], argv[3:]))
     root = Path(argv[1]).resolve() if len(argv) > 1 else Path.cwd()
     manifest = root / "app" / "src" / "main" / "AndroidManifest.xml"
-    problems = check(manifest)
+    return report(check(manifest))
+
+
+def report(problems):
     for p in problems:
         print(p)
     print(f"check_manifest: {len(problems)} problem(s)")

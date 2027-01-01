@@ -25,6 +25,7 @@ python3 -m unittest discover -s tools/tests
 python3 tools/check_strings.py .
 python3 tools/check_modules.py .
 python3 tools/check_manifest.py .
+python3 tools/check_network.py .
 python3 tools/check_workflows.py .
 python3 tools/check_contrast.py .
 ```
