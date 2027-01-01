@@ -22,6 +22,7 @@ Version 5, in `core/data` (`userdata/`). Tables and retention classes are declar
 - Ids are UUIDs; every table has `updated_at` and `deleted_at`.
 - The exported schema is written to `core/data/schemas/` by the build and must be committed: migration tests need it. CI uploads it as `room-schema` and fails if a committed version changed (0052).
 - No destructive fallback. A version bump needs a tested migration. 1 to 2 adds `notification_log`, 2 to 3 adds `schedule` and `schedule_override` (0034), 3 to 4 adds `prayer_settings`, `quiet_hours` and `cadence` (0041), 4 to 5 adds `notification_log.snoozed_until` (0043); the older file is first copied to `user.db.before-migration` (0029).
+- A file SQLite finds damaged is first copied to `user.db.damaged` (later damage to `user.db.damaged-latest`), with its logs, because Android deletes a corrupt database (0055). Nothing restores it yet.
 - The retention job for A1 rows does not exist yet.
 
 ## content.db

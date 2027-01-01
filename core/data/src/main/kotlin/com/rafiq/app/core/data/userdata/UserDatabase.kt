@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.rafiq.app.core.domain.userdata.UserSchema
+import com.rafiq.app.core.domain.userdata.keepDamagedCopy
 
 /**
  * user.db (plan 8). No destructive migration fallback is configured, on purpose: a version bump without a
@@ -42,7 +43,9 @@ abstract class UserDatabase : RoomDatabase() {
          * the main thread. Another [name] is for tests.
          */
         fun open(context: Context, name: String = FILE_NAME): UserDatabase {
-            keepCopyBeforeMigration(context, name)
+            // A damaged file is kept aside, and then neither replaces nor removes the copy of an earlier version.
+            val file = context.getDatabasePath(name)
+            if (isSound(file)) keepCopyBeforeMigration(context, name) else keepDamagedCopy(file)
             return Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, name)
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()

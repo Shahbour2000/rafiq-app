@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: a damaged user.db is copied first
+
+- `keepDamagedCopy` in `core:domain`, `isSound` in `core:data`, used by `UserDatabase.open` (plan 22).
+- Run here: the domain tests (232) and the repository checks. The Room module and the instrumented test have not been compiled or run: there is no Android SDK here, so the first CI run is their test.
+
 ## 2027-01-01: controls named and at least 48 dp
 
 - `AccessibleControlsTest` (plan 16, 25); 48 dp height on the text buttons of reminders and the floating counter's dialog.
