@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-01: delivery figures readable on a phone
+
+- A debuggable build writes the delivery figures of the last 14 days and the standby bucket to logcat, tag `RafiqDelivery` (plan 19.1, T13). No screen.
+- Run here: the domain tests (228), the tool tests, the repository checks, and a type check of the reminder files against stubs. The Android build is CI's; the lines have not been seen on a phone.
+
 ## 2027-01-01: a restart is not ignoring a reminder
 
 - A reminder shown before the phone restarted, with no answer, is `CLEARED` instead of `IGNORED` (plan 19.2). It is no evidence for the cadence rule and is not shown again.

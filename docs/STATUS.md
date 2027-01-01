@@ -89,8 +89,9 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 21. **A tap on a reminder is not ignoring it** (plan 19.2). Written: `ReminderRunner.opened` and the `OPENED` outcome with their tests; the tap carries the reminder to `MainActivity`. No migration, no new string. Proposed: `docs/DECISIONS/0045`. Landed as `b1bd952`; CI green, as reported by the owner.
 22. **A reminder shows the time it was due** (plan 19.1). Written: the notification carries its own time instead of the time it arrived, with an instrumented test. No migration, no new string. Proposed: `docs/DECISIONS/0046`. Landed as `a0afff7`; CI green, as reported by the owner.
 23. **Daylight-saving days** (plan 19). Written: a time the clock skips is due at the first minute after the gap, and quiet hours never end in the past in a repeated hour; `LocalTimes.kt` and the tests. No migration, no new string. Proposed: `docs/DECISIONS/0047`. Landed as `96b52c8`; CI green, as reported by the owner.
-24. **A restart is not ignoring a reminder** (plan 19.2). Written: a reminder shown before the phone restarted and not answered is recorded `CLEARED`, not ignored; `ReminderRunnerTest.kt`, `ReminderLogTest.kt`. No migration, no new string. Proposed: `docs/DECISIONS/0048`.
-25. Still to do: a screen for the place; running the cadence rule; the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
+24. **A restart is not ignoring a reminder** (plan 19.2). Written: a reminder shown before the phone restarted and not answered is recorded `CLEARED`, not ignored; `ReminderRunnerTest.kt`, `ReminderLogTest.kt`. No migration, no new string. Proposed: `docs/DECISIONS/0048`. Landed as `148c4d0`; CI green, as reported by the owner.
+25. **Delivery figures readable on a phone** (plan 19.1, T13). Written: a debug build writes the last 14 days by class, and the standby bucket, to logcat (`adb logcat -d -s RafiqDelivery`); `deliveryLines` and its tests. No screen, no migration, no new string. Proposed: `docs/DECISIONS/0049`.
+26. Still to do: a screen for the place; running the cadence rule; the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 
@@ -98,7 +99,7 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 - The sunnah.com licence.
 - The Rowwad translation's licence: its page does not mention apps or offline copies (0023).
 - Which second source verses are compared with (0030; recommendation pending in 0023).
-- Measured lateness (T13) and the 24-hour battery test: his phones.
+- Measured lateness (T13) and the 24-hour battery test: his phones (the figures: item 25 above).
 
 ## Stated by the owner on 2026-12-30
 

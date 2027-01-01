@@ -71,4 +71,30 @@ class DeliveryReportTest {
     fun olderRowsAreLeftOut() {
         assertEquals(emptyMap<PriorityClass, Delivery>(), report(row(date = day.minusDays(1))))
     }
+
+    private fun lines(vararg rows: ReminderEntry) = deliveryLines(rows.toList(), day.plusDays(13), night, cairo)
+
+    @Test
+    fun theLinesSayThePeriodAndEachClassInOrder() {
+        assertEquals(
+            listOf(
+                "14 days from 2026-12-28",
+                "P1: shown 1, too late 0, not delivered 0, late median 120 s, worst 120 s",
+                "P3: shown 0, too late 1, not delivered 1, late median -, worst -",
+            ),
+            lines(
+                row(reason = DropReason.LATE),
+                row(reason = DropReason.NOT_DELIVERED),
+                row(late = 2, priority = PriorityClass.P1),
+            ),
+        )
+    }
+
+    @Test
+    fun theLinesCoverTodayAndTheThirteenDaysBefore() {
+        assertEquals(
+            listOf("14 days from 2026-12-28", "nothing shown or missed"),
+            lines(row(date = day.minusDays(1))),
+        )
+    }
 }

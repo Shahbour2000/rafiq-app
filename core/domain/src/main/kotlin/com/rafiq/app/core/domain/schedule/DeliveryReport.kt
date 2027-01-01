@@ -44,3 +44,21 @@ fun deliveryReport(
             worst = lateness.lastOrNull(),
         )
     }
+
+/** The period the owner's figures cover (plan 19.1). */
+private const val DAYS = 14
+
+/** The first day [deliveryLines] needs from the log. */
+fun deliverySince(today: LocalDate): LocalDate = today.minusDays(DAYS - 1L)
+
+/** [deliveryReport] of the last 14 days as the text a debug build writes for the owner (0049). Never shown. */
+fun deliveryLines(entries: List<ReminderEntry>, today: LocalDate, quiet: QuietHours?, zone: ZoneId): List<String> {
+    val since = deliverySince(today)
+    val classes = deliveryReport(entries, since, quiet, zone).toSortedMap().map { (priority, delivery) ->
+        fun seconds(late: Duration?) = late?.let { "${it.seconds} s" } ?: "-"
+        "$priority: shown ${delivery.shown}, too late ${delivery.tooLate}, " +
+            "not delivered ${delivery.notDelivered}, " +
+            "late median ${seconds(delivery.median)}, worst ${seconds(delivery.worst)}"
+    }
+    return listOf("$DAYS days from $since") + classes.ifEmpty { listOf("nothing shown or missed") }
+}

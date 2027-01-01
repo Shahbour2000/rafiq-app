@@ -3,8 +3,11 @@ package com.rafiq.app
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -19,6 +22,8 @@ import com.rafiq.app.core.domain.schedule.QuietChoice
 import com.rafiq.app.core.domain.schedule.QuietHoursSetting
 import com.rafiq.app.core.domain.schedule.ReminderChoice
 import com.rafiq.app.core.domain.schedule.ReminderRunner
+import com.rafiq.app.core.domain.schedule.deliveryLines
+import com.rafiq.app.core.domain.schedule.deliverySince
 import com.rafiq.app.core.domain.schedule.essentialOccasions
 import com.rafiq.app.core.domain.schedule.occasionWindow
 import java.time.Duration
@@ -123,12 +128,28 @@ internal class ReminderScheduler(private val context: Context) {
                     now.minusMillis(SystemClock.elapsedRealtime()),
                 )
                 arm(next)
+                if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) logDelivery(now, zone)
             } catch (e: RuntimeException) {
                 Log.e("RafiqReminder", "reminders were not refreshed", e)
             } finally {
                 onDone?.invoke()
 
             }
+        }
+    }
+
+    /**
+     * The owner's figures for T13 (plan 19.1), in a debug build only: counts and delays, no content, read with
+     * `adb logcat -d -s RafiqDelivery` (0049).
+     */
+    private fun logDelivery(now: Instant, zone: ZoneId) {
+        val today = now.atZone(zone).toLocalDate()
+        deliveryLines(stores.log.since(deliverySince(today)), today, stores.settings.quietHours(), zone)
+            .forEach { Log.i("RafiqDelivery", it) }
+        // 10 active, 20 working set, 30 frequent, 40 rare, 45 restricted.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val bucket = context.getSystemService(UsageStatsManager::class.java).appStandbyBucket
+            Log.i("RafiqDelivery", "standby bucket $bucket")
         }
     }
 
