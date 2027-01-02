@@ -37,6 +37,7 @@ fun ShellScreen(
     onOpenTasbeeh: () -> Unit,
     onStartFloatingCounter: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenPrayer: () -> Unit,
     onOpenLibrary: (() -> Unit)?,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = RafiqTheme.colors.background) {
@@ -121,6 +122,16 @@ fun ShellScreen(
                     .heightIn(min = RafiqTheme.spacing.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.reminder_channel))
+            }
+
+            Button(
+                onClick = onOpenPrayer,
+                shape = RafiqTheme.shapes.interactive,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = RafiqTheme.spacing.minTouchTarget),
+            ) {
+                Text(text = stringResource(R.string.prayer_title))
             }
 
             Button(

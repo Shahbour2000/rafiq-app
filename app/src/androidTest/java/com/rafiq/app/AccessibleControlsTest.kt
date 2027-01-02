@@ -92,8 +92,8 @@ class AccessibleControlsTest {
         compose.waitForIdle()
 
         await(button(R.string.reminder_channel))
-        // Three languages, the counter, the Library, the floating counter, reminders and the specimen.
-        check("shell", atLeast = 8)
+        // Three languages, the counter, the Library, the floating counter, reminders, prayer times and the specimen.
+        check("shell", atLeast = 9)
         explanationDialog()
         library()
 
@@ -106,6 +106,12 @@ class AccessibleControlsTest {
         back()
 
         reminders()
+
+        open(R.string.prayer_title)
+        await(hasTestTag(PRAYER_LATITUDE_TAG))
+        // Two fields, eleven methods, two for Asr and the button.
+        check("prayer times", atLeast = 16)
+        back()
 
         open(R.string.open_specimen)
         await(hasTestTag(SPECIMEN_TEST_TAG))

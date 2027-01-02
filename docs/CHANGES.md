@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: شاشة مواقيت الصلاة، الجزء الأول (patch على `1817793`)
+- إدخال المكان بالإحداثيات (بالأرقام العربية أو الإنجليزية)، واختيار طريقة الحساب والعصر، وحفظها، وعرض مواقيت اليوم، وإزالة المكان.
+- لا يوجد بعد تذكير مرتبط بصلاة: التذكيرات الثلاثة بوقت ثابت.
+- القرار: `docs/DECISIONS/0061-prayer-time-screen.md`. بلا migration ولا صلاحية.
+- **جديدة:** `PrayerSetup.kt`، `PrayerSetupTest.kt`، `PrayerScreen.kt`، `PrayerScreenTest.kt`، `docs/DECISIONS/0061-prayer-time-screen.md`.
+- **معدّلة:** `ReminderScheduler.kt`، `MainActivity.kt`، `ShellScreen.kt`، `RemindersScreen.kt`، `strings.xml` (اللغتان)، `AccessibleControlsTest.kt`، `check_strings_allowlist.txt`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: لا يضيع تذكير في صمت (patch على `f668d9d`)
 - تذكير المستخدم (P1) لا يُلغى لتأخره: يظهر بوقته الأصلي، وعدة متأخرة تأتي في تنبيه واحد، ولا يحل محله إلا التالي من نفس الجدول. وإن وصل متأخرًا داخل ساعات الهدوء ينتظر انتهاءها.
 - شاشة التذكيرات تعرض ما لم يصل اليوم وأمس، بلا عدّاد ولا شارة ولا تنبيه.

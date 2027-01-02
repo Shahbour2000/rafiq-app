@@ -14,10 +14,16 @@ import android.os.SystemClock
 import android.util.Log
 import com.rafiq.app.core.data.userdata.openReminderStores
 import com.rafiq.app.core.domain.prayer.AdhanPrayerCalculator
+import com.rafiq.app.core.domain.prayer.AsrConvention
+import com.rafiq.app.core.domain.prayer.CalculationMethod
+import com.rafiq.app.core.domain.prayer.PrayerSettings
+import com.rafiq.app.core.domain.prayer.PrayerSetup
 import com.rafiq.app.core.domain.prayer.PrayerTimetable
+import com.rafiq.app.core.domain.prayer.dayTimes
 import com.rafiq.app.core.domain.schedule.EssentialReminders
 import com.rafiq.app.core.domain.schedule.Limits
 import com.rafiq.app.core.domain.schedule.MissedReminder
+import com.rafiq.app.core.domain.schedule.Prayer
 import com.rafiq.app.core.domain.schedule.PrayerTimes
 import com.rafiq.app.core.domain.schedule.QuietChoice
 import com.rafiq.app.core.domain.schedule.QuietHoursSetting
@@ -31,6 +37,7 @@ import com.rafiq.app.core.domain.schedule.runCadence
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.util.concurrent.Executors
 
@@ -43,6 +50,9 @@ internal data class ReminderView(
     val quiet: QuietChoice,
     val missed: List<MissedReminder>,
 )
+
+/** What the prayer-time screen shows. [times] is empty until a place is stored. */
+internal data class PrayerView(val settings: PrayerSettings?, val times: Map<Prayer, LocalTime?>)
 
 /**
  * Runs the domain's reminder rules on the phone and keeps one alarm armed for the next of them (plan 19).
@@ -91,6 +101,33 @@ internal class ReminderScheduler(private val context: Context) {
         main.post { onResult(view) }
     }
 
+    fun prayerView(onResult: (PrayerView) -> Unit) = run(null) { deliverPrayers(onResult) }
+
+    /** Saves and arms for the new times. The flag is false when a coordinate could not be read. */
+    fun savePrayers(
+        latitude: String,
+        longitude: String,
+        method: CalculationMethod,
+        asr: AsrConvention,
+        onResult: (PrayerView, Boolean) -> Unit,
+    ) = run(null) {
+        val saved = PrayerSetup(stores.settings).save(latitude, longitude, method, asr)
+        deliverPrayers { onResult(it, saved) }
+    }
+
+    fun forgetPlace(onResult: (PrayerView) -> Unit) = run(null) {
+        PrayerSetup(stores.settings).forget()
+        deliverPrayers(onResult)
+    }
+
+    private fun deliverPrayers(onResult: (PrayerView) -> Unit) {
+        val settings = PrayerSetup(stores.settings).settings()
+        val zone = ZoneId.systemDefault()
+        val times = settings?.let { dayTimes(it, LocalDate.now(zone), zone, calculator) } ?: emptyMap()
+        val view = PrayerView(settings, times)
+        main.post { onResult(view) }
+    }
+
     fun handle(intent: Intent, onDone: () -> Unit) = run(onDone) { runner ->
         val ids = intent.getStringArrayExtra(ReminderReceiver.IDS)
         val times = intent.getLongArrayExtra(ReminderReceiver.TIMES)
@@ -123,10 +160,12 @@ internal class ReminderScheduler(private val context: Context) {
         io.execute {
             try {
                 val zone = ZoneId.systemDefault()
-                // Without a stored place, reminders anchored to a prayer have no time.
-                val prayers = stores.settings.prayerSettings()
-                    ?.let { PrayerTimetable(it, zone, calculator) }
-                    ?: PrayerTimes { _, _ -> null }
+                // Read at the first question, so a wake after a save goes by the new place. Without a stored
+                // place, reminders anchored to a prayer have no time.
+                val timetable by lazy {
+                    stores.settings.prayerSettings()?.let { PrayerTimetable(it, zone, calculator) }
+                }
+                val prayers = PrayerTimes { date, prayer -> timetable?.timeOf(date, prayer) }
                 val runner = ReminderRunner(
                     stores.schedules, stores.log, prayers, notifications,
                     occasionWindow(prayers, FIXED_TIME_WINDOW),

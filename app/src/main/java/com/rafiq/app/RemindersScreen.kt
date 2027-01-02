@@ -224,7 +224,7 @@ private fun TimeButton(label: Int, time: LocalTime, language: String, onClick: (
  * the digits then follow the app language (0010).
  */
 @Composable
-private fun clockTime(time: LocalTime, language: String): String {
+internal fun clockTime(time: LocalTime, language: String): String {
     val context = LocalContext.current
     // The app language, not the device's: reading the system default here is not observable (lint), and the
     // digits are rewritten for the language afterwards anyway.

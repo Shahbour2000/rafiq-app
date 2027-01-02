@@ -108,6 +108,7 @@ private sealed interface Destination {
     data object Tasbeeh : Destination
     data object Library : Destination
     data object Reminders : Destination
+    data object Prayer : Destination
 }
 
 /** Survives activity recreation, which the language switch causes on every supported version. */
@@ -119,6 +120,7 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
             Destination.Tasbeeh -> "tasbeeh"
             Destination.Library -> "library"
             Destination.Reminders -> "reminders"
+            Destination.Prayer -> "prayer"
         }
     },
     restore = { name ->
@@ -127,6 +129,7 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
             "tasbeeh" -> Destination.Tasbeeh
             "library" -> Destination.Library
             "reminders" -> Destination.Reminders
+            "prayer" -> Destination.Prayer
             else -> Destination.Shell
         }
     },
@@ -148,6 +151,7 @@ private fun Root(notificationsAllowed: Boolean, onStartFloatingCounter: () -> Un
             onOpenTasbeeh = { destination = Destination.Tasbeeh },
             onStartFloatingCounter = onStartFloatingCounter,
             onOpenReminders = { destination = Destination.Reminders },
+            onOpenPrayer = { destination = Destination.Prayer },
             onOpenLibrary = library?.let { { destination = Destination.Library } },
         )
 
@@ -166,6 +170,11 @@ private fun Root(notificationsAllowed: Boolean, onStartFloatingCounter: () -> Un
             BackHandler { destination = Destination.Shell }
             val app = LocalContext.current.applicationContext as RafiqApplication
             RemindersRoute(app.reminders, notificationsAllowed)
+        }
+
+        Destination.Prayer -> {
+            BackHandler { destination = Destination.Shell }
+            PrayerRoute((LocalContext.current.applicationContext as RafiqApplication).reminders)
         }
 
         // As on the counter, the system back gesture is the way out. The screen handles back inside itself.

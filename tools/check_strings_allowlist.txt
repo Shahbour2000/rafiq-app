@@ -26,3 +26,13 @@ app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_open
 app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_collection_
 app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_context_
 app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_list
+
+# The prayer-time screen's saved-state name and test tags.
+app/src/main/java/com/rafiq/app/MainActivity.kt|prayer
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_asr_
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_latitude
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_longitude
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_method_
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_save
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_remove
+app/src/main/java/com/rafiq/app/PrayerScreen.kt|prayer_time_

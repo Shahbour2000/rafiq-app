@@ -15,6 +15,12 @@ How to use this file:
 
 ---
 
+## 2027-01-02: the prayer-time screen, first part
+
+- Item 4 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: place (typed coordinates), method and Asr are saved and the day's times shown (0061). The owner's side asked for this screen, ahead of the design (0028).
+- Run here: the domain tests (252), the tool tests and the repository checks. The app and device tests have not been built or run: there is no Android SDK here.
+- Still open: no schedule is anchored to a prayer yet, so no reminder uses the times.
+
 ## 2027-01-02: no reminder lost in silence
 
 - Item 3 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: P1 no longer expires (`ReminderWake.kt`, `Snooze.kt`); what did not arrive is listed on the reminders screen (0060).
