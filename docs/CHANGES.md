@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: workflow الشخصيات (patch على `a329fdc`)
+
+- ثلاث شخصيات على emulator بعرض 320dp وAPI 34، يشغَّل بزرار في نهاية كل فيس، ولا يوقف أي دمج. القرار: `docs/DECISIONS/0068-design-personas.md`.
+- **جديدة:** `.github/workflows/personas.yml`، `tools/personas.py`، `tools/tests/test_personas.py`، `docs/DECISIONS/0068-design-personas.md`.
+- **معدّلة:** `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: تقليم البيانات بعد 90 يومًا (patch على `58ac2e7`)
 - بعد 90 يومًا تُطوى سطور `notification_log` والجلسات المنتهية من `tasbeeh_session` في جدولي ملخصات، ثم تُحذف في العملية نفسها. يعمل مع كل استيقاظ للتذكيرات.
 - `user.db` من الإصدار 6 إلى 7 (جدولان جديدان فقط). لا صلاحية ولا نص واجهة جديد.

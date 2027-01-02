@@ -1,0 +1,136 @@
+# The design personas (docs/DECISIONS/0068): three ways of using the app on a 320 dp Android 14 emulator.
+# Started by hand at the end of each phase (Actions > personas > Run workflow). It gates nothing: a persona that
+# fails is written in the report, and only a broken build or emulator turns the run red. No secrets.
+name: personas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: debug APK with fixture content
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Ensure Android SDK platform 37.1 and Build-Tools 36.0.0
+        run: |
+          set -eu
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          need=""
+          [ -d "$ANDROID_HOME/platforms/android-37.1" ] || need="$need platforms;android-37.1"
+          [ -d "$ANDROID_HOME/build-tools/36.0.0" ] || need="$need build-tools;36.0.0"
+          if [ -n "$need" ]; then
+            yes | "$SDKM" --licenses > /dev/null || true
+            # shellcheck disable=SC2086
+            "$SDKM" $need
+          fi
+
+      # No reviewed text exists yet, so the app would have no Library to open. This APK, and only this one,
+      # carries the synthetic fixture; it is never released.
+      - name: Put the fixture content.db in the debug assets
+        run: |
+          set -eu
+          python3 -c "import jsonschema" 2>/dev/null || pip install --break-system-packages jsonschema==4.26.0
+          mkdir -p app/src/debug/assets
+          python3 tools/build_content.py content/schema/fixtures/valid/library.json \
+            --out app/src/debug/assets/content.db
+
+
+      - name: Build the debug APK
+        run: gradle --no-daemon --console=plain --stacktrace :app:assembleDebug
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rafiq-persona-build
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  persona:
+    name: persona ${{ matrix.persona }}
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        persona: [ar-1, ar-2, en-2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rafiq-persona-build
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: python3 tools/personas.py run --persona ${{ matrix.persona }} --apk "$(ls apk/*.apk)" --out out/persona-${{ matrix.persona }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: persona-${{ matrix.persona }}
+          path: out/
+          retention-days: 1
+          if-no-files-found: warn
+
+  report:
+    name: one report
+    needs: persona
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: persona-*
+
+          path: results
+          merge-multiple: true
+
+      - name: Merge
+        run: python3 tools/personas.py report results
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: personas-report
+          path: results/
+          retention-days: 30

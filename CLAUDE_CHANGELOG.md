@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2027-01-02: design personas
+
+- `personas.yml` (new, by hand only) and `tools/personas.py` (0068): ar-1, ar-2 and en-2 on a 320 dp API 34 emulator; screenshots, logcat and JUnit XML in one artifact, `personas-report`.
+- The language is the app's own (`cmd locale set-app-locales`), not the system's. The personas APK carries the synthetic fixture `content.db`, because there is no reviewed text and so no Library.
+- Green means every screen opened and nothing crashed. The layout is judged from the screenshots. A failed persona leaves the run green, with a warning and the report.
+- Run here: the tool tests and the repository checks. The workflow itself has never run.
+
 ## 2027-01-02: retention folds, then deletes
 
 - Item 7 of `docs/CLAUDE_FIX_LIST_2027-01-01.md` (0067): `Retention.kt` (domain) says what is old and how it folds, `RoomRetention.kt` folds and deletes, `ReminderScheduler` runs it at the end of each wake.
