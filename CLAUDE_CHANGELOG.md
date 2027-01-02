@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2027-01-02: tests for the Android glue
+
+- Item 6 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: instrumented tests for `ReminderScheduler` (fake alarm), `MainActivity` routing, `FloatingCounterService`, `CounterTileService`, `DragToMoveLayout` (0063).
+- `ReminderScheduler.kt` changed only to take its stores, alarm and install time as arguments.
+- Run here: the tool tests and the repository checks. Neither the app change nor the new tests have been compiled or run: there is no Android SDK here. The CI emulators are their first run.
+- The tile and overlay tests depend on `cmd statusbar` and `appops` on the emulator images; if one of them fails only there, look at the test before the app.
+
 ## 2027-01-02: prayer times kept ahead
 
 - Item 5 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: 30 days of prayer times in `user.db` (`PrayerCache.kt`, table `prayer_times`, 0062). The calculation is unchanged.

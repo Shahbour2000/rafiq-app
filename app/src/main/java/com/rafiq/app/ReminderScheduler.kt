@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import com.rafiq.app.core.data.userdata.ReminderStores
 import com.rafiq.app.core.data.userdata.openReminderStores
 import com.rafiq.app.core.domain.prayer.AdhanPrayerCalculator
 import com.rafiq.app.core.domain.prayer.AsrConvention
@@ -54,14 +55,39 @@ internal data class ReminderView(
 /** What the prayer-time screen shows. [times] is empty until a place is stored. */
 internal data class PrayerView(val settings: PrayerSettings?, val times: Map<Prayer, LocalTime?>)
 
+/** The part of AlarmManager the reminders use (0039). A test gives its own and reads what was armed. */
+internal interface Alarms {
+    fun setAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent)
+
+    fun cancel(wake: PendingIntent)
+}
+
+private class SystemAlarms(private val context: Context) : Alarms {
+    private val manager get() = context.getSystemService(AlarmManager::class.java)
+
+    override fun setAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent) =
+        manager.setAndAllowWhileIdle(type, atMillis, wake)
+
+    override fun cancel(wake: PendingIntent) = manager.cancel(wake)
+}
+
+private fun firstInstalled(context: Context): Instant =
+    Instant.ofEpochMilli(context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime)
+
 /**
  * Runs the domain's reminder rules on the phone and keeps one alarm armed for the next of them (plan 19).
  * Everything happens on one background thread, one call at a time.
  */
-internal class ReminderScheduler(private val context: Context) {
+internal class ReminderScheduler(
+    private val context: Context,
+    // The app takes the three defaults; a test replaces them.
+    openStores: () -> ReminderStores = { openReminderStores(context) },
+    private val alarms: Alarms = SystemAlarms(context),
+    private val installedAt: () -> Instant = { firstInstalled(context) },
+) {
     private val io = Executors.newSingleThreadExecutor()
     private val notifications = ReminderNotifications(context)
-    private val stores by lazy { openReminderStores(context) }
+    private val stores by lazy(openStores)
     private val main = Handler(Looper.getMainLooper())
 
     private val calculator = AdhanPrayerCalculator()
@@ -219,12 +245,8 @@ internal class ReminderScheduler(private val context: Context) {
         }
     }
 
-    private fun installedAt(): Instant =
-        Instant.ofEpochMilli(context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime)
-
     /** Inexact on purpose: it needs no permission (0039). */
     private fun arm(next: Instant?) {
-        val alarms = context.getSystemService(AlarmManager::class.java)
         val wake = PendingIntent.getBroadcast(
             context, 0, Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.WAKE),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

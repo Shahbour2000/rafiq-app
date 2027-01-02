@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: اختبارات الطبقة الموصولة بأندرويد (patch على `351d7da`)
+- اختبارات على الـemulator لجدولة التذكيرات (بألارم وهمي)، وتوجيه `MainActivity`، وخدمة العداد العائم، ومربع الإعدادات السريعة، والسحب.
+- التغيير الوحيد خارج الاختبارات: `ReminderScheduler` يأخذ المخازن والألارم ووقت التثبيت كمعاملات بقيمها السابقة. لا تغيير في السلوك، ولا migration ولا صلاحية ولا نص.
+- القرار: `docs/DECISIONS/0063-tests-for-the-android-glue.md`.
+- **جديدة:** `GlueTestSupport.kt`، `ReminderSchedulerTest.kt`، `MainActivityRoutingTest.kt`، `FloatingCounterServiceTest.kt`، `CounterTileServiceTest.kt`، `DragToMoveLayoutTest.kt`، `docs/DECISIONS/0063-tests-for-the-android-glue.md`.
+- **معدّلة:** `ReminderScheduler.kt`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: تخزين مواقيت 30 يومًا (patch على `aabb459`)
 - تُحسب المواقيت مرة وتُحفظ في `user.db` (ومعها الأيام الأربعة السابقة)، وتُعاد كتابتها في أول سؤال في يوم جديد أو عند تغيّر المكان أو الطريقة أو العصر أو المنطقة الزمنية، وتُمسح عند حفظ المكان أو إزالته. الحساب نفسه لم يتغير.
 - **migration:** قاعدة `user.db` من 5 إلى 6 (جدول `prayer_times` فقط، بلا مساس بالبيانات)، ولها اختبار ترحيل. بلا صلاحية ولا نص واجهة جديد.
