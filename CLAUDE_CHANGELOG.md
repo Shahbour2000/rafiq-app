@@ -15,42 +15,27 @@ How to use this file:
 
 ---
 
-## 2027-01-02: request codes of the notification actions
+## 2027-01-02: the release key, and the release workflow that uses it
 
-- Item 9 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: checked, no defect. The shared request code stays, with a comment in `ReminderNotifications.kt` saying why (0064).
-- Run here: the tool tests and the repository checks. The app code has not been built: there is no Android SDK here.
+The owner approved a private release key (decision 0059). Nothing about the app's code or version changed: this is
+signing and the build around it.
 
-## 2027-01-02: tests for the Android glue
+- `.github/workflows/release.yml` (new): the only workflow that reads repository secrets, and the only one that
+  must never run on a pull request. Started by hand or by a `v*` tag; builds `assembleRelease` with the owner's key,
+  refuses the APK unless `apksigner` shows the expected certificate, scans it for secrets and permissions, keeps it
+  as `rafiq-release-apk` for 90 days, and deletes the key file at the end of the job.
+- `app/build.gradle.kts`: a `rafiqRelease` signing config created only when `RAFIQ_RELEASE_STORE_FILE` is set, and
+  the `release` build type takes it when it exists. A machine without those variables still builds an unsigned
+  release APK. Minification and the keep rules are untouched.
+- `tools/check_workflows.py`: the blanket "no `secrets.` in any workflow" rule (0005 R6) now has exactly one
+  exception, `release.yml`, and that file is refused if it ever declares `pull_request` or `pull_request_target`.
+  Two tests in `tools/tests/test_checks.py` hold both halves.
+- `docs/DECISIONS/0059-release-signing.md` and `docs/RELEASE_SIGNING.md`: what the key is, where it lives, how a
+  release is built, and the one uninstall the owner has to do to move from the debug APK to the release one.
 
-- Item 6 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: instrumented tests for `ReminderScheduler` (fake alarm), `MainActivity` routing, `FloatingCounterService`, `CounterTileService`, `DragToMoveLayout` (0063).
-- `ReminderScheduler.kt` changed only to take its stores, alarm and install time as arguments.
-- Run here: the tool tests and the repository checks. Neither the app change nor the new tests have been compiled or run: there is no Android SDK here. The CI emulators are their first run.
-- The tile and overlay tests depend on `cmd statusbar` and `appops` on the emulator images; if one of them fails only there, look at the test before the app.
-
-## 2027-01-02: prayer times kept ahead
-
-- Item 5 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: 30 days of prayer times in `user.db` (`PrayerCache.kt`, table `prayer_times`, 0062). The calculation is unchanged.
-- `user.db` goes from version 5 to 6; the migration only adds the table. `core/data/schemas` needs version 6 from the CI artifact when it is committed.
-- Run here: the domain tests (261), the tool tests and the repository checks. The data, app and device code, the migration test included, has not been built or run: there is no Android SDK here.
-- Still open: no schedule is anchored to a prayer yet. Removing the place only marks its `prayer_settings` row, so the coordinates stay there (0062, "Not covered").
-
-## 2027-01-02: the prayer-time screen, first part
-
-- Item 4 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: place (typed coordinates), method and Asr are saved and the day's times shown (0061). The owner's side asked for this screen, ahead of the design (0028).
-- Run here: the domain tests (252), the tool tests and the repository checks. The app and device tests have not been built or run: there is no Android SDK here.
-- Still open: no schedule is anchored to a prayer yet, so no reminder uses the times.
-
-## 2027-01-02: no reminder lost in silence
-
-- Item 3 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: P1 no longer expires (`ReminderWake.kt`, `Snooze.kt`); what did not arrive is listed on the reminders screen (0060).
-- Run here: the domain tests (246), the tool tests and the repository checks. The app code has not been built or run: there is no Android SDK here.
-- Still open: item 1 of that list also decides this one. Every essential reminder is P1 today; if they become P3 they expire after the hour again, and only the list says so. B22 and T13 are untouched.
-
-## 2027-01-02: a stored cadence level out of range
-
-- Item 2 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: `essentialOccasions` coerces the level to 0..2, so a bad row no longer stops every reminder. Test in `CadenceTest.kt`.
-- Run here: the domain tests (238), the tool tests and the repository checks.
-- Still open: item 1 of that list. The rule that now runs after each wake counts P2 and P3 only, and the essential reminders are stored as P1, so it moves nothing until the owner answers.
+Run here: `python3 -m unittest discover -s tools/tests` (213, OK) and the eleven `tools/check_*.py` scripts (all
+clean; `check_room_schema.py` needs a Gradle build). No Android SDK here, so the first run of the release workflow
+is its first compile.
 
 ## 2027-01-01: owner-side fixes outside the plan's items, and a fix list for this session
 
@@ -92,11 +77,6 @@ Deliberately not changed:
 Run here: `python3 -m unittest discover -s tools/tests` (211, OK) and the eleven `tools/check_*.py` scripts (all
 clean; `check_room_schema.py` needs a Gradle build and was not run). There is no Android SDK here, so CI is the
 first compile of the Kotlin change.
-
-## 2027-01-01: the cadence rule runs
-
-- `runCadence` in the domain and its tests; `ReminderScheduler.kt` calls it after each wake (0013, 0027, 0059).
-- Run here: the domain tests (236), the tool tests and the repository checks. The Android call has not been built or run: there is no Android SDK here, so the CI run is its first build.
 
 ## 2027-01-01: a network security configuration
 
