@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: التذكيرات الأساسية تبقى P1 (patch على `16409a9`)
+- قرار المالك: الأساسية P1، والذكية التي سيقترحها الذكاء الاصطناعي P2 وP3، وقاعدة التدرّج تقيس الذكية فقط. لا تغيير في السلوك ولا migration ولا صلاحية ولا نص.
+- لا يوجد بعد مسار يسجّل تذكيرًا ذكيًا، فالمستوى لا يتحرك حتى يُبنى.
+- **جديدة:** `docs/DECISIONS/0066-essential-reminders-stay-p1.md`.
+- **معدّلة:** `Cadence.kt`، `Schedule.kt`، `CadenceTest.kt`، `CadenceRunTest.kt`، `docs/DECISIONS/0027-cadence-rule.md`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: رقم طلب أزرار الإشعار (patch على `0e0904e`)
 - المراجعة: لا يوجد تلخبط بين `PendingIntent`؛ Android يميّزها بالـaction والـdata أيضًا. أضيف تعليق فقط، ولا تغيير في السلوك.
 - **جديدة:** `docs/DECISIONS/0064-notification-actions-need-no-request-code.md`.

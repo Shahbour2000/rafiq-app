@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2027-01-02: the essential reminders stay P1
+
+- Item 1 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`, decided by the owner (0066): essential P1, smart P2 and P3, and the cadence rule judges the smart ones only.
+- The rule already counted P2 and P3 only, so no behaviour changed: comments and one local name in `Cadence.kt`, the comment on `PriorityClass`, and a test that ignored essential reminders never lower the level.
+- Run here: the domain tests (262), the tool tests and the repository checks. No app code changed.
+- Still open: nothing registers a smart reminder yet. Before something does: the AI's allowance of three a day (0013) counts P4 and P5 only, so a smart P2 or P3 reminder would fall outside it.
+
 ## 2027-01-02: the release key, and the release workflow that uses it
 
 The owner approved a private release key (decision 0065). Nothing about the app's code, its version or its data

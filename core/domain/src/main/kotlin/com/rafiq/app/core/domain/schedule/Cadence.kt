@@ -44,21 +44,22 @@ private class Evidence(events: List<ReminderEvent>) {
 }
 
 /**
- * The cadence as of [today] (decision 0013): at most one level up or down, judged on the essential occasions of
+ * The cadence as of [today] (decision 0013): at most one level up or down, judged on the smart reminders of
  * the days before today. [current] comes back unchanged when there is too little to judge by.
  */
 fun cadenceOn(today: LocalDate, current: Cadence, events: List<ReminderEvent>): Cadence {
-    val essential = events.filter {
+    // The smart reminders only: the essential ones are P1 and never move the level (0066).
+    val judged = events.filter {
         it.date < today && (it.priority == PriorityClass.P2 || it.priority == PriorityClass.P3)
     }
-    val lastShown = essential.filter { it.action == ReminderAction.SHOWN }.maxOfOrNull { it.date } ?: return current
+    val lastShown = judged.filter { it.action == ReminderAction.SHOWN }.maxOfOrNull { it.date } ?: return current
     if (lastShown < today.minusDays(SILENCE_DAYS)) return current
 
     // Null until the level has lasted the whole window, or when the window holds too little.
     fun evidence(days: Long): Evidence? {
         val start = today.minusDays(days)
         if (current.since > start) return null
-        return Evidence(essential.filter { it.date >= start }).takeIf { it.shown >= MIN_SHOWN }
+        return Evidence(judged.filter { it.date >= start }).takeIf { it.shown >= MIN_SHOWN }
     }
 
     val recent = evidence(WINDOW_DAYS)

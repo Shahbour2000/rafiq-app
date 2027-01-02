@@ -3,6 +3,7 @@ package com.rafiq.app.core.domain.schedule
 import com.rafiq.app.core.domain.prayer.PrayerSettings
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -84,5 +85,32 @@ class CadenceRunTest {
         }
 
         assertEquals(eased, runCadence(today, installed, Settings(eased), Log(rows)))
+    }
+
+    /** The owner, 2027-01-02: the essential reminders stay whatever the user does with them (0066). */
+    @Test
+    fun ignoringTheEssentialRemindersNeverLowersTheLevel() {
+        val saved = mutableListOf<Schedule>()
+        val schedules = object : ScheduleStore {
+            override fun schedules() = saved
+            override fun save(schedule: Schedule) {
+                saved += schedule
+            }
+            override fun overridesSince(date: LocalDate) = emptyList<DayOverride>()
+            override fun save(change: DayOverride) = Unit
+            override fun delete(scheduleId: String) = Unit
+            override fun removeOverride(scheduleId: String, date: LocalDate) = Unit
+        }
+        EssentialReminders(schedules).set(ReminderChoice(EssentialOccasion.MORNING, LocalTime.of(7, 0), true))
+        val essential = saved.single()
+        val rows = (1..14).map {
+            val date = today.minusDays(it.toLong())
+            val at = Instant.parse("${date}T07:00:00Z")
+            ReminderEntry("$it", essential.id, essential.priority, date, at, at, ReminderOutcome.IGNORED, null, 0)
+        }
+        val settings = Settings(Cadence(1, installed))
+
+        assertEquals(Cadence(1, installed), runCadence(today, installed, settings, Log(rows)))
+        assertEquals(0, settings.saves)
     }
 }

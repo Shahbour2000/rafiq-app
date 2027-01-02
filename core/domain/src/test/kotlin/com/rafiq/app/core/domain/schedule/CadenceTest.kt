@@ -9,7 +9,7 @@ class CadenceTest {
     private val today = LocalDate.parse("2026-12-28")
     private val settled = Cadence(level = 1, since = today.minusDays(60))
 
-    /** [shown] essential reminders, one a day going back from [endingDaysAgo], then what became of some of them. */
+    /** [shown] smart reminders, one a day going back from [endingDaysAgo], then what became of some of them. */
     private fun history(
         shown: Int,
         done: Int = 0,
@@ -106,7 +106,7 @@ class CadenceTest {
     }
 
     @Test
-    fun onlyTheEssentialOccasionsAreEvidence() {
+    fun onlyTheSmartRemindersAreEvidence() {
         for (other in listOf(PriorityClass.P1, PriorityClass.P4, PriorityClass.P5)) {
             assertEquals(settled, cadenceOn(today, settled, history(shown = 20, done = 20, priority = other)))
         }

@@ -9,7 +9,10 @@ import java.time.LocalTime
 
 enum class Prayer { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
 
-/** Plan 19: P1 the user's own, P2 prayer-anchored, P3 time-anchored, P4 contextual, P5 suggested. */
+/**
+ * Plan 19: P1 the user's own, P2 prayer-anchored, P3 time-anchored, P4 contextual, P5 suggested. The essential
+ * reminders are P1; the smart ones, which the AI will propose, are P2 and P3 (0066).
+ */
 enum class PriorityClass { P1, P2, P3, P4, P5 }
 
 sealed interface TimeRule {
