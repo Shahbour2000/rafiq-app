@@ -88,6 +88,20 @@ android {
             keyAlias = "rafiq-debug"
             keyPassword = "rafiq-debug"
         }
+
+        // Release signing (docs/DECISIONS/0059). The key is never in this repository: the release workflow decodes
+        // it from a repository secret into a file and names that file in RAFIQ_RELEASE_STORE_FILE, with the
+        // passwords and the alias in the three variables below. A checkout without them (a developer's machine)
+        // builds an unsigned release APK, which is what it should build.
+        providers.environmentVariable("RAFIQ_RELEASE_STORE_FILE").orNull?.let { store ->
+            create("rafiqRelease") {
+                storeFile = file(store)
+                storeType = "PKCS12"
+                storePassword = providers.environmentVariable("RAFIQ_RELEASE_STORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("RAFIQ_RELEASE_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("RAFIQ_RELEASE_KEY_PASSWORD").orNull
+            }
+        }
     }
 
     buildTypes {
@@ -97,10 +111,11 @@ android {
             signingConfig = signingConfigs.getByName("rafiqDebug")
         }
         release {
-            // No workflow builds release yet, so the first real compile of this block is the owner's first
-            // release build. Keep rules live next to this file in app/proguard-rules.pro.
+            // The release key is the owner's own (docs/DECISIONS/0059): signed where the workflow provides it,
+            // unsigned everywhere else. Keep rules live next to this file in app/proguard-rules.pro.
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("rafiqRelease")
         }
     }
 
