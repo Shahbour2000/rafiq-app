@@ -1,0 +1,133 @@
+# Rafiq release signing (docs/DECISIONS/0065). The only workflow allowed to read repository secrets, and the only
+# one that must never run on a pull request: tools/check_workflows.py enforces both.
+#
+# It builds the release APK with the owner's own key, refuses to hand it out unless apksigner shows that key, and
+# keeps the APK as an artifact of the run. It is started by hand (Actions > release > Run workflow) or by a tag
+# that starts with v. Nothing here touches main's history or publishes anything.
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The certificate of the owner's release key. Not a secret: it is printed in every signed APK. It is written
+  # here so that a swapped or wrong keystore fails the run instead of shipping an APK nobody can update.
+  EXPECTED_CERT_SHA256: 3770fa3237c921fba2a1f70ed5bd73c788317229e691fa9a9533e84ba0c36a67
+
+jobs:
+  signed-apk:
+    name: signed release APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Ensure Android SDK platform 37.1 and Build-Tools 36.0.0
+        run: |
+          set -eu
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          need=""
+          [ -d "$ANDROID_HOME/platforms/android-37.1" ] || need="$need platforms;android-37.1"
+          [ -d "$ANDROID_HOME/build-tools/36.0.0" ] || need="$need build-tools;36.0.0"
+          if [ -n "$need" ]; then
+            yes | "$SDKM" --licenses > /dev/null || true
+            # shellcheck disable=SC2086
+            "$SDKM" $need
+          fi
+
+      # The release build runs tools/build_content.py, which needs jsonschema (app/build.gradle.kts).
+      - name: Ensure jsonschema for the content build
+        run: python3 -c "import jsonschema" 2>/dev/null || pip install --break-system-packages jsonschema==4.26.0
+
+      # The key arrives base64 in a secret, is written to the runner's temporary folder, and never leaves it: no
+      # echo, no artifact, and removed at the end of the job.
+      - name: Write the release key from the repository secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RAFIQ_RELEASE_KEYSTORE_BASE64 }}
+          RAFIQ_RELEASE_STORE_PASSWORD: ${{ secrets.RAFIQ_RELEASE_STORE_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::RAFIQ_RELEASE_KEYSTORE_BASE64 is not set; no signed build is possible"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/rafiq-release.p12"
+          chmod 600 "$RUNNER_TEMP/rafiq-release.p12"
+          keytool -list -keystore "$RUNNER_TEMP/rafiq-release.p12" -storetype PKCS12 \
+            -storepass:env RAFIQ_RELEASE_STORE_PASSWORD | tail -n 3
+
+      - name: Build the signed release APK
+        env:
+          RAFIQ_RELEASE_STORE_FILE: ${{ runner.temp }}/rafiq-release.p12
+          RAFIQ_RELEASE_STORE_PASSWORD: ${{ secrets.RAFIQ_RELEASE_STORE_PASSWORD }}
+          RAFIQ_RELEASE_KEY_ALIAS: ${{ secrets.RAFIQ_RELEASE_KEY_ALIAS }}
+          RAFIQ_RELEASE_KEY_PASSWORD: ${{ secrets.RAFIQ_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain --stacktrace assembleRelease 2>&1 | tee build.log
+
+      - name: The APK carries the release key and nothing else
+        run: |
+          set -eu
+          APK=$(ls app/build/outputs/apk/release/*.apk)
+          echo "APK: $APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs "$APK" | tee certs.txt
+          ACTUAL=$(grep -i 'certificate SHA-256 digest' certs.txt | head -n 1 | awk '{print $NF}' |
+            tr 'A-F' 'a-f' | tr -d ':')
+          if [ "$ACTUAL" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::signed by $ACTUAL, not by the release key $EXPECTED_CERT_SHA256"
+            exit 1
+          fi
+          echo "signed by the release key: $ACTUAL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No secrets in the APK
+        run: python3 tools/check_secrets.py --apk app/build/outputs/apk/release/*.apk
+
+      - name: Permissions of the release APK
+        run: >-
+          python3 tools/check_manifest.py --apk "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          app/build/outputs/apk/release/*.apk
+
+      - name: Name the build in the run summary
+        run: |
+          {
+            echo "### Rafiq release"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| version | $(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1) |"
+            echo "| commit | \`$GITHUB_SHA\` |"
+            echo "| signed by | the owner's release key |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the signed APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rafiq-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 90
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rafiq-release.p12"
