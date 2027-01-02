@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: تخزين مواقيت 30 يومًا (patch على `aabb459`)
+- تُحسب المواقيت مرة وتُحفظ في `user.db` (ومعها الأيام الأربعة السابقة)، وتُعاد كتابتها في أول سؤال في يوم جديد أو عند تغيّر المكان أو الطريقة أو العصر أو المنطقة الزمنية، وتُمسح عند حفظ المكان أو إزالته. الحساب نفسه لم يتغير.
+- **migration:** قاعدة `user.db` من 5 إلى 6 (جدول `prayer_times` فقط، بلا مساس بالبيانات)، ولها اختبار ترحيل. بلا صلاحية ولا نص واجهة جديد.
+- القرار: `docs/DECISIONS/0062-prayer-times-kept-ahead.md`.
+- **جديدة:** `PrayerCache.kt`، `PrayerTimesDao.kt`، `RoomPrayerTimesStore.kt`، `PrayerCacheTest.kt`، `docs/DECISIONS/0062-prayer-times-kept-ahead.md`.
+- **معدّلة:** `PrayerTimetable.kt`، `PrayerSetup.kt`، `UserSchema.kt`، `UserEntities.kt`، `UserDatabase.kt`، `UserMigrations.kt`، `ReminderStores.kt`، `ReminderScheduler.kt`، `PrayerSetupTest.kt`، `UserDatabaseMigrationInstrumentedTest.kt`، `docs/DATABASE.md`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: شاشة مواقيت الصلاة، الجزء الأول (patch على `1817793`)
 - إدخال المكان بالإحداثيات (بالأرقام العربية أو الإنجليزية)، واختيار طريقة الحساب والعصر، وحفظها، وعرض مواقيت اليوم، وإزالة المكان.
 - لا يوجد بعد تذكير مرتبط بصلاة: التذكيرات الثلاثة بوقت ثابت.

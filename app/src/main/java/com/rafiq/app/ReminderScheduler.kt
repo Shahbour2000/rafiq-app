@@ -15,10 +15,10 @@ import android.util.Log
 import com.rafiq.app.core.data.userdata.openReminderStores
 import com.rafiq.app.core.domain.prayer.AdhanPrayerCalculator
 import com.rafiq.app.core.domain.prayer.AsrConvention
+import com.rafiq.app.core.domain.prayer.CachedPrayerTimes
 import com.rafiq.app.core.domain.prayer.CalculationMethod
 import com.rafiq.app.core.domain.prayer.PrayerSettings
 import com.rafiq.app.core.domain.prayer.PrayerSetup
-import com.rafiq.app.core.domain.prayer.PrayerTimetable
 import com.rafiq.app.core.domain.prayer.dayTimes
 import com.rafiq.app.core.domain.schedule.EssentialReminders
 import com.rafiq.app.core.domain.schedule.Limits
@@ -111,21 +111,29 @@ internal class ReminderScheduler(private val context: Context) {
         asr: AsrConvention,
         onResult: (PrayerView, Boolean) -> Unit,
     ) = run(null) {
-        val saved = PrayerSetup(stores.settings).save(latitude, longitude, method, asr)
+        val saved = prayerSetup().save(latitude, longitude, method, asr)
         deliverPrayers { onResult(it, saved) }
     }
 
     fun forgetPlace(onResult: (PrayerView) -> Unit) = run(null) {
-        PrayerSetup(stores.settings).forget()
+        prayerSetup().forget()
         deliverPrayers(onResult)
     }
 
     private fun deliverPrayers(onResult: (PrayerView) -> Unit) {
-        val settings = PrayerSetup(stores.settings).settings()
+        val settings = prayerSetup().settings()
         val zone = ZoneId.systemDefault()
-        val times = settings?.let { dayTimes(it, LocalDate.now(zone), zone, calculator) } ?: emptyMap()
+        val today = LocalDate.now(zone)
+        val times = cachedTimes(zone)?.let { dayTimes(it, today, zone) } ?: emptyMap()
         val view = PrayerView(settings, times)
         main.post { onResult(view) }
+    }
+
+    private fun prayerSetup() = PrayerSetup(stores.settings, stores.prayerTimes)
+
+    /** Null without a stored place. Built for each question, so it goes by the settings and the zone of now. */
+    private fun cachedTimes(zone: ZoneId): CachedPrayerTimes? = stores.settings.prayerSettings()?.let {
+        CachedPrayerTimes(it, zone, LocalDate.now(zone), stores.prayerTimes, calculator)
     }
 
     fun handle(intent: Intent, onDone: () -> Unit) = run(onDone) { runner ->
@@ -162,9 +170,7 @@ internal class ReminderScheduler(private val context: Context) {
                 val zone = ZoneId.systemDefault()
                 // Read at the first question, so a wake after a save goes by the new place. Without a stored
                 // place, reminders anchored to a prayer have no time.
-                val timetable by lazy {
-                    stores.settings.prayerSettings()?.let { PrayerTimetable(it, zone, calculator) }
-                }
+                val timetable by lazy { cachedTimes(zone) }
                 val prayers = PrayerTimes { date, prayer -> timetable?.timeOf(date, prayer) }
                 val runner = ReminderRunner(
                     stores.schedules, stores.log, prayers, notifications,
@@ -186,6 +192,8 @@ internal class ReminderScheduler(private val context: Context) {
                     now.atZone(zone).toLocalDate(), installedAt().atZone(zone).toLocalDate(),
                     stores.settings, stores.log,
                 )
+                // The days ahead are written at app start and on a new day, asked for or not (plan 18).
+                timetable?.refresh()
                 if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) logDelivery(now, zone)
             } catch (e: RuntimeException) {
                 Log.e("RafiqReminder", "reminders were not refreshed", e)

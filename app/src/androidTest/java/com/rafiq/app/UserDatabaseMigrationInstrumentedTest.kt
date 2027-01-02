@@ -3,6 +3,7 @@ package com.rafiq.app
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.rafiq.app.core.data.userdata.RoomPrayerTimesStore
 import com.rafiq.app.core.data.userdata.RoomReminderLog
 import com.rafiq.app.core.data.userdata.RoomReminderSettingsStore
 import com.rafiq.app.core.data.userdata.RoomScheduleStore
@@ -11,6 +12,7 @@ import com.rafiq.app.core.data.userdata.UserDatabase
 import com.rafiq.app.core.domain.prayer.AsrConvention
 import com.rafiq.app.core.domain.prayer.CalculationMethod
 import com.rafiq.app.core.domain.prayer.HighLatitudeRule
+import com.rafiq.app.core.domain.prayer.PrayerDay
 import com.rafiq.app.core.domain.prayer.PrayerSettings
 import com.rafiq.app.core.domain.schedule.Cadence
 import com.rafiq.app.core.domain.schedule.DayOverride
@@ -37,7 +39,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** user.db files of versions 1 to 4, as earlier builds created them, opened by the current one. */
+/** user.db files of versions 1 to 5, as earlier builds created them, opened by the current one. */
 @RunWith(AndroidJUnit4::class)
 class UserDatabaseMigrationInstrumentedTest {
 
@@ -93,6 +95,8 @@ class UserDatabaseMigrationInstrumentedTest {
             "`eased` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
         "INSERT INTO quiet_hours VALUES ('q', 1380, 360, 1, NULL)",
     )
+
+    private val version5 = listOf("ALTER TABLE `notification_log` ADD COLUMN `snoozed_until` INTEGER")
 
     @Before
     fun createVersion1() {
@@ -193,6 +197,45 @@ class UserDatabaseMigrationInstrumentedTest {
         }
         SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
             assertEquals(4, it.version)
+        }
+    }
+
+    @Test
+    fun aVersion5FileKeepsItsPlaceAndCanKeepTheDaysAhead() {
+        context.deleteDatabase(name)
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { database ->
+            (version1 + version2 + version3 + version4 + version5).forEach(database::execSQL)
+            database.execSQL(
+                "INSERT INTO prayer_settings VALUES ('current', 30.0, 31.0, 'EGYPTIAN', 'STANDARD', NULL, '', 1, NULL)",
+            )
+            database.version = 5
+        }
+        val day = PrayerDay(
+            LocalDate.parse("2027-01-02"),
+            mapOf(Prayer.FAJR to Instant.ofEpochMilli(1_000), Prayer.ISHA to Instant.ofEpochMilli(5_000)),
+        )
+        val next = PrayerDay(day.date.plusDays(1), emptyMap())
+
+        withDatabase { database ->
+            assertEquals(41L, count(database))
+            assertEquals(
+                PrayerSettings(30.0, 31.0, CalculationMethod.EGYPTIAN, AsrConvention.STANDARD),
+                RoomReminderSettingsStore(database) { 1L }.prayerSettings(),
+            )
+            val kept = RoomPrayerTimesStore(database) { 1L }
+            assertEquals(emptyList<PrayerDay>(), kept.days("a"))
+
+            kept.replace("a", listOf(day, next))
+            assertEquals(listOf(day, next), kept.days("a"))
+            assertEquals(emptyList<PrayerDay>(), kept.days("b"))
+
+            kept.replace("b", listOf(next))
+            assertEquals(emptyList<PrayerDay>(), kept.days("a"))
+            kept.clear()
+            assertEquals(emptyList<PrayerDay>(), kept.days("b"))
+        }
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
+            assertEquals(5, it.version)
         }
     }
 

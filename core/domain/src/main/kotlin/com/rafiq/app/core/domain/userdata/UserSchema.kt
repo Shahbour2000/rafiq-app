@@ -22,7 +22,7 @@ data class UserTable(val name: String, val retention: RetentionClass, val create
  * creates exactly these tables. A later retention job may act only on A1 and W entries.
  */
 object UserSchema {
-    const val VERSION = 5
+    const val VERSION = 6
 
     val counter = UserTable(
         "tasbeeh_counter",
@@ -196,8 +196,30 @@ object UserSchema {
         """.trimIndent(),
     )
 
+    /**
+     * The prayer times computed ahead, one row a day (plan 18). `basis` names what they came from, the place
+     * included, so the rows are deleted outright, never only marked.
+     */
+    val prayerTimes = UserTable(
+        "prayer_times",
+        RetentionClass.W,
+        """
+        CREATE TABLE prayer_times (
+            id TEXT NOT NULL PRIMARY KEY,
+            basis TEXT NOT NULL,
+            fajr INTEGER,
+            dhuhr INTEGER,
+            asr INTEGER,
+            maghrib INTEGER,
+            isha INTEGER,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+        """.trimIndent(),
+    )
+
     val tables = listOf(
         counter, selection, session, completion, notificationLog, schedule, scheduleOverride,
-        prayerSettings, quietHours, cadence,
+        prayerSettings, quietHours, cadence, prayerTimes,
     )
 }

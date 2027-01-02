@@ -4,7 +4,7 @@ Two databases (plan 8). `content.db` is the output of a build tool; the app does
 
 ## user.db
 
-Version 5, in `core/data` (`userdata/`). Tables and retention classes are declared in `UserSchema` (`core/domain`).
+Version 6, in `core/data` (`userdata/`). Tables and retention classes are declared in `UserSchema` (`core/domain`).
 
 | Table | Class (13.2) | Holds |
 | --- | --- | --- |
@@ -16,12 +16,13 @@ Version 5, in `core/data` (`userdata/`). Tables and retention classes are declar
 | `schedule` | B | one schedule: collection and occasion keys, fixed minute or prayer and offset, class, days (bits, Monday lowest), on or off, catch up |
 | `schedule_override` | A1 | one day of a schedule skipped or moved by hand |
 | `prayer_settings` | B | the stored place and how its prayer times are computed (one row) |
+| `prayer_times` | W | the prayer times computed ahead, one row a day, with what they came from (0062) |
 | `quiet_hours` | B | the quiet hours (one row) |
 | `cadence` | B | the level of the cadence rule (one row) |
 
-- Ids are UUIDs; every table has `updated_at` and `deleted_at`.
+- Ids are UUIDs, except a one-row table (`current`) and `prayer_times` (the date); every table has `updated_at` and `deleted_at`. `prayer_times` rows are deleted outright.
 - The exported schema is written to `core/data/schemas/` by the build and must be committed: migration tests need it. CI uploads it as `room-schema` and fails if a committed version changed (0052).
-- No destructive fallback. A version bump needs a tested migration. 1 to 2 adds `notification_log`, 2 to 3 adds `schedule` and `schedule_override` (0034), 3 to 4 adds `prayer_settings`, `quiet_hours` and `cadence` (0041), 4 to 5 adds `notification_log.snoozed_until` (0043); the older file is first copied to `user.db.before-migration` (0029).
+- No destructive fallback. A version bump needs a tested migration. 1 to 2 adds `notification_log`, 2 to 3 adds `schedule` and `schedule_override` (0034), 3 to 4 adds `prayer_settings`, `quiet_hours` and `cadence` (0041), 4 to 5 adds `notification_log.snoozed_until` (0043), 5 to 6 adds `prayer_times` (0062); the older file is first copied to `user.db.before-migration` (0029).
 - A file SQLite finds damaged is first copied to `user.db.damaged` (later damage to `user.db.damaged-latest`), with its logs, because Android deletes a corrupt database (0055). Nothing restores it yet.
 - The retention job for A1 rows does not exist yet.
 

@@ -2,6 +2,7 @@ package com.rafiq.app.core.domain.prayer
 
 import com.rafiq.app.core.domain.localizeDigits
 import com.rafiq.app.core.domain.schedule.Prayer
+import com.rafiq.app.core.domain.schedule.PrayerTimes
 import com.rafiq.app.core.domain.schedule.ReminderSettingsStore
 import java.time.LocalDate
 import java.time.LocalTime
@@ -23,7 +24,7 @@ private fun degrees(text: String, limit: Double): Double? {
 }
 
 /** The prayer-time screen's view of the stored settings (plan 18). Blocking calls; keep them off the main thread. */
-class PrayerSetup(private val store: ReminderSettingsStore) {
+class PrayerSetup(private val store: ReminderSettingsStore, private val kept: PrayerTimesStore) {
     fun settings(): PrayerSettings? = store.prayerSettings()
 
     /** False, with nothing written, when either coordinate cannot be read. */
@@ -34,19 +35,17 @@ class PrayerSetup(private val store: ReminderSettingsStore) {
         store.savePrayerSettings(
             PrayerSettings(north, east, method, asr, old?.highLatitude, old?.adjustments ?: emptyMap()),
         )
+        kept.clear()
         return true
     }
 
-    fun forget() = store.savePrayerSettings(null)
+    fun forget() {
+        store.savePrayerSettings(null)
+        // They were computed from the place, so they go with it.
+        kept.clear()
+    }
 }
 
 /** The five times of [date] on the clock of [zone], in their order; null for one that cannot be given. */
-fun dayTimes(
-    settings: PrayerSettings,
-    date: LocalDate,
-    zone: ZoneId,
-    calculator: PrayerCalculator,
-): Map<Prayer, LocalTime?> {
-    val timetable = PrayerTimetable(settings, zone, calculator)
-    return Prayer.values().associateWith { timetable.timeOf(date, it)?.atZone(zone)?.toLocalTime() }
-}
+fun dayTimes(prayers: PrayerTimes, date: LocalDate, zone: ZoneId): Map<Prayer, LocalTime?> =
+    Prayer.values().associateWith { prayers.timeOf(date, it)?.atZone(zone)?.toLocalTime() }

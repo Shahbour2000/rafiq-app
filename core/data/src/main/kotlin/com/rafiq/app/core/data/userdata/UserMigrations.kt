@@ -74,6 +74,17 @@ internal val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/** Version 6 adds the prayer times computed ahead. Nothing older is touched. */
+internal val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `prayer_times` (`id` TEXT NOT NULL, `basis` TEXT NOT NULL, " +
+                "`fajr` INTEGER, `dhuhr` INTEGER, `asr` INTEGER, `maghrib` INTEGER, `isha` INTEGER, " +
+                "`updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
 /**
  * The pre-migration copy of plan 22: before an older file is opened it is copied to "<name>.before-migration",
  * and the copy is deleted by the first launch that finds the migration done. Restoring from it is not automatic.

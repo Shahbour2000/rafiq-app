@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2027-01-02: prayer times kept ahead
+
+- Item 5 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: 30 days of prayer times in `user.db` (`PrayerCache.kt`, table `prayer_times`, 0062). The calculation is unchanged.
+- `user.db` goes from version 5 to 6; the migration only adds the table. `core/data/schemas` needs version 6 from the CI artifact when it is committed.
+- Run here: the domain tests (261), the tool tests and the repository checks. The data, app and device code, the migration test included, has not been built or run: there is no Android SDK here.
+- Still open: no schedule is anchored to a prayer yet. Removing the place only marks its `prayer_settings` row, so the coordinates stay there (0062, "Not covered").
+
 ## 2027-01-02: the prayer-time screen, first part
 
 - Item 4 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: place (typed coordinates), method and Asr are saved and the day's times shown (0061). The owner's side asked for this screen, ahead of the design (0028).

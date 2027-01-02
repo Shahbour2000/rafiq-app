@@ -123,3 +123,16 @@ data class CadenceEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
 )
+
+@Entity(tableName = "prayer_times")
+data class PrayerDayEntity(
+    @PrimaryKey val id: String,
+    val basis: String,
+    val fajr: Long?,
+    val dhuhr: Long?,
+    val asr: Long?,
+    val maghrib: Long?,
+    val isha: Long?,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)

@@ -30,8 +30,17 @@ class PrayerSetupTest {
         override fun saveCadence(cadence: Cadence) = Unit
     }
 
+    private class Cache(var cleared: Int = 0) : PrayerTimesStore {
+        override fun days(basis: String) = emptyList<PrayerDay>()
+        override fun replace(basis: String, days: List<PrayerDay>) = Unit
+        override fun clear() {
+            cleared++
+        }
+    }
+
     private val store = Store()
-    private val setup = PrayerSetup(store)
+    private val cache = Cache()
+    private val setup = PrayerSetup(store, cache)
 
     private fun save(latitude: String, longitude: String) =
         setup.save(latitude, longitude, CalculationMethod.EGYPTIAN, AsrConvention.STANDARD)
@@ -85,6 +94,18 @@ class PrayerSetupTest {
     }
 
     @Test
+    fun whatWasKeptAheadGoesWithTheSettingsItCameFrom() {
+        save("30", "31")
+        assertEquals(1, cache.cleared)
+
+        save("abc", "31")
+        assertEquals(1, cache.cleared)
+
+        setup.forget()
+        assertEquals(2, cache.cleared)
+    }
+
+    @Test
     fun theDaysTimesAreInTheZoneAndOneThatCannotBeGivenIsNull() {
         val settings = PrayerSettings(30.0, 31.0, CalculationMethod.EGYPTIAN, AsrConvention.STANDARD,
             adjustments = mapOf(Prayer.FAJR to Duration.ofMinutes(5)))
@@ -93,7 +114,8 @@ class PrayerSetupTest {
             mapOf(Prayer.FAJR to day.atTime(3, 0).toInstant(ZoneOffset.UTC))
         }
 
-        val times = dayTimes(settings, date, ZoneId.of("Africa/Cairo"), calculator)
+        val cairo = ZoneId.of("Africa/Cairo")
+        val times = dayTimes(PrayerTimetable(settings, cairo, calculator), date, cairo)
 
         assertEquals(LocalTime.of(5, 5), times[Prayer.FAJR])
         assertEquals(Prayer.values().toList(), times.keys.toList())

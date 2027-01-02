@@ -43,12 +43,21 @@ fun interface PrayerCalculator {
     fun timesOn(date: LocalDate, zone: ZoneId, settings: PrayerSettings): Map<Prayer, Instant>
 }
 
-/** The prayer times schedules are anchored to. Built anew when the settings or the time zone change. */
+/** One calculation of [date], with the user's corrections; a prayer it cannot give is left out. */
+internal fun correctedTimes(
+    settings: PrayerSettings,
+    date: LocalDate,
+    zone: ZoneId,
+    calculator: PrayerCalculator,
+): Map<Prayer, Instant> = calculator.timesOn(date, zone, settings)
+    .mapValues { (prayer, time) -> time.plus(settings.adjustments[prayer] ?: Duration.ZERO) }
+
+/** The prayer times computed as asked, each time. [CachedPrayerTimes] keeps them. */
 class PrayerTimetable(
     private val settings: PrayerSettings,
     private val zone: ZoneId,
     private val calculator: PrayerCalculator,
 ) : PrayerTimes {
     override fun timeOf(date: LocalDate, prayer: Prayer): Instant? =
-        calculator.timesOn(date, zone, settings)[prayer]?.plus(settings.adjustments[prayer] ?: Duration.ZERO)
+        correctedTimes(settings, date, zone, calculator)[prayer]
 }
