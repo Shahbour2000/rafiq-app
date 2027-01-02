@@ -161,6 +161,20 @@ jobs:
     def test_word_secrets_in_comment_passes(self):
         self.assertEqual(self.run_check(self.GOOD + "# no secrets. here\n"), [])
 
+    def run_release_check(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / cw.RELEASE_WORKFLOW
+            p.write_text(text)
+            return cw.check_file(p)
+
+    def test_the_release_workflow_may_read_the_signing_key(self):
+        self.assertEqual(self.run_release_check(self.GOOD + "      - run: echo ${{ secrets.RAFIQ }}\n"), [])
+
+    def test_the_release_workflow_must_not_run_on_a_pull_request(self):
+        text = self.GOOD.replace("on: push", "on:\n  pull_request:\n  workflow_dispatch:")
+        problems = self.run_release_check(text + "      - run: echo ${{ secrets.RAFIQ }}\n")
+        self.assertTrue(any("pull request" in p for p in problems))
+
     def test_no_timeout_fails(self):
         self.assertTrue(any("timeout" in p for p in self.run_check(self.GOOD.replace("    timeout-minutes: 5\n", ""))))
 
