@@ -145,7 +145,8 @@ internal class ReminderNotifications(private val context: Context) : ReminderNot
     ): PendingIntent {
         val intent = Intent(context, ReminderReceiver::class.java)
             .setAction(action)
-            // The data tells one notification's intents from another's.
+            // Request code 0 is enough: Android tells these apart by action and data. The tag is also what keys the
+            // notification in notify(), so two that are shown together differ here, and the minutes split SNOOZE.
             .setData(Uri.fromParts("reminder", tag, minutes.toString()))
             .putExtra(ReminderReceiver.TAG, tag)
             .putExtra(ReminderReceiver.IDS, ids)

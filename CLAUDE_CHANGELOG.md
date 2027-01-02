@@ -15,6 +15,11 @@ How to use this file:
 
 ---
 
+## 2027-01-02: request codes of the notification actions
+
+- Item 9 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: checked, no defect. The shared request code stays, with a comment in `ReminderNotifications.kt` saying why (0064).
+- Run here: the tool tests and the repository checks. The app code has not been built: there is no Android SDK here.
+
 ## 2027-01-02: tests for the Android glue
 
 - Item 6 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: instrumented tests for `ReminderScheduler` (fake alarm), `MainActivity` routing, `FloatingCounterService`, `CounterTileService`, `DragToMoveLayout` (0063).
