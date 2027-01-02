@@ -15,6 +15,28 @@ How to use this file:
 
 ---
 
+## 2027-01-02: the release key, and the release workflow that uses it
+
+The owner approved a private release key (decision 0065). Nothing about the app's code, its version or its data
+changed: this is signing and the build around it.
+
+- `.github/workflows/release.yml` (new): the only workflow that reads repository secrets, and the only one that
+  must never run on a pull request. Started by hand or by a `v*` tag; builds `assembleRelease` with the owner's key,
+  refuses the APK unless `apksigner` shows the expected certificate, scans it for secrets and permissions, keeps it
+  as `rafiq-release-apk` for 90 days, and deletes the key file at the end of the job.
+- `app/build.gradle.kts`: a `rafiqRelease` signing config created only when `RAFIQ_RELEASE_STORE_FILE` is set, and
+  the `release` build type takes it when it exists. A machine without those variables still builds an unsigned
+  release APK. Minification and the keep rules are untouched.
+- `tools/check_workflows.py`: the blanket "no `secrets.` in any workflow" rule (0005 R6) now has exactly one
+  exception, `release.yml`, and that file is refused if it ever declares `pull_request` or `pull_request_target`.
+  Two tests in `tools/tests/test_checks.py` hold both halves.
+- `docs/DECISIONS/0065-release-signing.md` and `docs/RELEASE_SIGNING.md`: what the key is, where it lives, how a
+  release is built, and the one uninstall the owner has to do to move from the debug APK to the release one.
+
+Run here: `python3 -m unittest discover -s tools/tests` (213, OK) and the eleven `tools/check_*.py` scripts (all
+clean; `check_room_schema.py` needs a Gradle build). No Android SDK here, so the first run of the release workflow
+is its first compile.
+
 ## 2027-01-02: request codes of the notification actions
 
 - Item 9 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`: checked, no defect. The shared request code stays, with a comment in `ReminderNotifications.kt` saying why (0064).
