@@ -33,17 +33,17 @@ class RoomReminderLog(database: UserDatabase, private val clock: () -> Long) : R
     )
 
     override fun since(date: LocalDate): List<ReminderEntry> = dao.since(date.toString()).map { it.toEntry() }
-
-    private fun ReminderLogEntity.toEntry() = ReminderEntry(
-        id = id,
-        scheduleId = scheduleId,
-        priority = PriorityClass.valueOf(priority),
-        date = LocalDate.parse(plannedDate),
-        plannedAt = Instant.ofEpochMilli(plannedAt),
-        shownAt = shownAt?.let(Instant::ofEpochMilli),
-        outcome = outcome?.let(ReminderOutcome::valueOf),
-        suppressed = suppressionReason?.let(DropReason::valueOf),
-        snoozes = snoozes,
-        snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
-    )
 }
+
+internal fun ReminderLogEntity.toEntry() = ReminderEntry(
+    id = id,
+    scheduleId = scheduleId,
+    priority = PriorityClass.valueOf(priority),
+    date = LocalDate.parse(plannedDate),
+    plannedAt = Instant.ofEpochMilli(plannedAt),
+    shownAt = shownAt?.let(Instant::ofEpochMilli),
+    outcome = outcome?.let(ReminderOutcome::valueOf),
+    suppressed = suppressionReason?.let(DropReason::valueOf),
+    snoozes = snoozes,
+    snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
+)

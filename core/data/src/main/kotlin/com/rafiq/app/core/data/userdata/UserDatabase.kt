@@ -24,6 +24,8 @@ import com.rafiq.app.core.domain.userdata.keepDamagedCopy
         QuietHoursEntity::class,
         CadenceEntity::class,
         PrayerDayEntity::class,
+        ReminderHistoryEntity::class,
+        TasbeehTotalEntity::class,
     ],
     version = UserSchema.VERSION,
 )
@@ -38,6 +40,8 @@ abstract class UserDatabase : RoomDatabase() {
 
     abstract fun prayerTimesDao(): PrayerTimesDao
 
+    abstract fun retentionDao(): RetentionDao
+
     companion object {
         const val FILE_NAME = "user.db"
 
@@ -50,7 +54,9 @@ abstract class UserDatabase : RoomDatabase() {
             val file = context.getDatabasePath(name)
             if (isSound(file)) keepCopyBeforeMigration(context, name) else keepDamagedCopy(file)
             return Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(
+                    MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
+                )
                 .build()
         }
     }

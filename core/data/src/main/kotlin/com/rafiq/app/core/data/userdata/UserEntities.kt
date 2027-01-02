@@ -136,3 +136,30 @@ data class PrayerDayEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
 )
+
+@Entity(tableName = "reminder_history")
+data class ReminderHistoryEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "schedule_id") val scheduleId: String,
+    val priority: String,
+    val weekday: Int,
+    @ColumnInfo(name = "half_hour") val halfHour: Int,
+    val ramadan: Boolean,
+    val result: String,
+    val times: Long,
+    val snoozes: Long,
+    @ColumnInfo(name = "last_date") val lastDate: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)
+
+/** The id is the dhikr key. */
+@Entity(tableName = "tasbeeh_total")
+data class TasbeehTotalEntity(
+    @PrimaryKey val id: String,
+    val sessions: Long,
+    val taps: Long,
+    @ColumnInfo(name = "last_tap_at") val lastTapAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+)

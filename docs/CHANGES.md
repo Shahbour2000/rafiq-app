@@ -26,6 +26,13 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: تقليم البيانات بعد 90 يومًا (patch على `58ac2e7`)
+- بعد 90 يومًا تُطوى سطور `notification_log` والجلسات المنتهية من `tasbeeh_session` في جدولي ملخصات، ثم تُحذف في العملية نفسها. يعمل مع كل استيقاظ للتذكيرات.
+- `user.db` من الإصدار 6 إلى 7 (جدولان جديدان فقط). لا صلاحية ولا نص واجهة جديد.
+- القرار: `docs/DECISIONS/0067-retention-folds-then-deletes.md`.
+- **جديدة:** `Retention.kt`، `RetentionTest.kt`، `RetentionDao.kt`، `RoomRetention.kt`، `docs/DECISIONS/0067-retention-folds-then-deletes.md`.
+- **معدّلة:** `UserSchema.kt`، `UserDatabase.kt`، `UserEntities.kt`، `UserMigrations.kt`، `ReminderStores.kt`، `RoomReminderLog.kt`، `ReminderScheduler.kt`، `ReminderSchedulerTest.kt`، `UserDatabaseMigrationInstrumentedTest.kt`، `docs/DATABASE.md`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: التذكيرات الأساسية تبقى P1 (patch على `16409a9`)
 - قرار المالك: الأساسية P1، والذكية التي سيقترحها الذكاء الاصطناعي P2 وP3، وقاعدة التدرّج تقيس الذكية فقط. لا تغيير في السلوك ولا migration ولا صلاحية ولا نص.
 - لا يوجد بعد مسار يسجّل تذكيرًا ذكيًا، فالمستوى لا يتحرك حتى يُبنى.

@@ -10,6 +10,7 @@ import com.rafiq.app.core.data.userdata.ReminderStores
 import com.rafiq.app.core.data.userdata.RoomPrayerTimesStore
 import com.rafiq.app.core.data.userdata.RoomReminderLog
 import com.rafiq.app.core.data.userdata.RoomReminderSettingsStore
+import com.rafiq.app.core.data.userdata.RoomRetention
 import com.rafiq.app.core.data.userdata.RoomScheduleStore
 import com.rafiq.app.core.data.userdata.UserDatabase
 import com.rafiq.app.core.data.userdata.openReminderStores
@@ -83,6 +84,7 @@ class ReminderSchedulerTest {
         RoomReminderLog(database) { writtenAt },
         RoomReminderSettingsStore(database) { writtenAt },
         RoomPrayerTimesStore(database) { writtenAt },
+        RoomRetention(database) { writtenAt },
     )
     private val alarms = FakeAlarms()
     private val scheduler = ReminderScheduler(

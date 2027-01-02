@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2027-01-02: retention folds, then deletes
+
+- Item 7 of `docs/CLAUDE_FIX_LIST_2027-01-01.md` (0067): `Retention.kt` (domain) says what is old and how it folds, `RoomRetention.kt` folds and deletes, `ReminderScheduler` runs it at the end of each wake.
+- `user.db` goes from version 6 to 7; the migration only adds `reminder_history` and `tasbeeh_total`. `core/data/schemas` needs version 7 from the CI artifact when it is committed.
+- Run here: the domain tests (269), the tool tests and the repository checks. The data, app and device code, the migration test included, has not been built or run: there is no Android SDK here.
+- Still open: `completion` and `schedule_override` are A1 too and still grow; see "Not covered" in 0067.
+
 ## 2027-01-02: the essential reminders stay P1
 
 - Item 1 of `docs/CLAUDE_FIX_LIST_2027-01-01.md`, decided by the owner (0066): essential P1, smart P2 and P3, and the cadence rule judges the smart ones only.

@@ -22,7 +22,7 @@ data class UserTable(val name: String, val retention: RetentionClass, val create
  * creates exactly these tables. A later retention job may act only on A1 and W entries.
  */
 object UserSchema {
-    const val VERSION = 6
+    const val VERSION = 7
 
     val counter = UserTable(
         "tasbeeh_counter",
@@ -218,8 +218,46 @@ object UserSchema {
         """.trimIndent(),
     )
 
+    /** Reminders older than 90 days, counted without their dates (plan 13.3). */
+    val reminderHistory = UserTable(
+        "reminder_history",
+        RetentionClass.A2,
+        """
+        CREATE TABLE reminder_history (
+            id TEXT NOT NULL PRIMARY KEY,
+            schedule_id TEXT NOT NULL,
+            priority TEXT NOT NULL,
+            weekday INTEGER NOT NULL,
+            half_hour INTEGER NOT NULL,
+            ramadan INTEGER NOT NULL,
+            result TEXT NOT NULL,
+            times INTEGER NOT NULL,
+            snoozes INTEGER NOT NULL,
+            last_date TEXT NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+        """.trimIndent(),
+    )
+
+    /** One row a dhikr: its sessions older than 90 days, added up (plan 13.2). */
+    val tasbeehTotal = UserTable(
+        "tasbeeh_total",
+        RetentionClass.A2,
+        """
+        CREATE TABLE tasbeeh_total (
+            id TEXT NOT NULL PRIMARY KEY,
+            sessions INTEGER NOT NULL,
+            taps INTEGER NOT NULL,
+            last_tap_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            deleted_at INTEGER
+        )
+        """.trimIndent(),
+    )
+
     val tables = listOf(
         counter, selection, session, completion, notificationLog, schedule, scheduleOverride,
-        prayerSettings, quietHours, cadence, prayerTimes,
+        prayerSettings, quietHours, cadence, prayerTimes, reminderHistory, tasbeehTotal,
     )
 }

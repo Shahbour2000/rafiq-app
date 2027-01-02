@@ -85,6 +85,24 @@ internal val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+/** Version 7 adds what old routine detail is folded into. Nothing older is touched. */
+internal val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `reminder_history` (`id` TEXT NOT NULL, `schedule_id` TEXT NOT NULL, " +
+                "`priority` TEXT NOT NULL, `weekday` INTEGER NOT NULL, `half_hour` INTEGER NOT NULL, " +
+                "`ramadan` INTEGER NOT NULL, `result` TEXT NOT NULL, `times` INTEGER NOT NULL, " +
+                "`snoozes` INTEGER NOT NULL, `last_date` TEXT NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "`deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tasbeeh_total` (`id` TEXT NOT NULL, `sessions` INTEGER NOT NULL, " +
+                "`taps` INTEGER NOT NULL, `last_tap_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "`deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
 /**
  * The pre-migration copy of plan 22: before an older file is opened it is copied to "<name>.before-migration",
  * and the copy is deleted by the first launch that finds the migration done. Restoring from it is not automatic.

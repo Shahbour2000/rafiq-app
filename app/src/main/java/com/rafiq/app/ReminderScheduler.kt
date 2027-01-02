@@ -220,6 +220,8 @@ internal class ReminderScheduler(
                 )
                 // The days ahead are written at app start and on a new day, asked for or not (plan 18).
                 timetable?.refresh()
+                // Routine detail past its 90 days is folded, then deleted (plan 13.3).
+                stores.retention.prune(now, zone)
                 if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) logDelivery(now, zone)
             } catch (e: RuntimeException) {
                 Log.e("RafiqReminder", "reminders were not refreshed", e)

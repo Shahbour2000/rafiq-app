@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.rafiq.app.core.data.userdata.RoomPrayerTimesStore
 import com.rafiq.app.core.data.userdata.RoomReminderLog
 import com.rafiq.app.core.data.userdata.RoomReminderSettingsStore
+import com.rafiq.app.core.data.userdata.RoomRetention
 import com.rafiq.app.core.data.userdata.RoomScheduleStore
 import com.rafiq.app.core.data.userdata.RoomTasbeehStore
 import com.rafiq.app.core.data.userdata.UserDatabase
@@ -31,6 +32,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneOffset
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,7 +41,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** user.db files of versions 1 to 5, as earlier builds created them, opened by the current one. */
+/** user.db files of versions 1 to 6, as earlier builds created them, opened by the current one. */
 @RunWith(AndroidJUnit4::class)
 class UserDatabaseMigrationInstrumentedTest {
 
@@ -97,6 +99,15 @@ class UserDatabaseMigrationInstrumentedTest {
     )
 
     private val version5 = listOf("ALTER TABLE `notification_log` ADD COLUMN `snoozed_until` INTEGER")
+
+    private val version6 = listOf(
+        "CREATE TABLE `prayer_times` (`id` TEXT NOT NULL, `basis` TEXT NOT NULL, `fajr` INTEGER, " +
+            "`dhuhr` INTEGER, `asr` INTEGER, `maghrib` INTEGER, `isha` INTEGER, `updated_at` INTEGER NOT NULL, " +
+            "`deleted_at` INTEGER, PRIMARY KEY(`id`))",
+        // One ended session, and one still open.
+        "INSERT INTO tasbeeh_session VALUES ('e', 'free', 1, 2, 2, 33, 2, NULL)",
+        "INSERT INTO tasbeeh_session VALUES ('o', 'free', 3, 4, NULL, 5, 4, NULL)",
+    )
 
     @Before
     fun createVersion1() {
@@ -236,6 +247,36 @@ class UserDatabaseMigrationInstrumentedTest {
         }
         SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
             assertEquals(5, it.version)
+        }
+    }
+
+    @Test
+    fun aVersion6FileFoldsWhatIsOldOnceAndKeepsTheRest() {
+        context.deleteDatabase(name)
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { database ->
+            (version1 + version2 + version3 + version4 + version5 + version6).forEach(database::execSQL)
+            database.version = 6
+        }
+        val now = Instant.parse("2027-06-01T00:00:00Z")
+
+        withDatabase { database ->
+            val retention = RoomRetention(database) { 1L }
+            retention.prune(now, ZoneOffset.UTC)
+            // A second run finds nothing and counts nothing twice.
+            retention.prune(now, ZoneOffset.UTC)
+
+            assertEquals(
+                emptyList<ReminderEntry>(),
+                RoomReminderLog(database) { 1L }.since(LocalDate.parse("2026-01-01")),
+            )
+            assertEquals(listOf(1L), database.retentionDao().history().map { it.times })
+            assertEquals(listOf(33L), database.retentionDao().totals().map { it.taps })
+            assertEquals("o", database.tasbeehDao().openSession("free")?.id)
+            assertEquals(41L, count(database))
+            assertEquals(listOf("a"), RoomScheduleStore(database) { 1L }.schedules().map { it.id })
+        }
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use {
+            assertEquals(6, it.version)
         }
     }
 
