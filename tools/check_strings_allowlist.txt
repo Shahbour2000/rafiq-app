@@ -20,6 +20,8 @@ app/src/main/java/com/rafiq/app/SpecimenScreen.kt|en
 app/src/main/java/com/rafiq/app/MainActivity.kt|reminders
 app/src/main/java/com/rafiq/app/RemindersScreen.kt|reminder_switch_
 app/src/main/java/com/rafiq/app/RemindersScreen.kt|quiet
+# Android URI of this app's own "Alarms & reminders" settings page.
+app/src/main/java/com/rafiq/app/RemindersScreen.kt|package:${context.packageName}
 # The Library's saved-state name and test tags.
 app/src/main/java/com/rafiq/app/MainActivity.kt|library
 app/src/main/java/com/rafiq/app/LibraryScreen.kt|library_open

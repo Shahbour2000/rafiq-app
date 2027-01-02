@@ -26,6 +26,12 @@ git rm "المسار\الكامل\من\الجذر\الملف"
 
 ## ب. سجل التسليمات
 
+### التسليم 2027-01-02: المنبّه الدقيق (patch فوق رقعة الشخصيات على `a329fdc`)
+- صلاحية `SCHEDULE_EXACT_ALARM` يمنحها المستخدم. بدونها يبقى التذكير غير دقيق، ويقول ذلك سطر في شاشة التذكيرات. القرار: `docs/DECISIONS/0069-exact-alarms.md`.
+- نص واجهة جديد واحد: `reminders_may_be_late`. لا migration.
+- **جديدة:** `ReminderNotice.kt`، `ReminderNoticeTest.kt`، `docs/DECISIONS/0069-exact-alarms.md`.
+- **معدّلة:** `AndroidManifest.xml`، `ReminderScheduler.kt`، `RemindersScreen.kt`، `MainActivity.kt`، ملفا `strings.xml`، `ReminderSchedulerTest.kt`، `check_manifest.py`، `test_checks.py`، `check_strings_allowlist.txt`، `docs/DECISIONS/0007-sdk-targets-and-exact-alarm.md`، `docs/STATUS.md`، `docs/CHANGES.md`، `CLAUDE_CHANGELOG.md`. **محذوفة:** لا شيء.
+
 ### التسليم 2027-01-02: workflow الشخصيات (patch على `a329fdc`)
 
 - ثلاث شخصيات على emulator بعرض 320dp وAPI 34، يشغَّل بزرار في نهاية كل فيس، ولا يوقف أي دمج. القرار: `docs/DECISIONS/0068-design-personas.md`.

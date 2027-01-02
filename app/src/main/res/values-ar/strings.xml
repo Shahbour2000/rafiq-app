@@ -45,6 +45,7 @@
     <string name="reminders_time">الوقت: %1$s</string>
     <string name="reminders_blocked">تنبيهات رفيق متوقفة على هذا الهاتف.</string>
     <string name="reminders_open_settings">فتح الإعدادات</string>
+    <string name="reminders_may_be_late">قد يتأخر التذكير قليلًا. السماح لرفيق بـ«المنبّهات والتذكيرات» يجعله في وقته.</string>
     <string name="reminders_quiet">ساعات الهدوء</string>
     <string name="reminders_quiet_explain">لا تصلك تذكيرات في هذه الساعات.</string>
     <string name="reminders_quiet_from">من: %1$s</string>

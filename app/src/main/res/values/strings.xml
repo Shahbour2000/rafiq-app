@@ -49,6 +49,7 @@
     <string name="time_format_12" translatable="false">h:mm a</string>
     <string name="reminders_blocked">Notifications are off for Rafiq on this phone.</string>
     <string name="reminders_open_settings">Open settings</string>
+    <string name="reminders_may_be_late">Reminders may arrive a little late. Allow “Alarms &amp; reminders” for Rafiq to keep them on time.</string>
     <string name="reminders_quiet">Quiet hours</string>
     <string name="reminders_quiet_explain">No reminders arrive during these hours.</string>
     <string name="reminders_quiet_from">From: %1$s</string>

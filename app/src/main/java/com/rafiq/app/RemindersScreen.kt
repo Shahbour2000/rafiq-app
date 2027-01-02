@@ -2,12 +2,15 @@ package com.rafiq.app
 
 import android.Manifest
 import android.app.TimePickerDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +47,8 @@ import com.rafiq.app.core.domain.localizeDigits
 import com.rafiq.app.core.domain.schedule.EssentialOccasion
 import com.rafiq.app.core.domain.schedule.QuietChoice
 import com.rafiq.app.core.domain.schedule.ReminderChoice
+import com.rafiq.app.core.domain.schedule.ReminderNotice
+import com.rafiq.app.core.domain.schedule.reminderNotice
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -54,7 +59,11 @@ const val REMINDER_QUIET_KEY = "quiet"
 
 /** Loads and saves through the scheduler, and asks for the notification permission when a reminder is turned on. */
 @Composable
-internal fun RemindersRoute(scheduler: ReminderScheduler, notificationsAllowed: Boolean) {
+internal fun RemindersRoute(
+    scheduler: ReminderScheduler,
+    notificationsAllowed: Boolean,
+    exactAlarmsAllowed: Boolean,
+) {
     var view by remember { mutableStateOf<ReminderView?>(null) }
     LaunchedEffect(scheduler) { scheduler.view { view = it } }
     val context = LocalContext.current
@@ -66,7 +75,7 @@ internal fun RemindersRoute(scheduler: ReminderScheduler, notificationsAllowed: 
     val shown = view ?: return
     RemindersScreen(
         view = shown,
-        blocked = !notificationsAllowed && shown.choices.any { it.on },
+        notice = reminderNotice(shown.choices.any { it.on }, notificationsAllowed, exactAlarmsAllowed),
         onToggle = { choice, on ->
             scheduler.set(choice.copy(on = on)) { view = it }
             if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -87,7 +96,20 @@ internal fun RemindersRoute(scheduler: ReminderScheduler, notificationsAllowed: 
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
             )
         },
+        onAllowExact = { openExactAlarmSettings(context) },
     )
+}
+
+/** "Alarms & reminders" for this app. The line that leads here shows only where Android 12 or later refuses. */
+private fun openExactAlarmSettings(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    try {
+        context.startActivity(
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")),
+        )
+    } catch (e: ActivityNotFoundException) {
+        Log.e("RafiqReminder", "no exact alarm settings screen on this phone", e)
+    }
 }
 
 private fun pickTime(context: Context, from: LocalTime, onPick: (LocalTime) -> Unit) {
@@ -104,12 +126,13 @@ private fun pickTime(context: Context, from: LocalTime, onPick: (LocalTime) -> U
 @Composable
 private fun RemindersScreen(
     view: ReminderView,
-    blocked: Boolean,
+    notice: ReminderNotice,
     onToggle: (ReminderChoice, Boolean) -> Unit,
     onChangeTime: (ReminderChoice) -> Unit,
     onQuiet: (QuietChoice) -> Unit,
     onPickQuiet: (LocalTime, (LocalTime) -> Unit) -> Unit,
     onOpenSettings: () -> Unit,
+    onAllowExact: () -> Unit,
 ) {
     val locales = LocalConfiguration.current.locales
     val language = if (locales.isEmpty) "" else locales[0].language
@@ -178,16 +201,24 @@ private fun RemindersScreen(
                     }
                 }
             }
-            if (blocked) {
-                Text(text = stringResource(R.string.reminders_blocked), style = RafiqTheme.typography.bodyMedium)
-                TextButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget),
-                ) {
-                    Text(text = stringResource(R.string.reminders_open_settings))
-                }
+            when (notice) {
+                ReminderNotice.NONE -> Unit
+                ReminderNotice.NOTIFICATIONS_OFF -> Problem(R.string.reminders_blocked, onOpenSettings)
+                ReminderNotice.MAY_BE_LATE -> Problem(R.string.reminders_may_be_late, onAllowExact)
             }
         }
+    }
+}
+
+/** One line on what is wrong, and the way to the system setting that puts it right. */
+@Composable
+private fun Problem(line: Int, onOpenSettings: () -> Unit) {
+    Text(text = stringResource(line), style = RafiqTheme.typography.bodyMedium)
+    TextButton(
+        onClick = onOpenSettings,
+        modifier = Modifier.heightIn(min = RafiqTheme.spacing.minTouchTarget),
+    ) {
+        Text(text = stringResource(R.string.reminders_open_settings))
     }
 }
 

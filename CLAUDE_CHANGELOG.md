@@ -15,6 +15,13 @@ How to use this file:
 
 ---
 
+## 2027-01-02: exact alarms (B22)
+
+- `SCHEDULE_EXACT_ALARM` (0069), replacing the `USE_EXACT_ALARM` option of 0007. The allowlist in `check_manifest.py` grows to six.
+- `ReminderScheduler` arms the inexact alarm as before (request code 0) and, where allowed, an exact one (request code 1). The grant broadcast re-arms.
+- `reminderNotice` (domain) picks the one line the Reminders screen shows: notifications off, or reminders may be late. One new string, for the owner to word.
+- Run here: the domain tests, the tool tests and the repository checks. The app code and its device tests have not been compiled or run: there is no Android SDK here.
+
 ## 2027-01-02: design personas
 
 - `personas.yml` (new, by hand only) and `tools/personas.py` (0068): ar-1, ar-2 and en-2 on a 320 dp API 34 emulator; screenshots, logcat and JUnit XML in one artifact, `personas-report`.

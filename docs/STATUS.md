@@ -110,7 +110,8 @@ Started on 2026-12-28 on the owner's instruction to continue while Phase 1 waits
 42. **The essential reminders stay P1** (review of 2027-01-01, item 1; the owner, 2027-01-02). The cadence rule judges the smart reminders (P2, P3) only; nothing registers one yet, so the level does not move. Decided: `docs/DECISIONS/0066`. Landed as `58ac2e7`.
 43. **Retention** (review of 2027-01-01, item 7; plan 13.3). Written: after 90 days reminder rows and ended sessions are folded into `reminder_history` and `tasbeeh_total` (`user.db` version 7) and deleted, on each wake; tests. No permission, no new string. Proposed: `docs/DECISIONS/0067`. Landed as `a329fdc`.
 44. **Design personas** (the owner, 2027-01-02). Written: `personas.yml`, run by hand at the end of each phase; not yet run. Decided: `docs/DECISIONS/0068`.
-45. Still to do: the rest of plan 18 (corrections, high-latitude rule, city list, GPS, default method, travel question); schedules anchored to a prayer; the prayer-anchored occasions of the higher cadence levels (0027); the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028); exact alarms (B22, 0007). The second prayer-time cross-check is dropped (owner, 2026-12-30).
+45. **Exact alarms** (B22; the owner, 2027-01-02). Written: `SCHEDULE_EXACT_ALARM`, an exact alarm beside the inexact one where allowed, and one line on the Reminders screen where not; not yet built or run. Proposed: `docs/DECISIONS/0069`.
+46. Still to do: the rest of plan 18 (corrections, high-latitude rule, city list, GPS, default method, travel question); schedules anchored to a prayer; the prayer-anchored occasions of the higher cadence levels (0027); the other reminder screens (the "not delivered" list, the reliability guide, diagnostics; 0028). The second prayer-time cross-check is dropped (owner, 2026-12-30).
 
 ## Waiting on the owner (skipped, not blocking other work)
 

@@ -13,6 +13,8 @@ Decision:
 - Revisit before any Play listing and when Google announces a new target deadline.
 
 ## B22 - exact alarms
+**Replaced by 0069** (2027-01-02): `SCHEDULE_EXACT_ALARM`, not Option A.
+
 Plan section on B22 recommends **Option A: `USE_EXACT_ALARM` for the GitHub build**, with the existing banner/fallback to inexact reminders when exact alarms are unavailable (P1/P2).
 
 Decision:

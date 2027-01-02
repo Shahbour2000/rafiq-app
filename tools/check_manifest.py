@@ -28,6 +28,8 @@ ALLOWED_PERMISSIONS = {
     # Reminders (docs/DECISIONS/0034, owner 2026-12-30): showing them, and arming them again after a restart.
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.RECEIVE_BOOT_COMPLETED",
+    # Reminders at their time (docs/DECISIONS/0069, B22). The user grants it in system settings.
+    "android.permission.SCHEDULE_EXACT_ALARM",
 }
 
 # Exported services the system itself binds: only a holder of the named permission can reach them.

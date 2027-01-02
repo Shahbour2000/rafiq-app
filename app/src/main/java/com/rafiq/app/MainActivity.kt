@@ -28,6 +28,7 @@ import com.rafiq.app.core.domain.floating.FloatingTransition
 class MainActivity : AppCompatActivity() {
     private var floatingStep by mutableStateOf(FloatingStep.IDLE)
     private var notificationsAllowed by mutableStateOf(true)
+    private var exactAlarmsAllowed by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15 (API 35) draws every app edge to edge whether or not it asks. Calling this keeps the same
@@ -46,6 +47,7 @@ class MainActivity : AppCompatActivity() {
             RafiqTheme {
                 Root(
                     notificationsAllowed = notificationsAllowed,
+                    exactAlarmsAllowed = exactAlarmsAllowed,
                     onStartFloatingCounter = { apply(FloatingCounterFlow.request(overlayGranted())) },
                 )
                 if (floatingStep == FloatingStep.EXPLAINING) {
@@ -62,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Read again on every return: the user may have changed it in the system settings or in its dialog.
         notificationsAllowed = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        exactAlarmsAllowed = (application as RafiqApplication).reminders.exactAllowed()
         apply(FloatingCounterFlow.resume(floatingStep, overlayGranted()))
     }
 
@@ -136,7 +139,7 @@ private val DestinationSaver: Saver<Destination, String> = Saver(
 )
 
 @Composable
-private fun Root(notificationsAllowed: Boolean, onStartFloatingCounter: () -> Unit) {
+private fun Root(notificationsAllowed: Boolean, exactAlarmsAllowed: Boolean, onStartFloatingCounter: () -> Unit) {
     var destination by rememberSaveable(stateSaver = DestinationSaver) {
         mutableStateOf<Destination>(Destination.Shell)
     }
@@ -169,7 +172,7 @@ private fun Root(notificationsAllowed: Boolean, onStartFloatingCounter: () -> Un
         Destination.Reminders -> {
             BackHandler { destination = Destination.Shell }
             val app = LocalContext.current.applicationContext as RafiqApplication
-            RemindersRoute(app.reminders, notificationsAllowed)
+            RemindersRoute(app.reminders, notificationsAllowed, exactAlarmsAllowed)
         }
 
         Destination.Prayer -> {

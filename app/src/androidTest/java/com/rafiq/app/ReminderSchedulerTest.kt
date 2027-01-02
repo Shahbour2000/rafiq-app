@@ -46,6 +46,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -64,6 +65,20 @@ class ReminderSchedulerTest {
 
     private class FakeAlarms : Alarms {
         val events = LinkedBlockingQueue<Armed>()
+        /** Off unless a test turns it on, so one alarm is armed at a time. */
+        @Volatile var exact = false
+        val exactEvents = LinkedBlockingQueue<Armed>()
+
+        override fun exactAllowed() = exact
+
+        override fun setExactAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent) {
+
+            exactEvents.add(Armed(atMillis, type, wake))
+        }
+
+        override fun cancelExact(wake: PendingIntent) {
+            exactEvents.add(Armed(null, null, wake))
+        }
 
         override fun setAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent) {
             events.add(Armed(atMillis, type, wake))
@@ -160,6 +175,31 @@ class ReminderSchedulerTest {
         val off = armed()
         assertNull(off.at)
         assertEquals(wakeIntent(), off.wake)
+    }
+    @Test
+    fun whereExactAlarmsAreAllowedOneIsArmedBesideTheInexactOne() {
+        alarms.exact = true
+        val at = aMinute(Duration.ofHours(2))
+
+        scheduler.set(ReminderChoice(EssentialOccasion.MORNING, at.toLocalTime(), true)) {}
+
+        val inexact = armed()
+        val exact = checkNotNull(alarms.exactEvents.poll(WAIT_SECONDS, TimeUnit.SECONDS)) { "no exact alarm" }
+        assertEquals(at.toInstant().toEpochMilli(), exact.at)
+        assertEquals(inexact.at, exact.at)
+        // Two alarms, not one that replaces the other.
+        assertNotEquals(inexact.wake, exact.wake)
+    }
+
+    @Test
+    fun withoutThePermissionOnlyTheInexactAlarmIsArmed() {
+        val at = aMinute(Duration.ofHours(2))
+
+        scheduler.set(ReminderChoice(EssentialOccasion.MORNING, at.toLocalTime(), true)) {}
+
+        assertEquals(at.toInstant().toEpochMilli(), armed().at)
+
+        assertNull(alarms.exactEvents.poll())
     }
 
     @Test

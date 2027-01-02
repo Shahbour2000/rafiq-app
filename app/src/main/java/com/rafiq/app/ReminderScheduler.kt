@@ -45,6 +45,10 @@ import java.util.concurrent.Executors
 /** How long after its time a fixed-time reminder may still be shown, until T13 gives a measured number (0039). */
 private val FIXED_TIME_WINDOW = Duration.ofHours(1)
 
+/** Two alarms for one wake, told apart by their request codes. */
+private const val INEXACT_WAKE = 0
+private const val EXACT_WAKE = 1
+
 /** What the reminders screen shows. */
 internal data class ReminderView(
     val choices: List<ReminderChoice>,
@@ -57,18 +61,39 @@ internal data class PrayerView(val settings: PrayerSettings?, val times: Map<Pra
 
 /** The part of AlarmManager the reminders use (0039). A test gives its own and reads what was armed. */
 internal interface Alarms {
+    /** False when the user has not given, or has taken back, "Alarms & reminders". */
+    fun exactAllowed(): Boolean
+
     fun setAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent)
 
+    fun setExactAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent)
+
     fun cancel(wake: PendingIntent)
+
+    fun cancelExact(wake: PendingIntent)
 }
 
 private class SystemAlarms(private val context: Context) : Alarms {
     private val manager get() = context.getSystemService(AlarmManager::class.java)
 
+    // Before Android 12 an exact alarm needs no permission.
+    override fun exactAllowed() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+
     override fun setAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent) =
         manager.setAndAllowWhileIdle(type, atMillis, wake)
 
+    override fun setExactAndAllowWhileIdle(type: Int, atMillis: Long, wake: PendingIntent) {
+        try {
+            manager.setExactAndAllowWhileIdle(type, atMillis, wake)
+        } catch (e: SecurityException) {
+            // Taken back since it was asked about. The inexact alarm is already armed.
+            Log.w("RafiqReminder", "no exact alarm", e)
+        }
+    }
+
     override fun cancel(wake: PendingIntent) = manager.cancel(wake)
+
+    override fun cancelExact(wake: PendingIntent) = manager.cancel(wake)
 }
 
 private fun firstInstalled(context: Context): Instant =
@@ -91,6 +116,8 @@ internal class ReminderScheduler(
     private val main = Handler(Looper.getMainLooper())
 
     private val calculator = AdhanPrayerCalculator()
+
+    fun exactAllowed() = alarms.exactAllowed()
 
     fun refresh() = run(null) {}
 
@@ -240,6 +267,7 @@ internal class ReminderScheduler(
         val today = now.atZone(zone).toLocalDate()
         deliveryLines(stores.log.since(deliverySince(today)), today, stores.settings.quietHours(), zone)
             .forEach { Log.i("RafiqDelivery", it) }
+        Log.i("RafiqDelivery", "exact alarms ${if (alarms.exactAllowed()) "allowed" else "not allowed"}")
         // 10 active, 20 working set, 30 frequent, 40 rare, 45 restricted.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val bucket = context.getSystemService(UsageStatsManager::class.java).appStandbyBucket
@@ -247,16 +275,25 @@ internal class ReminderScheduler(
         }
     }
 
-    /** Inexact on purpose: it needs no permission (0039). */
+    /**
+     * An inexact alarm always, and an exact one beside it when the user allows it (0069). Taking the permission
+     * back makes the system cancel exact alarms only, so the reminder is then late rather than lost.
+     */
     private fun arm(next: Instant?) {
-        val wake = PendingIntent.getBroadcast(
-            context, 0, Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.WAKE),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         if (next == null) {
-            alarms.cancel(wake)
-        } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), wake)
+            alarms.cancel(wake(INEXACT_WAKE))
+            alarms.cancelExact(wake(EXACT_WAKE))
+            return
+        }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), wake(INEXACT_WAKE))
+        // Every reminder registered today is P1 (plan 19.1); P3 to P5 may stay inexact when they arrive.
+        if (alarms.exactAllowed()) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), wake(EXACT_WAKE))
         }
     }
+
+    private fun wake(requestCode: Int) = PendingIntent.getBroadcast(
+        context, requestCode, Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.WAKE),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 }
